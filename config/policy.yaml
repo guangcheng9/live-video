@@ -3,8 +3,8 @@ timezone: Asia/Shanghai
 target_network: local-public
 state_branch: pipeline-state
 sampling:
-  media_per_normal_run: 6
-  media_per_daily_run: 12
+  media_per_normal_run: 16
+  media_per_daily_run: 32
 limits:
   max_channels: 200
   max_lines: 400

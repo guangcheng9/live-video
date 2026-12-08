@@ -34,6 +34,7 @@ _LABELS = {
     "config": "配置有效", "function": "功能抽检", "media": "媒体抽检",
     "terminal": "终端实播", "none": "未验证",
     "decode": "短时解码", "reachability": "入口连通",
+    "catalog": "分类列表", "search": "搜索", "detail": "详情", "resolve": "播放地址解析",
 }
 
 
@@ -209,9 +210,11 @@ def render_report(report: dict) -> str:
         "<tr><td>" + text(site.get("name", site.get("site_id"))) + "</td>"
         + "<td>" + text(site.get("source_id")) + "</td>"
         + "<td>" + text(site.get("merge_mode")) + "</td>"
-        + "<td>" + state(site.get("health", {})) + "</td></tr>"
+        + "<td>" + ("已纳入总配置" if site.get("eligible") else "未纳入总配置") + "</td>"
+        + "<td>" + state(site.get("health", {})) + "</td>"
+        + "<td>" + stage_rows(site.get("health", {})) + "</td></tr>"
         for site in report.get("vod_sites", [])
-    ) or '<tr><td colspan="4">尚无统一站点；可从点播多仓选择完整上游配置。</td></tr>'
+    ) or '<tr><td colspan="6">尚无统一站点；可从点播多仓选择完整上游配置。</td></tr>'
     summary = report.get("summary", {})
     summary_text = " · ".join(
         text(name) + " " + text(summary.get(key, 0))
@@ -243,7 +246,7 @@ th{font-size:12px;color:#59645e;background:#eef3ef}tr:last-child td{border-botto
 <p class="meta">版本 <code>""" + text(report["release_id"]) + "</code><br>生成 " + text(report["generated_at"]) + " · 网络 " + text(report.get("network_profile")) + "</p></header>"
     + "<section><h2>订阅入口</h2><p><a href=\"depot.json\">点播多仓</a> · <a href=\"box.json\">点播与直播总配置</a> · <a href=\"live.m3u\">直播 M3U</a> · <a href=\"live-primary.m3u\">单线路 M3U</a> · <a href=\"live.txt\">直播 TXT</a> · <a href=\"health.json\">JSON 报告</a></p><p>" + summary_text + "</p></section>"
     + '<section><h2>来源</h2><div class="scroll"><table><thead><tr><th>来源</th><th>类型 / 发布方式</th><th>配置</th><th>健康层级</th><th>阶段证据</th></tr></thead><tbody>' + source_rows + "</tbody></table></div></section>"
-    + '<section><h2>点播站点</h2><div class="scroll"><table><thead><tr><th>站点</th><th>来源</th><th>聚合方式</th><th>健康层级</th></tr></thead><tbody>' + site_rows + "</tbody></table></div></section>"
+    + '<section><h2>点播站点</h2><div class="scroll"><table><thead><tr><th>站点</th><th>来源</th><th>聚合方式</th><th>发布</th><th>健康层级</th><th>阶段证据</th></tr></thead><tbody>' + site_rows + "</tbody></table></div></section>"
     + '<section><h2>直播线路</h2><p class="meta">公开报告隐藏播放地址、请求头和原始响应。直播媒体抽检未检查播放列表随时间推进。</p><div class="scroll"><table><thead><tr><th>频道 / 线路</th><th>协议</th><th>发布</th><th>健康层级</th><th>阶段证据</th></tr></thead><tbody>' + line_rows + "</tbody></table></div></section>"
     + "<section><h2>未验证能力与导出说明</h2><ul>" + limitations + issues + "</ul></section>"
     + """<script>document.querySelectorAll('[data-expiry]').forEach(function(node){var value=node.getAttribute('data-expiry');if(value&&Date.parse(value)<Date.now()){node.classList.add('stale');node.textContent+=' · 检测过期';}});</script></body></html>""")

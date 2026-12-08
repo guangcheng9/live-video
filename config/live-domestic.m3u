@@ -1,0 +1,7 @@
+#EXTM3U
+# 2026-12-08: manually authored factual channel metadata; media remains on upstream servers.
+# Discovery: https://github.com/best-fan/iptv-sources ; channel logos checked in decoded frames.
+#EXTINF:-1 tvg-id="CCTV2.cn@HD" group-title="央视",CCTV-2 财经（高清）
+http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8
+#EXTINF:-1 tvg-id="CCTV4Asia.cn@HD" group-title="央视",CCTV-4 中文国际（亚洲高清）
+http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8

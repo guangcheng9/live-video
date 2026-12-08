@@ -1,3 +1,58 @@
 # 只有确认相同内容身份后才添加别名；不根据相似名称合并地区版频道。
 schema_version: 1
-aliases: {}
+aliases:
+  CCTV2.cn@HD:
+    channel_id: cctv2_hd
+    name: CCTV-2 财经（高清）
+    region: CN
+    edition: HD
+  CCTV4Asia.cn@HD:
+    channel_id: cctv4_asia_hd
+    name: CCTV-4 中文国际（亚洲高清）
+    region: CN
+    edition: HD
+  CCTV4Europe.cn@SD:
+    channel_id: cctv4_europe_sd
+    name: CCTV-4 中文国际（欧洲）
+    region: CN
+    edition: SD
+  HunanTV.cn@SD:
+    channel_id: hunan_tv_sd
+    name: 湖南卫视
+    region: CN
+    edition: SD
+  CCTV1.cn@HD:
+    channel_id: cctv1_hd
+    name: CCTV-1 综合（高清）
+    region: CN
+    edition: HD
+  CCTV1.cn@SD:
+    channel_id: cctv1_sd
+    name: CCTV-1 综合（标清）
+    region: CN
+    edition: SD
+  ChifengComprehensiveNewsChanel.cn@SD:
+    channel_id: chifeng_news_sd
+    name: 赤峰新闻综合
+    region: CN
+    edition: SD
+  JiangsuPublicNewsChannel.cn@SD:
+    channel_id: jiangning_news_sd
+    name: 江宁新闻综合
+    region: CN
+    edition: SD
+  NeiMonggolTV.cn@SD:
+    channel_id: neimenggu_tv_sd
+    name: 内蒙古卫视
+    region: CN
+    edition: SD
+  NeiMonggolTV2MongolianCultureChannel.cn@SD:
+    channel_id: neimenggu_mongolian_tv_sd
+    name: 内蒙古蒙语卫视
+    region: CN
+    edition: SD
+  ZhejiangInternationalChannel.cn@SD:
+    channel_id: zhejiang_international_sd
+    name: 浙江国际
+    region: CN
+    edition: SD

@@ -101,16 +101,22 @@ def _connect_addresses(addresses, port, timeout, source_address=None):
     """连接仅使用本次已校验的 IP；TLS 仍由原主机名执行 SNI 和证书验证。"""
     deadline = time.monotonic() + timeout
     last_error = None
-    for address in addresses:
+    for index, address in enumerate(addresses):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError("连接超时")
         connection = socket.socket(socket.AF_INET6 if ":" in address else socket.AF_INET, socket.SOCK_STREAM)
         try:
-            connection.settimeout(remaining)
+            # 黑洞 IP 不能占满本次连接预算，给其余已校验地址保留尝试机会。
+            connection.settimeout(remaining / (len(addresses) - index))
             if source_address:
                 connection.bind(source_address)
             connection.connect((address, port))
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("连接超时")
+            # 单 IP 时限只约束 connect；TLS 与响应读取仍受原连接时限约束。
+            connection.settimeout(remaining)
             return connection
         except OSError as exc:
             connection.close()

@@ -14,6 +14,7 @@ from livevideo.builder import verify_release
 from livevideo.fetcher import Budget, FetchError, FetchResult
 from livevideo.pipeline import PublicationRejected, build as pipeline_build, collect
 from livevideo.probes import observation
+from livevideo.vod import api_url
 
 
 SOURCE_VOD = "https://registry.example/vod.json"
@@ -98,6 +99,18 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(second["lines"][0]["eligible"])
         return second
 
+    def add_native_vod(self):
+        api = "https://registry.example/native/"
+        self.sources.append({"id": "native_demo", "name": "原生点播", "kind": "vod_native",
+                             "url": api, "allowed_hosts": ["registry.example"], "publication": "adapted",
+                             "redistribution": "own", "validation": {"config": True, "api_sample": True, "media_sample": False}})
+        catalog = {"class": [{"type_id": 1}], "list": [{"vod_id": 42, "vod_name": "Sample Movie"}]}
+        detail = {"list": [{"vod_id": 42, "vod_name": "Sample Movie", "vod_play_url": "正片$https://media.example/movie.m3u8"}]}
+        self.responses.update({api: json.dumps(catalog), api_url(api, ac="list"): json.dumps(catalog),
+                               api_url(api, ac="list", wd="Sample"): json.dumps(catalog),
+                               api_url(api, ac="videolist", ids="42"): json.dumps(detail)})
+        return api
+
     def files(self):
         return {path.relative_to(self.dist).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in self.dist.rglob("*") if path.is_file()}
@@ -133,6 +146,119 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(any(path.name == "sources" for path in self.dist.rglob("*")))
         self.assertFalse(any(path.suffix in {".jar", ".js", ".py"} for path in self.dist.rglob("*")))
         self.assertNotIn("https://registry.example/plugins/spider.jar", self.fetcher.calls)
+
+    def test_channel_allowlist_matches_exact_names_or_epg_ids_before_entry_limit(self):
+        unrelated = "https://media.example/other.m3u8"
+        named = "https://media.example/cctv1.m3u8"
+        identified = "https://media.example/cctv13.m3u8"
+        self.responses[SOURCE_LIVE] = (
+            '#EXTM3U\n#EXTINF:-1 tvg-id="other",CCTV-10\n' + unrelated + '\n'
+            '#EXTINF:-1 tvg-id="one",CCTV-1\n' + named + '\n'
+            '#EXTINF:-1 tvg-id="CCTV13.cn",新闻频道\n' + identified + '\n'
+        )
+        for address in (unrelated, named, identified):
+            self.responses[address] = PLAYLIST
+        self.sources[1].update(include_channels=["CCTV-1", "CCTV13.cn"], limit_entries=2)
+        value = self.run_round()
+        self.assertEqual({line["url"] for line in value["lines"]}, {named, identified})
+        self.assertEqual({channel["name"] for channel in value["channels"]}, {"CCTV-1", "新闻频道"})
+        self.assertNotIn(unrelated, self.fetcher.calls)
+        self.assertEqual(value["sources"][1]["stats"], {"channels": 2, "lines": 2})
+        self.sources[1].pop("include_channels")
+        value = self.run_round("2026-12-08T03:01:00Z")
+        self.assertEqual({line["url"] for line in value["lines"]}, {unrelated, identified})
+
+    def test_native_vod_requires_two_function_rounds_and_builds_without_plugins(self):
+        api = self.add_native_vod()
+        first = self.run_round()
+        site = next(site for site in first["vod_sites"] if site["source_id"] == "native_demo")
+        self.assertFalse(site["eligible"])
+        second = self.run_round("2026-12-08T03:01:00Z")
+        site = next(site for site in second["vod_sites"] if site["source_id"] == "native_demo")
+        self.assertTrue(site["eligible"])
+        self.assertEqual(site["health"]["verified_level"], "function")
+        self.assertEqual(set(site["health"]["required_stages"]), {"config", "catalog", "search", "detail", "resolve"})
+        self.assertFalse(any(obs["stage"] in {"media", "decode", "terminal"} and obs["target_id"] == site["site_id"] for obs in second["observations"]))
+        build(second, BASE, self.dist)
+        box = json.loads((self.dist / "box.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(box["sites"]), 1)
+        self.assertEqual(box["sites"][0]["api"], api)
+        self.assertEqual(box["sites"][0]["type"], 1)
+        self.assertEqual(box["sites"][0]["filterable"], 1)
+        self.assertNotIn("jar", box["sites"][0])
+        self.assertNotIn("spider", box)
+        self.assertNotIn("https://media.example/movie.m3u8", self.fetcher.calls)
+        report = json.loads((self.dist / "health.json").read_text(encoding="utf-8"))
+        limitations = "；".join(report["unverified_capabilities"])
+        self.assertIn("媒体连通、解码与实播未验证", limitations)
+        self.assertIn("JAR/脚本未执行", limitations)
+        self.assertNotIn("点播仅检查配置，JAR/脚本和播放功能未验证", limitations)
+        html = (self.dist / "index.html").read_text(encoding="utf-8")
+        for stage_label in ("分类列表", "搜索", "详情", "播放地址解析"):
+            self.assertIn(stage_label + ": 通过", html)
+        self.responses[api_url(api, ac="list", wd="Sample")] = FetchError("http_403")
+        third = self.run_round("2026-12-08T03:02:00Z")
+        site = next(site for site in third["vod_sites"] if site["source_id"] == "native_demo")
+        self.assertFalse(site["eligible"])
+        self.assertEqual(site["health"]["stages"]["search"]["last_result"], "fail")
+        self.assertEqual(site["health"]["stages"]["search"]["error_code"], "http_403")
+        build(third, BASE, self.dist)
+        self.assertEqual(json.loads((self.dist / "box.json").read_text(encoding="utf-8"))["sites"], [])
+
+    def test_native_search_403_blocks_initial_publication_and_needs_two_recovery_rounds(self):
+        api = self.add_native_vod()
+        search_url = api_url(api, ac="list", wd="Sample")
+        success = self.responses[search_url]
+        self.responses[search_url] = FetchError("http_403")
+        for when in ("2026-12-08T03:00:00Z", "2026-12-08T03:01:00Z"):
+            with self.subTest(when=when):
+                value = self.run_round(when)
+                source = next(source for source in value["sources"] if source["id"] == "native_demo")
+                site = next(site for site in value["vod_sites"] if site["source_id"] == "native_demo")
+                self.assertEqual(source["config_status"], "pass")
+                self.assertFalse(site["eligible"])
+                self.assertEqual(site["health"]["stages"]["search"]["error_code"], "http_403")
+        build(value, BASE, self.dist)
+        self.assertEqual(json.loads((self.dist / "box.json").read_text(encoding="utf-8"))["sites"], [])
+        self.responses[search_url] = success
+        for when, eligible in (("2026-12-08T03:02:00Z", False), ("2026-12-08T03:03:00Z", True)):
+            with self.subTest(when=when):
+                value = self.run_round(when)
+                site = next(site for site in value["vod_sites"] if site["source_id"] == "native_demo")
+                self.assertEqual(site["eligible"], eligible)
+
+    def test_native_leaf_category_change_updates_revision_and_needs_two_rounds(self):
+        api = self.add_native_vod()
+        self.run_round()
+        previous = self.run_round("2026-12-08T03:01:00Z")
+        old_site = next(site for site in previous["vod_sites"] if site["source_id"] == "native_demo")
+        self.assertTrue(old_site["eligible"])
+        catalog = json.loads(self.responses[api])
+        catalog["class"] = [
+            {"type_id": 1, "type_pid": 0, "type_name": "电影片"},
+            {"type_id": 2, "type_pid": 1, "type_name": "动作片"},
+        ]
+        self.responses[api] = json.dumps(catalog)
+        changed = self.run_round("2026-12-08T03:02:00Z")
+        site = next(site for site in changed["vod_sites"] if site["source_id"] == "native_demo")
+        self.assertNotEqual(site["revision"], old_site["revision"])
+        self.assertNotEqual(changed["sources"][-1]["revision"], previous["sources"][-1]["revision"])
+        self.assertEqual(site["client_config"]["categories"], ["动作片"])
+        self.assertFalse(site["eligible"])
+        validated = self.run_round("2026-12-08T03:03:00Z")
+        site = next(site for site in validated["vod_sites"] if site["source_id"] == "native_demo")
+        self.assertTrue(site["eligible"])
+        build(validated, BASE, self.dist)
+        box = json.loads((self.dist / "box.json").read_text(encoding="utf-8"))
+        self.assertEqual(box["sites"][0]["categories"], ["动作片"])
+
+    def test_channel_allowlist_without_matches_fails_source_instead_of_exporting_others(self):
+        self.sources[1]["include_channels"] = ["missing-channel"]
+        value = self.run_round()
+        self.assertEqual(value["sources"][1]["config_status"], "fail")
+        self.assertEqual(value["sources"][1]["issues"], [{"code": "invalid_config"}])
+        self.assertEqual(value["lines"], [])
+        self.assertNotIn(MEDIA, self.fetcher.calls)
 
     def test_missing_decoder_cannot_lower_required_stages_after_two_rounds(self):
         self.run_round(tools=("fake-ffprobe", None))

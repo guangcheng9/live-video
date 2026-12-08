@@ -30,7 +30,7 @@ DEFAULT_POLICY = {
 SOURCE_FIELDS = {"id", "name", "kind", "enabled", "url", "origin_repository", "adapter",
                  "publication", "redistribution", "priority", "client_profiles", "network_profiles",
                  "allowed_hosts", "media_allowed_hosts", "validation", "limit_entries",
-                 "license_url", "notes", "sample_keywords"}
+                 "license_url", "notes", "sample_keywords", "include_channels"}
 
 
 def _load(path: Path, fallback: dict) -> dict:
@@ -86,7 +86,7 @@ def load_registry(directory: Path) -> dict:
         if not isinstance(sid, str) or not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", sid) or sid in seen:
             raise ValueError("来源 ID 无效或重复")
         seen.add(sid)
-        if not isinstance(source.get("kind"), str) or source["kind"] not in {"vod_config", "live_m3u", "live_txt"}:
+        if not isinstance(source.get("kind"), str) or source["kind"] not in {"vod_config", "vod_native", "live_m3u", "live_txt"}:
             raise ValueError(f"{sid}: 不支持的 kind")
         if not isinstance(source.get("name"), str) or not source["name"].strip() or len(source["name"]) > 100:
             raise ValueError(f"{sid}: name 无效")
@@ -123,6 +123,13 @@ def load_registry(directory: Path) -> dict:
         source.setdefault("limit_entries", 80)
         if type(source["limit_entries"]) is not int or not 1 <= source["limit_entries"] <= 400:
             raise ValueError(f"{sid}: limit_entries 必须在1～400")
+        if "include_channels" in source:
+            selected = source["include_channels"]
+            if (not isinstance(selected, list) or not 1 <= len(selected) <= 200
+                    or any(not isinstance(value, str) or not value.strip() or value != value.strip()
+                           or any(ord(char) < 32 for char in value) for value in selected)
+                    or len(set(selected)) != len(selected)):
+                raise ValueError(f"{sid}: include_channels 必须为1～200个不重复的非空频道名称或EPG ID")
         source.setdefault("validation", {"config": True, "api_sample": False, "media_sample": True})
         if not isinstance(source["validation"], dict) or set(source["validation"]) - {"config", "api_sample", "media_sample", "sample_keyword"}:
             raise ValueError(f"{sid}: validation 字段无效")

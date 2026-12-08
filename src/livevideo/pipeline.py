@@ -18,6 +18,7 @@ from .normalize import normalize_live, normalize_vod, merge_live
 from .probes import observation, failure_result, reachability, media_probe, media_tools
 from .registry import load_registry
 from .util import add_seconds, digest, parse_time, read_json, utc_now, write_json
+from .vod import FUNCTION_STAGES, native_config, native_probe
 
 
 class PublicationRejected(ValueError):
@@ -70,17 +71,26 @@ def _source_probe(source, cache, fetcher, registry, run_id, network, now):
                              timeout=float(policy["limits"]["light_wall_timeout_seconds"]))
         revision = digest(result.data)
         text = result.text()
-        if source["kind"] == "vod_config":
+        if source["kind"] in {"vod_config", "vod_native"}:
             config = json.loads(text, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+            if source["kind"] == "vod_native":
+                config = native_config(source, config)
+                revision = digest(config)
             normalized = normalize_vod(config, source, result.url)
             current["stats"] = {"sites": len(config["sites"])}
             current["issues"] = normalized["merge_issues"]
             normalized["sites"] = normalized["sites"][:source["limit_entries"]]
             # 首批仅支持完整上游引用；复杂依赖的许可快照需要后续闭包适配器。
-            if source["publication"] != "reference":
+            if source["kind"] == "vod_config" and source["publication"] != "reference":
                 current["issues"].append({"code": "snapshot_adapter_not_implemented"})
         else:
             normalized = normalize_live(text, source, result.url, registry["aliases"])
+            if "include_channels" in source:
+                selected = set(source["include_channels"])
+                selected_ids = {channel["channel_id"] for channel in normalized["channels"]
+                                if channel.get("name") in selected or channel.get("epg_id") in selected
+                                or selected.intersection(channel.get("aliases", []))}
+                normalized["lines"] = [line for line in normalized["lines"] if line["channel_id"] in selected_ids]
             if not normalized["lines"]:
                 raise ValueError("直播列表没有有效线路")
             normalized["lines"] = normalized["lines"][:source["limit_entries"]]
@@ -95,6 +105,7 @@ def _source_probe(source, cache, fetcher, registry, run_id, network, now):
         obs = observation(run_id, source["id"], revision, network, "config", "pass", policy,
                           duration=result.duration_ms, size=len(result.data))
     except (FetchError, ValueError, UnicodeError, TypeError) as exc:
+        normalized = None
         code = exc.code if isinstance(exc, FetchError) else "invalid_config"
         status = failure_result(code)
         current.update({"config_status": status, "issues": [{"code": code}]})
@@ -150,7 +161,7 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
             tell(f"{source['id']}: {source['config_status']} {source.get('stats', {})}")
             if not normalized or not source["eligible"]:
                 continue
-            if source["kind"] == "vod_config":
+            if source["kind"] in {"vod_config", "vod_native"}:
                 for site in normalized["sites"]:
                     site = deepcopy(site)
                     site["eligible"] = False
@@ -159,8 +170,11 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                         site["reason"] = "reference_only"
                     if source["config_status"] == "pass":
                         observations.append(observation(run_id, site["site_id"], site["revision"], network, "config", "pass", policy))
-                    # 不执行 JAR/JS/Python 或未经核实的 HTTP API。
-                    observations.append(observation(run_id, site["site_id"], site["revision"], network, "resolve", "unsupported", policy, error="runtime_unsupported"))
+                    if source["kind"] == "vod_native":
+                        observations.extend(native_probe(fetcher, source, site, run_id, network, policy))
+                    else:
+                        # 完整上游配置只保留引用，不执行 JAR/JS/Python。
+                        observations.append(observation(run_id, site["site_id"], site["revision"], network, "resolve", "unsupported", policy, error="runtime_unsupported"))
                     vod_sites.append(site)
             else:
                 # reference_only 的直播登记仅诊断，不能导出成自有列表。
@@ -209,7 +223,16 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
             if source.get("expires_at") and parse_time(source["expires_at"]) <= parse_time(finished):
                 source["eligible"] = False
         for site in vod_sites:
-            site["health"] = summarize_target(state, site["site_id"], site["revision"], network, ["config"], finished)
+            source = source_map[site["source_id"]]
+            required_stages = ["config", *FUNCTION_STAGES] if source["kind"] == "vod_native" else ["config"]
+            health = summarize_target(state, site["site_id"], site["revision"], network, required_stages, finished)
+            site["health"] = health
+            if source["kind"] == "vod_native":
+                site["eligible"] = bool(source["eligible"] and source["publication"] == "adapted"
+                                        and source["validation"].get("api_sample", False)
+                                        and site["merge_mode"] == "unified" and health["status"] == "healthy"
+                                        and health["freshness"] == "fresh"
+                                        and all(health["stages"].get(stage, {}).get("last_result") == "pass" for stage in required_stages))
         # 本版固定启用解码门禁；工具缺失不能在运行时悄悄降低准入标准。
         required = ["config", "reachability", "media", "decode"]
         for line in lines:
@@ -224,7 +247,8 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                      "network_profile": network, "sources": sources, "vod_sites": vod_sites,
                      "channels": channels, "lines": lines, "observations": observations, "policy": policy,
                      "base_state_revision": state.get("state_revision"),
-                     "unverified_capabilities": ["点播仅检查配置，JAR/脚本和播放功能未验证", "电视客户端兼容与终端实播未验证",
+                     "unverified_capabilities": ["原生点播的分类、搜索、详情和播放地址解析结果见站点阶段；媒体连通、解码与实播未验证",
+                                                   "引用型点播仅检查配置；JAR/脚本未执行，插件功能未验证", "电视客户端兼容与终端实播未验证",
                                                    "直播时间推进与长时间播放未验证", "72 小时稳定性观察未完成", "本报告不包含公网部署验证结果"],
                      "summary": {"sources_total": len(sources), "sources_valid": sum(s["config_status"] == "pass" for s in sources),
                                  "sources_failed": sum(s["config_status"] == "fail" for s in sources),
@@ -280,6 +304,11 @@ def build(candidate, base_url, out: Path):
         for source in candidate["sources"]:
             if source.get("eligible") and source.get("expires_at") and parse_time(source["expires_at"]) <= now:
                 raise PublicationRejected("候选来源在构建前已过期，请重新 collect")
+        for site in candidate["vod_sites"]:
+            if site.get("eligible") and any(not site.get("health", {}).get("stages", {}).get(stage, {}).get("expires_at")
+                                             or parse_time(site["health"]["stages"][stage]["expires_at"]) <= now
+                                             for stage in ("config", *FUNCTION_STAGES)):
+                raise PublicationRejected("候选点播证据在构建前已过期，请重新 collect")
         for line in candidate["lines"]:
             if not line.get("eligible"):
                 continue

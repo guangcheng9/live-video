@@ -76,6 +76,17 @@ class RegistryTests(unittest.TestCase):
                 self.load_source(source(publication=publication, redistribution="reference_only"))
         self.load_source(source(publication="reference", redistribution="reference_only"))
 
+    def test_include_channels_accepts_exact_names_and_epg_ids(self):
+        selected = ["CCTV-1", "CCTV1.cn"]
+        self.assertEqual(self.load_source(source(include_channels=selected))["sources"][0]["include_channels"], selected)
+        self.assertNotIn("include_channels", self.load_source(source())["sources"][0])
+
+    def test_include_channels_rejects_malformed_and_duplicate_values(self):
+        for selected in (None, "CCTV-1", {}, [], [""], [" "], ["CCTV-1 "], ["CCTV-1\n"],
+                         [1], [True], [["CCTV-1"]], ["CCTV-1", "CCTV-1"], [str(i) for i in range(201)]):
+            with self.subTest(selected=selected), self.assertRaisesRegex(ValueError, "include_channels"):
+                self.load_source(source(include_channels=selected))
+
     def test_policy_rejects_unknown_nonfinite_and_boolean_values(self):
         for custom in ({"schema_version": 1, "unknown": True},
                        {"schema_version": 1, "limits": {"config_max_bytes": float("inf")}},

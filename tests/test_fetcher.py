@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import Mock, patch
 import urllib.error
 
-from livevideo.fetcher import Budget, FetchError, Fetcher, _pinned_connection, _retry_after, validate_url
+from livevideo.fetcher import Budget, FetchError, Fetcher, _connect_addresses, _pinned_connection, _retry_after, validate_url
 
 HTTP = "http" + "://"
 HTTPS = "https" + "://"
@@ -197,6 +197,69 @@ class FetcherTests(unittest.TestCase):
             result = self.fetcher().get(self.base + "/exact", ["127.0.0.1"], max_bytes=10)
         self.assertEqual(result.data, b"abcdef")
         self.assertEqual(calls, ["127.0.0.1"])
+
+    def test_slow_first_ip_leaves_time_for_the_next_validated_ip(self):
+        clock = [100.0]
+        first, second = Mock(), Mock()
+        def slow_connect(endpoint):
+            clock[0] += first.settimeout.call_args.args[0]
+            raise TimeoutError("首个地址没有响应")
+        def successful_connect(endpoint):
+            clock[0] += .25
+        first.connect.side_effect = slow_connect
+        second.connect.side_effect = successful_connect
+        addresses = ["93.184.216.34", "93.184.216.35"]
+        with patch("livevideo.fetcher.time.monotonic", side_effect=lambda: clock[0]), \
+             patch("livevideo.fetcher.socket.socket", side_effect=[first, second]) as factory, \
+             patch("livevideo.fetcher.socket.getaddrinfo") as resolver:
+            connection = _connect_addresses(addresses, 443, 5, ("0.0.0.0", 0))
+        self.assertIs(connection, second)
+        self.assertEqual(factory.call_count, 2)
+        first.connect.assert_called_once_with((addresses[0], 443))
+        second.connect.assert_called_once_with((addresses[1], 443))
+        first.close.assert_called_once_with()
+        second.close.assert_not_called()
+        for item in (first, second):
+            item.bind.assert_called_once_with(("0.0.0.0", 0))
+            self.assertAlmostEqual(item.settimeout.call_args_list[0].args[0], 2.5)
+        self.assertAlmostEqual(second.settimeout.call_args.args[0], 2.25)
+        self.assertLess(clock[0], 105)
+        resolver.assert_not_called()
+
+    def test_all_slow_ips_share_one_connection_deadline_and_close_every_socket(self):
+        clock = [100.0]
+        addresses = ["93.184.216.34", "93.184.216.35", "2606:2800:220:1:248:1893:25c8:1946"]
+        connections = [Mock() for _ in addresses]
+        for connection in connections:
+            def timed_out(endpoint, current=connection):
+                clock[0] += current.settimeout.call_args.args[0]
+                raise TimeoutError("地址没有响应")
+            connection.connect.side_effect = timed_out
+        with patch("livevideo.fetcher.time.monotonic", side_effect=lambda: clock[0]), \
+             patch("livevideo.fetcher.socket.socket", side_effect=connections) as factory:
+            with self.assertRaises(TimeoutError):
+                _connect_addresses(addresses, 443, 3)
+        self.assertEqual(factory.call_count, 3)
+        self.assertAlmostEqual(clock[0], 103)
+        self.assertLessEqual(clock[0], 103)
+        for index, connection in enumerate(connections):
+            self.assertAlmostEqual(connection.settimeout.call_args.args[0], 1)
+            connection.connect.assert_called_once_with((addresses[index], 443))
+            connection.close.assert_called_once_with()
+        self.assertEqual(factory.call_args_list[-1].args, (socket.AF_INET6, socket.SOCK_STREAM))
+
+    def test_late_connect_success_is_closed_instead_of_escaping_the_deadline(self):
+        clock = [100.0]
+        connection = Mock()
+        def late_connect(endpoint):
+            clock[0] += 3.1
+        connection.connect.side_effect = late_connect
+        with patch("livevideo.fetcher.time.monotonic", side_effect=lambda: clock[0]), \
+             patch("livevideo.fetcher.socket.socket", return_value=connection):
+            with self.assertRaises(TimeoutError):
+                _connect_addresses(["93.184.216.34"], 443, 3)
+        connection.close.assert_called_once_with()
+        connection.settimeout.assert_called_once_with(3)
 
     def test_pinned_tls_connection_retains_original_hostname_and_context(self):
         factory = Mock()
