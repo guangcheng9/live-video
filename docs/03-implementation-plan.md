@@ -1,6 +1,6 @@
 # 实施与验收计划
 
-版本：MVP v0.1；日期：2026-12-08。本地检测构建闭环已实现并抽检；云端 MVP 已实现工作流、7 天 artifact 恢复和可选 Pages 发布代码，尚未真实运行 Actions 或公网部署。当前先完成云端建设，再接电视；具体客户端和版本不会阻塞本批云端工作。总体约束见[总体设计](01-system-design.md)，字段见[数据契约](02-data-contracts.md)，本地记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)，终端边界见[客户端选择与兼容验收](06-client-compatibility.md)。
+版本：MVP v0.1；日期：2026-12-08。本地检测构建闭环已实现并抽检；两轮手动云端检测、7 天 artifact 恢复、首次 Pages 发布与公网文件复核已通过。自动定时、长期恢复、电视和稳定性仍待验收。当前先完成云端建设，再接电视；具体客户端和版本不会阻塞本批云端工作。总体约束见[总体设计](01-system-design.md)，字段见[数据契约](02-data-contracts.md)，本地记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)，终端边界见[客户端选择与兼容验收](06-client-compatibility.md)。
 
 ## 1. 开发顺序与阶段出口
 
@@ -16,7 +16,7 @@
 
 M0～M2 可以连续本地完成，不依赖云账户。M3a 先用用户的 GitHub 仓库与 Pages，不需要先准备 Cloudflare 或电视；M3b 再接长期状态和 Cloudflare。M4 登记实际电视、客户端版本与家庭网络并验收。无需为了开始开发先购买服务器或域名。
 
-当前进度：M0 的工程与本地配置基线已完成，客户端版本尚未登记；M1 已完成 reference 多仓和归一化框架，完整点播快照与统一功能适配未完成；M2 已完成本地直播检测、状态、构建校验和报告，人工 rollback 命令未实现。M3a 代码已完成，真实 Actions、artifact 跨运行恢复、Pages 部署和公网读取尚待验收；M3b 未实现。M4 只有有限本地真实抽检，没有取得 72 小时或电视实播基线。不能按阶段名称把未落地子项视为已验收。
+当前进度：M0 的工程与本地配置基线已完成，客户端版本尚未登记；M1 已完成 reference 多仓和归一化框架，完整点播快照与统一功能适配未完成，统一 `sites` 仍为空；M2 已完成本地直播检测、状态、构建校验和报告，人工 rollback 命令未实现。M3a 已取得真实手动 Actions、artifact 跨运行恢复、首次 Pages 部署及公网读取证据，持续发布变量已开启，下一次自然 schedule 尚待观察；M3b 未实现。M4 已有有限本地/云端真实抽检，没有取得 72 小时或电视实播基线。不能按阶段名称把未落地子项视为已验收。
 
 ## 2. 首个开发批次
 
@@ -54,7 +54,7 @@ Star、多仓收录或上游 README 的“稳定”描述不直接算验收证�
 | --- | --- | --- |
 | `ci.yml` / Validate（已实现） | push、PR、手动 | `contents: read`；固定依赖、全量 unittest 与配置校验，不取得发布权限 |
 | `cloud.yml` / Cloud monitor（已实现） | 仅默认分支 schedule、手动 | 检测 job 为 `contents: read`、`actions: read`，恢复短期 artifact → 检测构建 → 校验 → 保存 artifact；固定 concurrency group |
-| `cloud.yml` / publish（已实现、默认关闭） | 手动 `publish_pages=true`，或仓库变量 `ENABLE_PAGES_PUBLISH=true` | 依赖检测成功，仅此 job 取得 `pages: write`、`id-token: write`；校验数据包、部署 Pages 并公网复核 |
+| `cloud.yml` / publish（已实现、显式开关） | 手动 `publish_pages=true`，或仓库变量 `ENABLE_PAGES_PUBLISH=true` | 依赖检测成功，仅此 job 取得 `pages: write`、`id-token: write`；校验数据包、部署 Pages 并公网复核 |
 | rollback（目标） | 手动指定版本和原因 | 生成回退候选、应用当前禁用名单、走同样发布门禁；当前没有该工作流或 CLI |
 
 当前调度为 UTC `17 */2 * * *`，对应北京时间 00:17、02:17……22:17 的 12 次 light；另有 UTC `43 19 * * *`，对应北京时间次日 03:43 的一次 daily，每日共 13 个计划轮次。手动模式默认 daily。工作流表达式为事实源；后续依据真实时长和预算再合并轮次或降频。
@@ -67,7 +67,7 @@ Star、多仓收录或上游 README 的“稳定”描述不直接算验收证�
 
 检测使用 `--network cloud-public --probe-id github-actions`；本地 `local-public` / `local-cli` 的历史通过不会变成云端证据。恢复仅接受同仓库、默认分支、同工作流可信事件的未过期 artifact：`health-state` 为无 URL/凭据的最小快照，`release-site` 须通过 manifest 与 base URL 校验。二者保留 7 天；不上传 `sources.json`、来源响应缓存或媒体，所以不能宣称已有长期状态或跨运行来源快照兜底。站点恢复表示构建历史可用，不表示曾经公网发布。
 
-发布默认关闭。显式开启后，独立 Pages job 下载本轮 `release-site`，再次校验并部署，再比较公网关键入口和版本文件与本轮字节；公网检查不访问媒体，也不验证电视。当前没有 Cloudflare、分支状态写入、CAS、独立公网报告更新或公网自动回退。
+手动发布输入默认关闭，当前仓库已显式开启持续发布变量。独立 Pages job 下载本轮 `release-site`，再次校验并部署，再比较公网入口和版本文件与本轮字节；公网检查不访问媒体，也不验证电视。首次显式发布已通过，下一次自然 schedule 尚待观察；当前没有 Cloudflare、分支状态写入、CAS、独立公网报告更新或公网自动回退。
 
 ### 4.3 完整目标 job 拆分
 
@@ -115,7 +115,7 @@ Star、多仓收录或上游 README 的“稳定”描述不直接算验收证�
 
 ## 6. 验收矩阵
 
-下表保留完整目标验收矩阵。当前已取得的本地证据见下方覆盖表；新增云端专项的本地回归由本批验证记录补充。真实 Actions、跨运行 artifact、状态分支、双镜像、客户端和长期观察用例尚未执行。部分本地逻辑通过，不能推定同一编号的完整端到端场景已经通过。
+下表保留完整目标验收矩阵。当前已取得的本地证据见下方覆盖表；真实手动 Actions、跨运行 artifact、首次 Pages 发布及公网文件复核见本节事实记录。自然 schedule、长期状态分支、双镜像、客户端和长期观察尚未完成。部分样例或单站链路通过，不能推定同一编号的完整端到端场景已经通过。
 
 | 本地覆盖 | 已有证据与边界 |
 | --- | --- |
@@ -128,7 +128,20 @@ Star、多仓收录或上游 README 的“稳定”描述不直接算验收证�
 
 既有本地基线记录为 95 项全量回归通过、0 跳过，并完成两轮真实来源检测及本地 HTTP/磁盘产物校验。新增云端专项结果以本批运行记录为准，不把旧总数当作当前测试数量。真实运行 ID、抽样结果及证据位置见[本地运行记录](04-local-run.md#实际验证记录)；这些结果不覆盖真实云端部署、电视终端及 72 小时观察。
 
-云端 MVP 另需取得：只读默认分支运行、连续两轮健康计数、artifact 过期冷启动、非法 artifact 拒绝、base URL 不匹配不恢复、默认不开发布、显式 Pages 发布和公网文件复核的证据。代码检查或本地模拟可验证规则；真实 GitHub 恢复、OIDC 部署、调度和公网读取必须单独记录运行链接，不能由单元测试推定通过。
+### 当前云端验收事实
+
+2026-12-08，初始代码 `081e557` 已推送并运行；首次发布对应后续修订 `aea6454490b89854e420a58e7ed164fe6525bccd`。以下为实际 GitHub 运行记录：
+
+| 运行 | 已取得事实 | 边界 |
+| --- | --- | --- |
+| Validate [47995802994](https://github.com/guangcheng9/live-video/actions/runs/47995802994)、[47997674214](https://github.com/guangcheng9/live-video/actions/runs/47997674214) | 测试与配置检查成功 | 不证明媒体、客户端或长期调度全部正常 |
+| Cloud daily [47996173809](https://github.com/guangcheng9/live-video/actions/runs/47996173809) | 首轮 4 个来源配置通过；13 条直播候选，12 个媒体样本通过；冷启动推荐数为 0 | 单轮证据未达到连续通过门禁，不降低阈值强行导出 |
+| Cloud daily [47996697116](https://github.com/guangcheng9/live-video/actions/runs/47996697116) | `health_state` / `release_site` 恢复成功，继续检测后导出 11 条合格直播线路 | 是 `cloud-public` / `github-actions` 的有限样本，不是家庭或电视证据 |
+| 首次 Pages 发布 [47997812362](https://github.com/guangcheng9/live-video/actions/runs/47997812362) | detect、publish 及 Verify public subscription files 全部成功，`public_files_verified=16`；站点为 [guangcheng9.github.io/live-video](https://guangcheng9.github.io/live-video/) | 工作流核对公开文件与本轮字节一致，不追踪媒体 URL 或验证电视 |
+
+首次发布 `release_id=20261208T055432Z-68bcd57a`，保留 3 个版本；当前 4 个来源配置通过、13 条候选中导出 12 条 M3U 线路。工作流之外，本机也已逐字节复核 16 个公网根/当前版本文件，全部一致。统一点播仍为 `sites: []`，点播只提供完整上游 reference，没有把配置通过等同于全部站点可播放。
+
+`ENABLE_PAGES_PUBLISH=true` 已于北京时间 2026-12-08 13:59:26 写入并读回复核，cron 已配置且工作流 active；下一次自然 schedule 尚未观察到。artifact 过期冷启动的真实云端演练、Cloudflare、长期状态/CAS、公网回退、72 小时观察及电视终端仍待完成。非法 artifact 拒绝、base URL 不匹配等规则可由本地专项验证，但不能代替真实部署和恢复记录。
 
 | 编号 | 场景 | 预期 |
 | --- | --- | --- |
@@ -206,8 +219,8 @@ Star、多仓收录或上游 README 的“稳定”描述不直接算验收证�
 ## 9. 当前交付检查
 
 - 已完成代码：设计文档、本地运行手册、来源登记、本地检测构建 CLI、健康报告；只读 CI、云端调度检测、7 天 artifact 短期恢复、可选 Pages 发布与公网文件复核。
-- 已取得有限证据：少量真实配置与直播媒体抽检；每次通过只对应记录的修订、时间、网络和样本。
+- 已取得有限证据：本地与云端真实配置/直播媒体抽检；两次 Validate、两轮手动云端检测、artifact 跨运行恢复、首次 Pages 发布成功；工作流及本机各自通过 16 个公网文件字节复核。每次通过只对应记录的修订、时间、网络和样本。
 - 待实施：长期状态分支/CAS、Cloudflare 双站及持久发布日志、外部探针导入、完整点播快照/功能适配、rollback CLI 与公网回退。
-- 待验收：真实 Actions 手动/定时任务、artifact 跨运行恢复、可选 Pages 部署与公网文件读取；后续具体客户端版本、电视实播、公网主备、账户额度与默认域名、72 小时及更长期稳定性。
+- 待验收：下一次自然定时任务、持续运行与实际额度、artifact 过期冷启动等云端演练；后续具体客户端版本、电视实播、公网主备、72 小时及更长期稳定性。
 
 本地回归与有限媒体检测已经执行；完整验收矩阵继续作为后续交付标准，不将未执行项标为通过。

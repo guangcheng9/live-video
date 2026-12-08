@@ -4,7 +4,7 @@
 | --- | --- |
 | 版本 | MVP v0.1 |
 | 日期 | 2026-12-08，Asia/Shanghai |
-| 状态 | 本地闭环已实现并抽检；云端 MVP 工作流和短期恢复代码已实现，尚未实际运行 Actions、公网部署和终端验收 |
+| 状态 | 本地闭环与云端 MVP 已实际运行；两轮云端检测、artifact 恢复及首次 Pages 发布/公网文件复核通过；定时、终端及长期稳定性仍待验收 |
 | 目标 | 聚合多个点播与直播来源，生成自有订阅，持续检测并保留可恢复版本 |
 | 适用规模 | 个人、小范围共享；首版 2～3 个点播来源、2 个直播列表 |
 
@@ -12,7 +12,7 @@
 
 ### 当前实现状态
 
-本文同时保留完整目标设计与当前实现边界。当前按“先云端、后电视”的顺序推进；本地命令和实际验证记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)，客户端边界见[客户端选择与兼容验收](06-client-compatibility.md)。不能以代码或本地生成成功推定 Actions、公网发布、所有点播功能或电视实播已完成。
+本文同时保留完整目标设计与当前实现边界。当前按“先云端、后电视”的顺序推进；本地命令和实际验证记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)，实际工作流记录见[云端验收事实](03-implementation-plan.md#当前云端验收事实)，客户端边界见[客户端选择与兼容验收](06-client-compatibility.md)。云端文件复核与媒体抽样通过不能推定所有点播功能或电视实播已完成。
 
 | 能力 | 2026-12-08 状态 |
 | --- | --- |
@@ -21,7 +21,7 @@
 | 点播统一/快照 | 有模型及归一化样例；实际 snapshot/adapted VOD 发布被阻止，当前无统一 sites |
 | 直播检测 | 已实现 config/reachability/media/decode；真实样本已抽检，清单持续推进和全程播放未检测 |
 | 健康与本地产物 | 已实现本地状态、连续计数、门禁、版本化构建、校验、脱敏报告和静态状态页 |
-| 云端 MVP | 已实现默认分支定时/手动检测、7 天 artifact 恢复、可选 Pages 发布及发布后文件复核；尚未真实 Actions 运行或公网部署 |
+| 云端 MVP | 已实际通过两轮手动云端检测、health-state/release-site 恢复及首次 Pages 发布/公网文件复核；首次冷启动 0 推荐，第二轮导出 11 条合格直播线路 |
 | 后续云端与终端 | 状态分支/CAS、Cloudflare 双站、外部探针、人工回退 CLI 待实现；电视客户端及 72 小时观察未验收 |
 
 ## 1. 目标与首版范围
@@ -53,16 +53,16 @@
 | 决策 | 本版选择 | 原因 |
 | --- | --- | --- |
 | 计算 | 标准 Linux GitHub Actions runner | 有完整 Python/FFmpeg 环境，不需要常驻设备；公开仓库标准 runner 免费 [R1] |
-| 当前发布 | GitHub Pages，默认关闭，由显式开关开启 | 先验证单站云端闭环；发布 job 与只读检测 job 分离，尚未实际部署 |
+| 当前发布 | GitHub Pages，手动输入默认关闭，由显式开关开启 | 已显式执行首次发布并通过工作流公网文件复核；发布 job 与只读检测 job 分离 |
 | 目标双站 | Cloudflare Workers Static Assets 与 GitHub Pages | Cloudflare 静态请求免费；提供独立地址，不宣称自动跨域故障切换 [R2][R5] |
 | 点播 | 默认多仓保留完整上下文，逐来源兼容后再统一 | 不同来源可能依赖不同全局 JAR、规则、解析器和请求头 [R6] |
 | 直播 | 频道和线路分开建模，再排序和导出 | 同频道可以保留多个来源与网络条件不同的地址 |
 | 当前状态 | 7 天 artifact 中的最小健康快照和已校验站点 | 支持相邻云端轮次的短期恢复；过期后会失去连续计数和构建历史，不是长期持久化 |
 | 目标状态 | JSON 快照与压缩检测记录，写入专用状态分支 | 后续提供长期恢复、CAS 和发布日志，消除仅依赖短期 artifact 的限制 |
-| 技术 | Python 3.12、有界线程 HTTP、FFmpeg/ffprobe、静态 HTML | 本地流水线已采用标准库 HTTP 与线程池；CI Linux 尚待验证 |
+| 技术 | Python 3.12、有界线程 HTTP、FFmpeg/ffprobe、静态 HTML | 本地与 Linux CI 流水线已实际运行；短时媒体样本不等于全程或终端实播 |
 | 首版运行插件 | 不自动执行未知 JAR/JS/Python | 先完成静态与 HTTP 闭环；插件实跑作为独立隔离能力接入 |
 
-当前 Python 运行依赖为 PyYAML，HTTP、标准化和媒体工具调用使用标准库；打包依赖范围见 pyproject.toml。CI 使用 Python 3.12、requirements-ci.txt 中固定的 PyYAML 版本，第三方 Action 已固定到提交；依赖文件尚未锁定下载哈希，Linux runner 与媒体工具的实际运行仍待验证。
+当前 Python 运行依赖为 PyYAML，HTTP、标准化和媒体工具调用使用标准库；打包依赖范围见 pyproject.toml。CI 使用 Python 3.12、requirements-ci.txt 中固定的 PyYAML 版本，第三方 Action 已固定到提交；Linux runner、FFmpeg 与云端媒体抽样已实际运行，依赖文件尚未锁定下载哈希。
 
 ## 3. 总体架构
 
@@ -99,16 +99,18 @@ flowchart TD
 | probes | 目标、探针能力、预算 | 分阶段检测证据，不直接修改全局状态 |
 | health reducer | 历史状态与本轮证据 | 按探针和阶段更新计数，计算状态、过期和推荐顺序 |
 | builder | 合格条目、有效回退项 | 自洽的配置包、清单、公开报告与静态状态页 |
-| publisher | 经验证的数据产物 | 当前已实现可选 Pages 发布工作流及关键文件公网比对；未真实部署，Cloudflare 与双站日志待实现 |
+| publisher | 经验证的数据产物 | 首次 Pages 发布及工作流关键文件公网比对已通过；Cloudflare 与双站日志待实现 |
 | state store | 检测及构建结果 | 本地完整工作状态；云端最小健康快照与构建历史短期恢复；长期状态分支/CAS 待实现 |
 
 ## 4. 免费部署与公网入口
 
 ### 4.1 默认部署
 
-当前云端 MVP 已有 `.github/workflows/ci.yml` 与 `cloud.yml`，但尚未在真实 GitHub 仓库运行或部署。检测仅在默认分支通过 schedule 或手动触发，使用只读仓库/Actions 权限；`cloud-public`、`probe_id=github-actions` 独立保存证据，不继承本地 `local-public` 的通过记录。
+当前云端 MVP 的 `.github/workflows/ci.yml` 与 `cloud.yml` 已在用户仓库实际运行，首次 Pages 发布站点为 [guangcheng9.github.io/live-video](https://guangcheng9.github.io/live-video/)。已取得两轮手动检测与 artifact 恢复、显式 Pages 发布和公网文件复核证据；工作流与本机分别按字节复核了 16 个根入口/当前版本文件。当前发布版本 `20261208T055432Z-68bcd57a` 含 12 条 M3U 线路、保留 3 个版本，统一点播 `sites` 仍为空。检测仅在默认分支通过 schedule 或手动触发，使用只读仓库/Actions 权限；`cloud-public`、`probe_id=github-actions` 独立保存证据，不继承本地 `local-public` 的通过记录。
 
 Pages 发布是独立可选 job：手动输入 `publish_pages` 默认为 false，或将仓库变量 `ENABLE_PAGES_PUBLISH` 设为 `true` 开启持续发布；发布前验证 artifact，部署后比对关键静态文件。此复核只检查本轮文件一致性，不验证媒体或电视播放。具体账户设置和步骤见[云端部署说明](05-cloud-deployment.md)。
+
+`ENABLE_PAGES_PUBLISH=true` 已于北京时间 2026-12-08 13:59:26 写入并读回复核，工作流处于 active；下一次自然 schedule 尚未观察到，不能把开关开启或 cron 配置当作定时执行已验收。
 
 完整免费双站方案仍待实施。Cloudflare 目标使用纯静态资产模式，首版不设置 `run_worker_first`，不引入 Worker Cron 或动态数据库。
 
@@ -225,7 +227,7 @@ Cloudflare Workers 免费静态资产单文件上限为 25 MiB，每版本 20,00
 
 以下为起步预算，配置文件可调整，达到预算后剩余条目标记 `skipped_budget`，不得计为失败。
 
-下表为完整方案的默认预算。当前 config/policy.yaml 为小规模运行覆盖了部分参数：普通/每日媒体抽样分别为 6/12 条，整轮墙钟分别为 600/1200 秒，默认网络为 `local-public`；实际生效值由配置和 registry 默认值合并决定。云端工作流显式覆盖网络为 `cloud-public`，设置了每两小时 light 与每日一次 daily 的调度，尚未取得真实触发证据。
+下表为完整方案的默认预算。当前 config/policy.yaml 为小规模运行覆盖了部分参数：普通/每日媒体抽样分别为 6/12 条，整轮墙钟分别为 600/1200 秒，默认网络为 `local-public`；实际生效值由配置和 registry 默认值合并决定。云端工作流显式覆盖网络为 `cloud-public`，手动 daily 已实际运行；每两小时 light 与每日一次 daily 的自动调度尚未取得实际触发证据。
 
 | 参数 | 默认 |
 | --- | --- |
@@ -292,14 +294,14 @@ reference 来源不具备本系统可恢复的内容快照。入口失联后最�
 
 云端 MVP 已实现 7 天 artifact 短期恢复：`health-state` 只保存通过校验、无 URL/请求头/凭据的健康快照；`release-site` 保存通过产物校验的静态站点，供下一轮恢复构建历史。恢复仅从同仓库、默认分支、本工作流已完成的 schedule/workflow_dispatch 运行选取未过期 artifact，排除当前运行；站点还须通过 manifest 校验并匹配本轮 base URL。不上传或恢复 `sources.json`、来源响应缓存、candidate 和原始媒体，所以云端不具备跨运行的来源快照兜底。
 
-这些代码尚未在真实 Actions 运行。artifact 过期、被删除或无可用记录时从空状态开始，连续计数需重新累积；已恢复的静态站点仅为构建历史，不等于已经公网发布。长期状态分支、CAS、持久发布日志、Cloudflare 与公网回退仍为目标方案。
+真实第二轮 Actions 已确认 `health_state` 与 `release_site` 均恢复成功，并在继续累积云端证据后导出 11 条直播线路。artifact 过期、被删除或无可用记录时仍从空状态开始，连续计数需重新累积；仅恢复静态站点不等于已经公网发布，首次公开部署另有发布工作流证据。长期状态分支、CAS、持久发布日志、Cloudflare 与公网回退仍为目标方案。
 
 ### 10.1 存储分工
 
 - 默认分支：代码、人工配置、规范和测试样例。
 - 当前 CI artifact：`health-state` 和 `release-site` 均保留 7 天；前者支持健康计数，后者支持已校验构建历史及独立 Pages job，构成当前唯一跨云端轮次的短期恢复路径。
 - 目标 `pipeline-state` 分支：最新状态、来源修订、最近成功快照、发布日志及压缩检测记录；每轮独立提交，禁止覆盖人工代码，尚未实现。
-- 发布站点：可选 Pages job 部署当前入口、被保留的不可变版本和公开健康报告；尚未实际部署。
+- 发布站点：可选 Pages job 已首次部署当前入口、被保留的不可变版本和公开健康报告，并完成工作流公网文件复核；不含电视实播结论。
 
 以下检测明细、汇总与分支轮换为长期方案：检测明细保留 7 天，每日汇总保留 30 天；原始媒体分片不保留。提交前对 URL、错误日志和请求头脱敏。状态分支只写必要变更，不反复重写同一个 gzip：每轮写独立数据块，每日汇总只生成一次。
 

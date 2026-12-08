@@ -1,6 +1,6 @@
 # 数据与产物契约
 
-版本：MVP v0.1；日期：2026-12-08。本文包含已落地的本地/云端 MVP 契约与尚待实施的完整目标契约。云端工作流代码已实现，尚未真实运行或公网部署。示例域名、频道和结果均为虚构；本地能力和记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)。总体规则见[总体设计](01-system-design.md)。
+版本：MVP v0.1；日期：2026-12-08。本文包含已落地的本地/云端 MVP 契约与尚待实施的完整目标契约。两轮手动云端检测、artifact 恢复及首次 Pages 发布/工作流公网文件复核已通过，详见[云端验收事实](03-implementation-plan.md#当前云端验收事实)。下文契约示例域名、频道和结果均为虚构；本地能力和记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)。总体规则见[总体设计](01-system-design.md)。
 
 ## 1. 契约通用规则
 
@@ -52,6 +52,10 @@ livevideo/
 本地私有工作数据为 `.work/state/snapshot.json`、`sources.json`、`latest-run.json` 和 `.work/candidate/candidate.json`，包含来源缓存和诊断，不作为静态站点公开。媒体样本在每次检测后清理。
 
 当前跨 Actions 轮次恢复使用以下短期 artifact；二者均由 `cloud.yml` 设置 `retention-days: 7`，不构成长期持久化：
+
+实际运行 `47996697116` 已确认两类 artifact 恢复成功，随后导出 11 条合格直播线路。首次公开发布由 `47997812362` 独立完成并通过工作流公网文件比对；恢复成功本身仍不代表某 artifact 曾发布。统一点播仍为 `sites: []`，上游点播仅保留 reference，未取得站点功能或终端实播证据。
+
+当前 Pages 版本为 `20261208T055432Z-68bcd57a`，保留 3 个版本，13 条候选中导出 12 条 M3U 线路、4 个来源配置通过；工作流与本机各自逐字节复核了 16 个公开根/当前版本文件。计数只对应本轮网络、修订与抽样，不是全部上游站点可播放的声明。
 
 | artifact | 布局与写入条件 | 恢复用途与限制 |
 | --- | --- | --- |
@@ -186,9 +190,11 @@ publication:
 
 以上为完整目标参数示例。当前 `config/policy.yaml` 默认 `target_network: local-public`，媒体样本为 6/12 条、整轮墙钟为 600/1200 秒；云端工作流通过 CLI 显式指定 `--network cloud-public --probe-id github-actions`。本地默认探针为 `local-cli`；两种网络和探针历史不能换标签复用。未来有家庭数据后再显式选择对应 home profile；若没有符合目标网络的新鲜媒体证据，降级为“未验证推荐”，不显示家庭可用结论。
 
-当前 `cloud.yml` 调度为 UTC `17 */2 * * *` 的 12 次 light，加 UTC `43 19 * * *`（北京时间次日 03:43）的一次 daily。每日合计 13 个计划轮次；手动模式默认 daily。该频率以工作流为事实源，尚未取得实际触发和云端额度证据；后续可按预算合并轮次或降频。
+当前 `cloud.yml` 调度为 UTC `17 */2 * * *` 的 12 次 light，加 UTC `43 19 * * *`（北京时间次日 03:43）的一次 daily。每日合计 13 个计划轮次；手动模式默认 daily，已取得实际手动 daily 运行证据。自动 schedule 与长期云端额度仍待观察；后续可按预算合并轮次或降频。
 
 云端 `base_url` 默认按 `GITHUB_REPOSITORY` 计算 GitHub Pages 根站点或项目子路径；仓库变量 `PUBLIC_BASE_URL` 可覆盖，但必须为无凭据、query 和 fragment 的 HTTPS 地址。`publish_pages` 手动输入默认 false；手动设 true 或仓库变量 `ENABLE_PAGES_PUBLISH=true` 才开启独立发布 job，检测本身没有 Pages 写权限。
+
+部署记录：仓库变量 `ENABLE_PAGES_PUBLISH=true` 已于北京时间 2026-12-08 13:59:26 写入并读回复核；cron 已配置且工作流 active，但下一次自然 schedule 尚未观察到。该运行状态不改变上面的显式发布开关契约，也不视作定时执行已经验收。
 
 ## 5. 客户端 clients.yaml
 
@@ -512,6 +518,6 @@ python -m livevideo rollback --release-id RELEASE_ID --out .work/rollback
 
 部署由受控工作流编排，不在来源配置中登记任意 shell 命令。rollback 先生成可审阅候选，应用当前禁用名单后，再进入相同发布门禁。
 
-`scripts/cloud.py` 是 CI 辅助入口，提供 `base-url`、`restore`、`export-state`、`verify-public`；它通过固定的 GitHub 环境变量读取仓库、默认分支、运行 ID 和临时只读 token，不扩展来源配置的执行能力。`verify-public` 比对 `current.json`、`depot.json`、`box.json`、`live.m3u`、`live.txt` 与本轮不可变 manifest/box/M3U 共 8 个文件，最多尝试 3 次；只说明公网字节与本轮产物一致，返回 `terminal_verified: false`，不追踪媒体 URL，也不提供自动回退。
+`scripts/cloud.py` 是 CI 辅助入口，提供 `base-url`、`restore`、`export-state`、`verify-public`；它通过固定的 GitHub 环境变量读取仓库、默认分支、运行 ID 和临时只读 token，不扩展来源配置的执行能力。`verify-public` 按本轮 manifest 枚举版本文件及实际存在的根文件，加上 `current.json` 和版本 manifest，逐字节比对，最多尝试 3 次；本次发布实际核对 16 个文件。它只说明公网字节与本轮产物一致，返回 `terminal_verified: false`，不追踪媒体 URL，也不提供自动回退。
 
 退出码：`0` 流水线成功完成；`2` 本地配置或契约错误；`3` 发布门禁拒绝；`4` 工具或运行环境错误。来源局部失败由报告体现，不直接令全部流水线失败。工作流能根据“完成检测但未允许发布”和“检测根本未完成”分别处理。

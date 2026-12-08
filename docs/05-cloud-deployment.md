@@ -4,8 +4,8 @@
 | --- | --- |
 | 实现 | Actions 校验、云端检测、短期状态恢复、可选 Pages 发布的配置与脚本已准备 |
 | 本地验证 | 116 项测试通过，配置校验与 YAML 解析通过；177 个目标/网络摘要在快照导出前后保持一致 |
-| GitHub | guangcheng9/live-video 的 Validate 和两轮 Cloud monitor 均成功；跨运行健康状态与站点恢复通过 |
-| 公网 | Pages 已启用 workflow 发布，首发与公网逐文件复核待完成；推导地址暂不作为可用订阅 |
+| GitHub | guangcheng9/live-video 的 Validate、两轮初检与首发运行均成功；跨运行健康状态与站点恢复通过 |
+| 公网 | Pages 已发布；云端及本机分别对 16 个公网文件按字节复核成功；持续发布变量已启用 |
 | 客户端 | 用户选择先做云端；TVBox、FongMi 与影视仓均未实机验收 |
 
 首个云端闭环采用 GitHub Actions 计算、GitHub Pages 承载小体积静态订阅，无需先租常驻服务器。Cloudflare 双站部署、长期状态分支和公网自动回滚仍属后续阶段。平台免费边界和网络可达性应在真实账户与电视网络验收，不承诺永久免费或国内线路稳定。
@@ -68,6 +68,8 @@ release-site 是最近校验过的构建结果，不等于最近已经线上发�
 
 ## 5. 发布结果与订阅
 
+已上线根地址为 https://guangcheng9.github.io/live-video/ ，2026-12-08 完成首次真实发布和公网复核。以下入口已可从公网读取；数量与健康状态会随后续运行变化。当前直播样本来自 Andorra 与 Luxembourg，尚未扩展国内频道。
+
 发布后将实际站点根地址拼接以下文件，再按[客户端验收](06-client-compatibility.md)接入：
 
 | 文件 | 导入位置和用途 |
@@ -93,15 +95,18 @@ publish job 仅授予本阶段所需的 contents:read、actions:read、pages:wri
 
 ## 7. 真实云端记录
 
-2026-12-08，在 guangcheng9/live-video 的 main 分支、代码提交 081e557a11987c7b33b98607699d983c990be324 上完成：
+2026-12-08，在 guangcheng9/live-video 的 main 分支完成以下真实运行；各轮代码身份见记录：
 
 | 运行 | 结果与证据 |
 | --- | --- |
 | [Validate 47995802994](https://github.com/guangcheng9/live-video/actions/runs/47995802994) | push 触发，Linux 测试和配置校验成功 |
 | [Cloud monitor 47996173809](https://github.com/guangcheng9/live-video/actions/runs/47996173809) | 首轮 daily，4 个来源配置通过，13 条候选，12 条媒体识别通过；推荐 0 条，符合首次计数门禁 |
 | [Cloud monitor 47996697116](https://github.com/guangcheng9/live-video/actions/runs/47996697116) | 第二轮 daily，日志确认 health_state=true、release_site=true；4 个来源配置通过，实际导出 11 条 M3U 线路；静态包再次 verify 成功并保留 2 个版本 |
+| [Cloud monitor 47997812362](https://github.com/guangcheng9/live-video/actions/runs/47997812362) | 代码 aea6454490b89854e420a58e7ed164fe6525bccd 的首次发布；detect、publish 和公网复核均成功；实际导出 12 条 M3U 线路，保留 3 个版本 |
 
-两轮均为 cloud-public / github-actions 证据，未开启 publish。第二轮 manifest 的 base_state_revision 指向首轮；不能把云端抽样通过视为家庭网络、电视、长时间播放或 72 小时稳定性验收。静态报告仅记录构建证据，last_published_at=null 和 build_mode=local_artifacts 不能作为公网发布结论，应查独立 publish job 和公网读取复核。
+前两轮均为 cloud-public / github-actions 证据，未开启 publish。第二轮 manifest 的 base_state_revision 指向首轮；不能把云端抽样通过视为家庭网络、电视、长时间播放或 72 小时稳定性验收。静态报告仅记录构建证据，last_published_at=null 和 build_mode=local_artifacts 不能作为公网发布结论，应查独立 publish job 和公网读取复核。
+
+首次发布的 release_id 为 20261208T055432Z-68bcd57a，云端日志确认 public_files_verified=16、terminal_verified=false。本机再次下载该轮静态包，校验 3 个历史版本，并对全部 16 个当前版本与根入口文件按字节读取比对成功。仓库变量 ENABLE_PAGES_PUBLISH=true 已于北京时间 2026-12-08 13:59:26 写入并 GET 复核；后续定时检测成功后会发布。自然 schedule 首次触发尚未观察，不能把手动成功当作定时触发验收。停止持续发布可将该变量改为 false 或删除。
 
 ## 8. 官方依据
 
