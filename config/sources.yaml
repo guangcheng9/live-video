@@ -1,0 +1,95 @@
+# 首批来源登记于 2026-12-08。来源热度不作为功能或媒体可用性证据。
+# 两份点播只保留原始订阅引用，不镜像插件、影视内容或个人账号凭据。
+# 直播列表来自 iptv-org/iptv，其 LICENSE 为 Unlicense；媒体内容仍由频道上游提供。
+# 许可依据：https://raw.githubusercontent.com/iptv-org/iptv/master/LICENSE
+# 列表与媒体的单次抽检不是长期稳定性证明，健康报告必须保留检测时间和网络。
+schema_version: 1
+sources:
+  - id: qist_reference
+    name: qist · 点播完整配置
+    kind: vod_config
+    enabled: true
+    url: https://raw.githubusercontent.com/qist/tvbox/master/jsm.json
+    origin_repository: https://github.com/qist/tvbox
+    adapter: fongmi_config_v1
+    publication: reference
+    redistribution: reference_only
+    priority: 80
+    limit_entries: 80
+    client_profiles: [fongmi-tv]
+    network_profiles: [local-public, cloud-public, home-v4]
+    allowed_hosts: [raw.githubusercontent.com]
+    media_allowed_hosts: []
+    validation:
+      config: true
+      api_sample: false
+      media_sample: false
+
+  - id: gao_reference
+    name: 高天流云 · 存量点播配置
+    kind: vod_config
+    enabled: true
+    url: https://raw.githubusercontent.com/gaotianliuyun/gao/master/0825.json
+    origin_repository: https://github.com/gaotianliuyun/gao
+    adapter: fongmi_config_v1
+    publication: reference
+    redistribution: reference_only
+    priority: 50
+    limit_entries: 80
+    client_profiles: [fongmi-tv]
+    network_profiles: [local-public, cloud-public, home-v4]
+    allowed_hosts: [raw.githubusercontent.com]
+    media_allowed_hosts: []
+    validation:
+      config: true
+      api_sample: false
+      media_sample: false
+
+  - id: iptv_org_ad
+    name: IPTV-org · Andorra
+    kind: live_m3u
+    enabled: true
+    url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ad.m3u
+    origin_repository: https://github.com/iptv-org/iptv
+    adapter: m3u_v1
+    publication: adapted
+    redistribution: permitted
+    priority: 70
+    limit_entries: 20
+    client_profiles: [fongmi-tv]
+    network_profiles: [local-public, cloud-public, home-v4]
+    allowed_hosts: [raw.githubusercontent.com]
+    media_allowed_hosts: [livesg1.rtva.hiway.media]
+    validation:
+      config: true
+      api_sample: false
+      media_sample: true
+
+  - id: iptv_org_lu
+    name: IPTV-org · Luxembourg
+    kind: live_m3u
+    enabled: true
+    url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/lu.m3u
+    origin_repository: https://github.com/iptv-org/iptv
+    adapter: m3u_v1
+    publication: adapted
+    redistribution: permitted
+    priority: 65
+    limit_entries: 40
+    client_profiles: [fongmi-tv]
+    network_profiles: [local-public, cloud-public, home-v4]
+    allowed_hosts: [raw.githubusercontent.com]
+    media_allowed_hosts:
+      - 2-fss-2.streamhoster.com
+      - streamer20.multimedia.blue
+      - stream.eldo.lu
+      - stream.globalradio.lu
+      - r.eu.cdn-redge.media
+      - n-5-1.eu.cdn-redge.media
+      - stream.rtl.lu
+      - rtlradio-streaming.rtl.lu
+      - live-edge.rtl.lu
+    validation:
+      config: true
+      api_sample: false
+      media_sample: true

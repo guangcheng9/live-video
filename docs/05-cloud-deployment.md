@@ -1,0 +1,105 @@
+# 云端部署与接入说明
+
+| 项目 | 当前状态（2026-12-08） |
+| --- | --- |
+| 实现 | Actions 校验、云端检测、短期状态恢复、可选 Pages 发布的配置与脚本已准备 |
+| 本地验证 | 116 项测试通过，配置校验与 YAML 解析通过；177 个目标/网络摘要在快照导出前后保持一致 |
+| GitHub | 已初始化 main 分支并绑定 guangcheng9/live-video；仓库首跑待验证 |
+| 公网 | 尚未部署；本文的示例域名不能作为已有订阅使用 |
+| 客户端 | 用户选择先做云端；TVBox、FongMi 与影视仓均未实机验收 |
+
+首个云端闭环采用 GitHub Actions 计算、GitHub Pages 承载小体积静态订阅，无需先租常驻服务器。Cloudflare 双站部署、长期状态分支和公网自动回滚仍属后续阶段。平台免费边界和网络可达性应在真实账户与电视网络验收，不承诺永久免费或国内线路稳定。
+
+## 1. 文件与运行边界
+
+| 文件 | 用途 |
+| --- | --- |
+| .github/workflows/ci.yml | push、PR 与手动运行测试和配置校验；不采集真实来源、不部署 |
+| .github/workflows/cloud.yml | 仅默认分支执行定时或手动检测；可单独开启 Pages 发布 |
+| scripts/cloud.py | 构造 Pages base URL、恢复历史、导出安全快照、发布后读取复核 |
+| src/livevideo/cloud_state.py | 限制 artifact 来源、路径、体积和健康快照内容 |
+| requirements-ci.txt | 固定本阶段 PyYAML 运行版本；不是完整构建环境锁文件 |
+
+Actions 使用选定稳定标签对应的完整 commit SHA，2026-12-08 通过官方仓库 git ls-remote 核对，未将标签称为最新版本。Python 为 3.12，runner 为 ubuntu-24.04；FFmpeg 从该 runner 的 Ubuntu 软件源安装。真实 Linux/Actions 执行仍需仓库首跑验证。
+
+## 2. 调度和检测
+
+cloud.yml 默认配置 UTC cron：
+
+| 计划 | Asia/Shanghai 时间 | 模式 |
+| --- | --- | --- |
+| 17 */2 * * * | 每天 00:17、02:17 至 22:17，共 12 次 | light |
+| 43 19 * * * | 每天 03:43，额外 1 次 | daily |
+
+合计计划 13 次/日；不是硬实时执行承诺。GitHub 官方说明 schedule 可能延迟或被丢弃，公开仓库长期无活动还可能停用，见文末一手资料。可在 Actions 的 Cloud monitor 手动补跑；模式可选 daily/light。
+
+检测顺序：安装依赖和媒体工具 → 测试 → 配置校验 → 计算公网 base URL → 恢复经校验的 artifact → run → verify → 导出健康快照与静态站点。检测 job 仅有 contents:read、actions:read，checkout 不保留 Git 凭据；GitHub token 仅传给状态恢复步骤。
+
+云端显式使用 --network cloud-public --probe-id github-actions；不会将本地 local-public 结果改名当作云端证据。首次没有云端健康状态时，从空计数开始，直播需相同修订连续两轮满足门禁；首轮空列表属于预期结果。轻量抽样不会证明整份列表全部可用。
+
+## 3. 跨次状态和失败处理
+
+每次检测保存两个彼此独立的 artifact，保留 7 天：
+
+| artifact | 内容 | 恢复规则 |
+| --- | --- | --- |
+| health-state | 单文件 health-snapshot.json；连续计数、阶段证据、到期时间和去重记录 | 本工作流、同仓库、默认分支、schedule/workflow_dispatch、已完成 success/failure 的最近可用记录 |
+| release-site | verify 通过的 dist 静态文件 | 同上；重新校验 manifest、路径、哈希和 base URL 后才作为构建历史使用 |
+
+当前运行会被排除，PR、fork 仓库、其他分支和未完成的运行不能提供恢复状态。检测构建被门禁拒绝时，若 collect 已生成有效健康状态，仍可保存本轮失败证据；不能将上一次站点伪装成本轮构建成功。health-state 中不上传 sources.json、candidate.json、原始来源缓存、媒体片段、日志或工具。
+
+健康快照拒绝 URL 文本、请求头/凭据类字段和非有限数值；重复的 current networks 视图可以省略，完整 revisions 证据、计数和去重记录仍保留。ZIP 拒绝越界路径、重复文件和符号链接。状态文件限 2 MiB；站点/ZIP 分别受项目预算与下载解压限额约束。历史增长超限、损坏或 API 下载失败会阻止当前任务继续；不会静默把异常状态当作健康。此时应检查报告，调整有测试依据的保留策略或升级长期状态存储，再补跑。
+
+artifact 到期、被删除或停跑超过保留期后，允许从空健康状态开始；过期证据本身也会重新积累连续计数。该方案用于云端首跑和观察阶段，不替代长期审计存储。sources 缓存不跨次上传，所以上游拉取失败时，本轮不能使用上一运行的来源缓存回退；会按现有门禁失败或生成维护状态。
+
+release-site 是最近校验过的构建结果，不等于最近已经线上发布的结果。保留该 artifact 可延续版本目录和下降门禁；缺失时无法保证此前发布版本的旧路径仍被保留。已取得历史包但哈希损坏或 base URL 不匹配时，会停止本轮构建。修改部署域名/路径后，应先明确保留旧站点的迁移方式，再手动清理或重建对应历史包。若已存在正式用户且历史 artifact 缺失，应先恢复已发布站点备份再发布；本 MVP 还没有自动从线上补齐历史的能力。
+
+## 4. 首次接入 GitHub
+
+1. 将本项目放进用户自己的 GitHub 仓库默认分支。当前 origin 已绑定 https://github.com/guangcheng9/live-video.git；不要将 .work、dist、state-artifact 或私有 token 提交。首次公开前检查 config/sources.yaml，因为登记的订阅地址和可用公开输出本就会对仓库或站点访问者可见。
+2. 开启 Actions，等待 Validate 通过。先手动运行 Cloud monitor，mode=daily，保持 publish_pages=false，不设置 ENABLE_PAGES_PUBLISH。
+3. 下载 release-site 查看状态页与 health.json；检查来源数量、cloud-public、抽样和失败原因。再次手动运行 daily 积累第二轮；不能用双轮结果代替持续稳定性观察。
+4. 开启仓库 Settings → Pages → Build and deployment → Source → GitHub Actions；确认 github-pages environment 允许默认分支部署。
+5. 设置实际 base URL。标准项目站点可以不设 PUBLIC_BASE_URL，默认推导为 https://<owner>.github.io/<repo>/；若仓库名为 <owner>.github.io，则为域名根。自定义域名/路径需设置仓库变量 PUBLIC_BASE_URL，填写完整无凭据 HTTPS 地址并以 / 结束。企业版非 github.com 域名需单独适配，当前不推定支持。
+6. 手动运行 Cloud monitor，选择 publish_pages=true。独立 publish job 下载本轮站点，重新 verify，上传 Pages artifact 并部署，再从公网逐文件比对关键入口和本轮版本文件。
+7. 公网复核成功后，检查订阅地址、进行 72 小时观察；需要持续发布时，再将仓库变量 ENABLE_PAGES_PUBLISH 设置为字符串 true。不需要持续发布时删除该变量或改为 false。该变量为 true 时，手动运行的 false 输入不会覆盖它。
+
+仓库 Pages 设置与显式发布开关都需要完成；只运行检测不会生成可在公网访问的订阅。公开/私有仓库和账户套餐的 Pages 可用性、Actions 存储费用应按实际账户核实。定时检测保存 artifact 也有存储开销，应查看 Actions 使用量；7 天自动过期不是无限免费存储承诺。
+
+## 5. 发布结果与订阅
+
+发布后将实际站点根地址拼接以下文件，再按[客户端验收](06-client-compatibility.md)接入：
+
+| 文件 | 导入位置和用途 |
+| --- | --- |
+| depot.json | 支持多仓的客户端仓库地址；包含自有入口及完整上游点播引用 |
+| box.json | 客户端配置地址；目前只有合格直播，统一点播 sites 为空 |
+| live.m3u / live-primary.m3u | 直播地址；后者每频道首条合格线路 |
+| live.txt | 支持该 TXT 方言的直播地址 |
+| health.json / index.html | 维护者状态和证据，不作为播放器配置 |
+
+选择完整上游点播配置后，客户端使用的是该来源自己的配置上下文；不会自动把自有聚合直播合入每份上游配置。今后需要混合使用时，应实现对应客户端配置适配器并实测。
+
+publish job 仅授予本阶段所需的 contents:read、actions:read、pages:write、id-token:write；不授予仓库内容写入。部署成功后的公网复核会对读取错误或内容不一致重试最多三次，仍失败则标记工作流失败。部署动作已经发生时，此失败不能保证线上旧版本仍在；当前没有公网自动回滚，应查看 Pages 部署记录并人工恢复明确的旧站点包。不要将“本地构建失败保留旧目录”描述为“线上部署可自动回滚”。
+
+没有电视时，云端可以验收配置、媒体样本和公网文件内容；家庭网络、播放器的插件运行和真实音画仍需设备。未完成这些验收前，报告不能声明 TVBox/FongMi/影视仓已兼容。
+
+## 6. 后续升级门槛
+
+- 先完成真实 Actions 首跑、公网读取和 72 小时观察，再扩大来源或采样数。
+- 需要保留正式历史、长期计数或多写入者时，实现可信状态分支/CAS及恢复日志。
+- 需要第二域名时，分别以 Cloudflare 和 Pages 的 base URL 构建、校验和记录部署；不能直接复用含另一域名的 dist。
+- 需要真实终端证据时，记录 APK 版本、设备和家庭网络，按独立 profile 验收。
+
+## 7. 官方依据
+
+2026-12-08 通过 GitHub 官方文档与官方 Action README 核对（当前配置不依赖新可选 timezone 字段）：
+
+- [Actions 触发事件与 schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+- [Artifacts REST API 与读取权限](https://docs.github.com/en/rest/actions/artifacts?apiVersion=2022-11-28)
+- [download-artifact v6 的跨运行下载](https://github.com/actions/download-artifact/tree/v6.0.0)
+- [upload-artifact v5 的隐藏文件与保留期](https://github.com/actions/upload-artifact/tree/v5.0.0)
+- [Pages 自定义工作流与发布权限](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+- [Actions 计费与存储](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+这些资料用于确认平台能力和限制，不能替代本项目在真实账户、Linux runner、实际域名和电视上的验收。

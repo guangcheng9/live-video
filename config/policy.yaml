@@ -1,0 +1,12 @@
+schema_version: 1
+timezone: Asia/Shanghai
+target_network: local-public
+state_branch: pipeline-state
+sampling:
+  media_per_normal_run: 6
+  media_per_daily_run: 12
+limits:
+  max_channels: 200
+  max_lines: 400
+  normal_run_max_seconds: 600
+  daily_run_max_seconds: 1200

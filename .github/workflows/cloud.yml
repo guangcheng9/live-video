@@ -1,0 +1,129 @@
+name: Cloud monitor
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 检测范围（daily 媒体样本更多）
+        type: choice
+        options: [daily, light]
+        default: daily
+      publish_pages:
+        description: 将本轮校验通过的公开订阅发布到 GitHub Pages
+        type: boolean
+        default: false
+  schedule:
+    # GitHub cron 默认 UTC；北京时间每两小时检测，03:43 深度抽检。
+    - cron: '17 */2 * * *'
+    - cron: '43 19 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-monitor
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || github.event.schedule == '43 19 * * *' && 'daily' || 'light' }}
+    outputs:
+      base_url: ${{ steps.base.outputs.url }}
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-ci.txt
+      - run: python -m pip install -e . --no-deps
+      - name: Install media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: python -m unittest discover -s tests -v
+      - run: python -m livevideo validate-config
+      - id: base
+        name: Set public base URL
+        run: python scripts/cloud.py base-url
+      - name: Restore validated short term state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/cloud.py restore
+      - id: build
+        name: Collect, probe and build
+        env:
+          BASE_URL: ${{ steps.base.outputs.url }}
+        run: python -m livevideo run --mode "$MODE" --network cloud-public --probe-id github-actions --mirror-id github-pages --code-revision "$GITHUB_SHA" --base-url "$BASE_URL"
+      - id: verify
+        name: Verify static output
+        run: python -m livevideo verify --dir dist
+      - id: export
+        name: Validate health snapshot for the next run
+        if: always() && steps.build.outcome != 'skipped' && hashFiles('.work/state/snapshot.json') != ''
+        run: python scripts/cloud.py export-state
+      - name: Keep URL free health state
+        if: always() && steps.export.outcome == 'success'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: health-state
+          path: state-artifact/health-snapshot.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Keep verified static site
+        if: success() && steps.verify.outcome == 'success'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: release-site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: detect
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.publish_pages) || vars.ENABLE_PAGES_PUBLISH == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PUBLIC_BASE_URL: ${{ needs.detect.outputs.base_url }}
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-ci.txt
+      - run: python -m pip install -e . --no-deps
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: release-site
+          path: dist/
+      - run: python -m livevideo verify --dir dist
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: dist/
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - name: Verify public subscription files
+        run: python scripts/cloud.py verify-public

@@ -1,0 +1,40 @@
+schema_version: 1
+profiles:
+  - id: fongmi-tv
+    family: FongMi/TV
+    tested_version: null
+    tested_device: null
+    accepted_at: null
+    candidate_capabilities:
+      depot: true
+      site_jar: true
+      m3u: true
+      txt_live: true
+    verified_capabilities: []
+    publication_origins_verified: []
+  # 通用名称不指定实现；待取得实际 APK 与版本后再声明候选能力。
+  - id: tvbox-generic
+    family: TVBox（分支与构建待选）
+    tested_version: null
+    tested_device: null
+    accepted_at: null
+    candidate_capabilities:
+      depot: null
+      site_jar: null
+      m3u: null
+      txt_live: null
+    verified_capabilities: []
+    publication_origins_verified: []
+  # 仅登记用户未来可能使用的客户端，不代表已核实官方仓库或兼容性。
+  - id: yingshicang-tv
+    family: 影视仓（发行方与构建待选）
+    tested_version: null
+    tested_device: null
+    accepted_at: null
+    candidate_capabilities:
+      depot: null
+      site_jar: null
+      m3u: null
+      txt_live: null
+    verified_capabilities: []
+    publication_origins_verified: []
