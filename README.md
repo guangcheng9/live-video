@@ -2,7 +2,7 @@
 
 登记少量点播与直播来源，聚合检测，生成自己的订阅和健康报告。
 
-当前已完成本地 Python 流水线，登记了 2 个点播配置与 2 个直播列表。点播保留完整上游引用；直播经分阶段检测后输出 M3U/TXT。已补齐 GitHub Actions 检测、跨次健康快照恢复和可选 GitHub Pages 发布配置，尚未在真实仓库运行或部署公网。用户选择先做云端，电视客户端和长期稳定性后续验收。日期：2026-12-08。
+当前已完成 Python 流水线，登记了 2 个点播配置与 2 个直播列表。点播保留完整上游引用；直播经分阶段检测后输出 M3U/TXT。GitHub Actions 的真实 Linux 校验与两轮云端检测已通过，第二轮成功恢复健康快照并导出 11 条直播线路。GitHub Pages 已启用工作流发布，公网部署待首发验证。用户选择先做云端，电视客户端和长期稳定性后续验收。日期：2026-12-08。
 
 ## 本地开始
 
@@ -39,8 +39,8 @@ Windows 工具准备脚本校验下载包 SHA-256，仅安装到 `.work/tools/bi
 
 ## 接下来
 
-已绑定 GitHub 仓库 guangcheng9/live-video；提交推送后，手动运行 Cloud monitor 检查云端检测结果，再启用 GitHub Pages 取得公网订阅。默认只检测，publish_pages 默认为 false；持续发布需显式设置 ENABLE_PAGES_PUBLISH=true。检测采用 cloud-public 网络记录，跨运行只上传无 URL 的健康快照与已校验静态站点，不上传来源缓存。
+仓库 [guangcheng9/live-video](https://github.com/guangcheng9/live-video) 已绑定并完成首次推送。默认只检测，publish_pages 默认为 false；持续发布需显式设置 ENABLE_PAGES_PUBLISH=true。检测采用 cloud-public 网络记录，跨运行只上传无 URL 的健康快照与已校验静态站点，不上传来源缓存。
 
-当前目录已初始化 main 分支并绑定 origin=https://github.com/guangcheng9/live-video.git，真实调度和公网地址待仓库首跑验证。Cloudflare 双站、长期状态分支/CAS、公网自动回滚仍待实现；72 小时观察与实际电视验收仍待完成。新增客户端 profile 不代表已支持其具体版本，当前统一点播 sites 仍为空，点播通过多仓保留完整上游配置。
+真实执行记录：[Validate](https://github.com/guangcheng9/live-video/actions/runs/47995802994)、[云端首轮](https://github.com/guangcheng9/live-video/actions/runs/47996173809)、[云端第二轮](https://github.com/guangcheng9/live-video/actions/runs/47996697116) 均成功。第二轮的静态包通过本地再次校验，保留 2 个版本；4 个配置读取通过，13 条候选中实际导出 11 条直播。该数量是当轮云端结果，不代表家庭网络长期可用。Cloudflare 双站、长期状态分支/CAS、公网自动回滚仍待实现；72 小时观察与实际电视验收仍待完成。新增客户端 profile 不代表已支持其具体版本，当前统一点播 sites 仍为空，点播通过多仓保留完整上游配置。
 
 2026-12-08 云端准备验证：116 项 unittest 全部通过，包含真实本地 FFmpeg 媒体样本、跨运行状态恢复与公网文件比对的 mock 测试；配置校验和两份工作流 YAML 解析通过。实际健康快照导出后，177 个目标/网络摘要与原状态一致。上述结果不代表 GitHub Actions、真实公网部署或电视已验收。

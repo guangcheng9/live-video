@@ -225,7 +225,7 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                      "channels": channels, "lines": lines, "observations": observations, "policy": policy,
                      "base_state_revision": state.get("state_revision"),
                      "unverified_capabilities": ["点播仅检查配置，JAR/脚本和播放功能未验证", "电视客户端兼容与终端实播未验证",
-                                                   "直播时间推进与长时间播放未验证", "72 小时稳定性观察未完成", "尚未公网部署"],
+                                                   "直播时间推进与长时间播放未验证", "72 小时稳定性观察未完成", "本报告不包含公网部署验证结果"],
                      "summary": {"sources_total": len(sources), "sources_valid": sum(s["config_status"] == "pass" for s in sources),
                                  "sources_failed": sum(s["config_status"] == "fail" for s in sources),
                                  "channels_total": len(channels), "lines_total": len(lines), "lines_eligible": sum(line["eligible"] for line in lines),

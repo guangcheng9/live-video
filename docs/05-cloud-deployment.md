@@ -4,8 +4,8 @@
 | --- | --- |
 | 实现 | Actions 校验、云端检测、短期状态恢复、可选 Pages 发布的配置与脚本已准备 |
 | 本地验证 | 116 项测试通过，配置校验与 YAML 解析通过；177 个目标/网络摘要在快照导出前后保持一致 |
-| GitHub | 已初始化 main 分支并绑定 guangcheng9/live-video；仓库首跑待验证 |
-| 公网 | 尚未部署；本文的示例域名不能作为已有订阅使用 |
+| GitHub | guangcheng9/live-video 的 Validate 和两轮 Cloud monitor 均成功；跨运行健康状态与站点恢复通过 |
+| 公网 | Pages 已启用 workflow 发布，首发与公网逐文件复核待完成；推导地址暂不作为可用订阅 |
 | 客户端 | 用户选择先做云端；TVBox、FongMi 与影视仓均未实机验收 |
 
 首个云端闭环采用 GitHub Actions 计算、GitHub Pages 承载小体积静态订阅，无需先租常驻服务器。Cloudflare 双站部署、长期状态分支和公网自动回滚仍属后续阶段。平台免费边界和网络可达性应在真实账户与电视网络验收，不承诺永久免费或国内线路稳定。
@@ -20,7 +20,7 @@
 | src/livevideo/cloud_state.py | 限制 artifact 来源、路径、体积和健康快照内容 |
 | requirements-ci.txt | 固定本阶段 PyYAML 运行版本；不是完整构建环境锁文件 |
 
-Actions 使用选定稳定标签对应的完整 commit SHA，2026-12-08 通过官方仓库 git ls-remote 核对，未将标签称为最新版本。Python 为 3.12，runner 为 ubuntu-24.04；FFmpeg 从该 runner 的 Ubuntu 软件源安装。真实 Linux/Actions 执行仍需仓库首跑验证。
+Actions 使用选定稳定标签对应的完整 commit SHA，2026-12-08 通过官方仓库 git ls-remote 核对，未将标签称为最新版本。Python 为 3.12，runner 为 ubuntu-24.04；FFmpeg 从该 runner 的 Ubuntu 软件源安装。真实 Linux/Actions 的 116 项测试、配置校验和两轮采集已通过。
 
 ## 2. 调度和检测
 
@@ -91,7 +91,19 @@ publish job 仅授予本阶段所需的 contents:read、actions:read、pages:wri
 - 需要第二域名时，分别以 Cloudflare 和 Pages 的 base URL 构建、校验和记录部署；不能直接复用含另一域名的 dist。
 - 需要真实终端证据时，记录 APK 版本、设备和家庭网络，按独立 profile 验收。
 
-## 7. 官方依据
+## 7. 真实云端记录
+
+2026-12-08，在 guangcheng9/live-video 的 main 分支、代码提交 081e557a11987c7b33b98607699d983c990be324 上完成：
+
+| 运行 | 结果与证据 |
+| --- | --- |
+| [Validate 47995802994](https://github.com/guangcheng9/live-video/actions/runs/47995802994) | push 触发，Linux 测试和配置校验成功 |
+| [Cloud monitor 47996173809](https://github.com/guangcheng9/live-video/actions/runs/47996173809) | 首轮 daily，4 个来源配置通过，13 条候选，12 条媒体识别通过；推荐 0 条，符合首次计数门禁 |
+| [Cloud monitor 47996697116](https://github.com/guangcheng9/live-video/actions/runs/47996697116) | 第二轮 daily，日志确认 health_state=true、release_site=true；4 个来源配置通过，实际导出 11 条 M3U 线路；静态包再次 verify 成功并保留 2 个版本 |
+
+两轮均为 cloud-public / github-actions 证据，未开启 publish。第二轮 manifest 的 base_state_revision 指向首轮；不能把云端抽样通过视为家庭网络、电视、长时间播放或 72 小时稳定性验收。静态报告仅记录构建证据，last_published_at=null 和 build_mode=local_artifacts 不能作为公网发布结论，应查独立 publish job 和公网读取复核。
+
+## 8. 官方依据
 
 2026-12-08 通过 GitHub 官方文档与官方 Action README 核对（当前配置不依赖新可选 timezone 字段）：
 
