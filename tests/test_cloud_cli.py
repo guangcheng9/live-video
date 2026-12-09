@@ -8,7 +8,7 @@ from urllib.parse import unquote, urlsplit
 import uuid
 
 from livevideo.builder import build_release
-from scripts.cloud import pages_base_url, verify_public
+from scripts.cloud import pages_base_url, require_usable, verify_public
 
 
 class CloudCliTests(unittest.TestCase):
@@ -33,6 +33,48 @@ class CloudCliTests(unittest.TestCase):
         for invalid in ("http://tv.example/", "https://tv.example/../sub", "https://tv.example/?x=y", "https://tv.example/\nx=1"):
             with self.assertRaises(ValueError):
                 pages_base_url("Owner/repo", invalid)
+
+    def test_usable_gate_counts_native_sites_and_distinct_live_channels(self):
+        candidate = {
+            "sources": [{"id": "native", "kind": "vod_native", "publication": "adapted"},
+                        {"id": "live", "kind": "live_m3u", "publication": "adapted"}],
+            "vod_sites": [{"source_id": "native", "eligible": True},
+                          {"source_id": "native", "eligible": False}],
+            "lines": [{"channel_id": "one", "source_ids": ["live"], "eligible": True},
+                      {"channel_id": "one", "source_ids": ["live"], "eligible": True},
+                      {"channel_id": "two", "source_ids": ["live"], "eligible": False}],
+        }
+        self.assertEqual(require_usable(candidate), {"usable_sites": 1, "usable_channels": 1})
+
+    def test_usable_gate_rejects_empty_enabled_native_or_live_sources(self):
+        for kind in ("vod_native", "live_m3u", "live_txt"):
+            for entries in ({}, {"vod_sites": [{"source_id": "active", "eligible": False}],
+                                 "lines": [{"channel_id": "one", "source_ids": ["active"], "eligible": False}]}):
+                candidate = {"sources": [{"id": "active", "kind": kind, "publication": "adapted", "enabled": True}], **entries}
+                with self.subTest(kind=kind, entries=entries), self.assertRaisesRegex(ValueError, "没有合格条目"):
+                    require_usable(candidate)
+
+    def test_usable_gate_checks_each_enabled_service_and_ignores_foreign_entries(self):
+        sources = [{"id": "native", "kind": "vod_native", "publication": "adapted"},
+                   {"id": "live", "kind": "live_m3u", "publication": "adapted"}]
+        variants = [
+            {"vod_sites": [{"source_id": "native", "eligible": True}], "lines": []},
+            {"vod_sites": [], "lines": [{"channel_id": "one", "source_ids": ["live"], "eligible": True}]},
+            {"vod_sites": [{"source_id": "other", "eligible": True}],
+             "lines": [{"channel_id": "one", "source_ids": ["other"], "eligible": True}]},
+        ]
+        for entries in variants:
+            with self.subTest(entries=entries), self.assertRaises(ValueError):
+                require_usable({"sources": sources, **entries})
+
+    def test_usable_gate_allows_deliberately_disabled_sources_and_reference_only_configs(self):
+        candidate = {"sources": [
+            {"id": "native", "kind": "vod_native", "publication": "adapted", "enabled": False},
+            {"id": "live", "kind": "live_m3u", "publication": "adapted", "enabled": False},
+            {"id": "reference", "kind": "vod_config", "publication": "reference", "enabled": True},
+        ], "vod_sites": [], "lines": []}
+        self.assertEqual(require_usable(candidate), {"usable_sites": 0, "usable_channels": 0})
+        self.assertEqual(require_usable({"sources": candidate["sources"][2:]}), {"usable_sites": 0, "usable_channels": 0})
 
     def test_public_verification_requires_exact_files_and_never_claims_terminal(self):
         with patch("scripts.cloud.urlopen", side_effect=self.response) as opened:

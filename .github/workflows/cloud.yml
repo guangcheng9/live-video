@@ -28,7 +28,7 @@ jobs:
   detect:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     permissions:
       contents: read
       actions: read
@@ -60,17 +60,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/cloud.py restore
+      - id: collect
+        name: Collect and probe two independent rounds
+        run: |
+          python -m livevideo collect --mode "$MODE" --network cloud-public --probe-id github-actions --mirror-id github-pages --code-revision "$GITHUB_SHA"
+          python -m livevideo collect --mode "$MODE" --network cloud-public --probe-id github-actions --mirror-id github-pages --code-revision "$GITHUB_SHA"
       - id: build
-        name: Collect, probe and build
+        name: Require usable subscriptions and build
         env:
           BASE_URL: ${{ steps.base.outputs.url }}
-        run: python -m livevideo run --mode "$MODE" --network cloud-public --probe-id github-actions --mirror-id github-pages --code-revision "$GITHUB_SHA" --base-url "$BASE_URL"
+        run: |
+          python scripts/cloud.py check-usable
+          python -m livevideo build --base-url "$BASE_URL"
       - id: verify
         name: Verify static output
         run: python -m livevideo verify --dir dist
       - id: export
         name: Validate health snapshot for the next run
-        if: always() && steps.build.outcome != 'skipped' && hashFiles('.work/state/snapshot.json') != ''
+        if: always() && steps.collect.outcome != 'skipped' && hashFiles('.work/state/snapshot.json') != ''
         run: python scripts/cloud.py export-state
       - name: Keep URL free health state
         if: always() && steps.export.outcome == 'success'

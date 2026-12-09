@@ -36,6 +36,7 @@ class RegistryTests(unittest.TestCase):
         item = registry["sources"][0]
         self.assertEqual(item["allowed_hosts"], ["example.org"])
         self.assertEqual(item["media_allowed_hosts"], [])
+        self.assertEqual(item["media_allowed_ports"], [80, 443])
         self.assertEqual(item["network_profiles"], ["local-public"])
         self.assertEqual(registry["policy"]["health"]["fail_threshold"], 3)
 
@@ -75,6 +76,15 @@ class RegistryTests(unittest.TestCase):
             with self.subTest(publication=publication), self.assertRaisesRegex(ValueError, "许可"):
                 self.load_source(source(publication=publication, redistribution="reference_only"))
         self.load_source(source(publication="reference", redistribution="reference_only"))
+
+    def test_media_ports_are_explicit_sorted_and_do_not_change_config_url_rules(self):
+        item = self.load_source(source(media_allowed_ports=[8080, 443, 80]))["sources"][0]
+        self.assertEqual(item["media_allowed_ports"], [80, 443, 8080])
+        with self.assertRaises(ValueError):
+            self.load_source(source(url="https://example.org:8080/list", media_allowed_ports=[8080]))
+        for ports in (None, 8080, "8080", [], [True], [0], [65536], [-1], [80.0], ["8080"], [80, 80], list(range(1, 102))):
+            with self.subTest(ports=ports), self.assertRaisesRegex(ValueError, "media_allowed_ports"):
+                self.load_source(source(media_allowed_ports=ports))
 
     def test_include_channels_accepts_exact_names_and_epg_ids(self):
         selected = ["CCTV-1", "CCTV1.cn"]

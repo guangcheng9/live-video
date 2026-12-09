@@ -38,6 +38,16 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(stage["last_checked_at"], NOW)
         self.assertEqual(stage["consecutive_failures"], 0)
         self.assertEqual(stage["latest_attempt"]["result"], "skipped")
+        self.assertEqual(stage["last_probed_at"], NOW)
+
+    def test_inconclusive_attempt_retains_its_time_across_later_sampling_skips(self):
+        state = reduce_health({}, [observation("one", "unsupported")], {}, NOW)
+        state = reduce_health(state, [observation("two", "skipped", checked="2026-12-08T02:01:00Z")], {}, "2026-12-08T02:01:00Z")
+        stage = self.summary(state)["stages"]["media"]
+        self.assertEqual(stage["last_probed_at"], NOW)
+        self.assertEqual(stage["latest_attempt"]["checked_at"], "2026-12-08T02:01:00Z")
+        self.assertNotIn("last_checked_at", stage)
+        self.assertEqual(stage["status"], "unknown")
 
     def test_expired_evidence_is_stale_and_resets_continuous_chain(self):
         state = reduce_health({}, [observation("one"), observation("two", checked="2026-12-08T02:01:00Z")], {}, "2026-12-08T03:00:00Z")

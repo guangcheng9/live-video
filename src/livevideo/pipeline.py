@@ -18,7 +18,7 @@ from .normalize import normalize_live, normalize_vod, merge_live
 from .probes import observation, failure_result, reachability, media_probe, media_tools
 from .registry import load_registry
 from .util import add_seconds, digest, parse_time, read_json, utc_now, write_json
-from .vod import FUNCTION_STAGES, native_config, native_probe
+from .vod import NATIVE_STAGES, native_config, native_probe
 
 
 class PublicationRejected(ValueError):
@@ -171,7 +171,7 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                     if source["config_status"] == "pass":
                         observations.append(observation(run_id, site["site_id"], site["revision"], network, "config", "pass", policy))
                     if source["kind"] == "vod_native":
-                        observations.extend(native_probe(fetcher, source, site, run_id, network, policy))
+                        observations.extend(native_probe(fetcher, source, site, run_id, network, policy, tools=tools))
                     else:
                         # 完整上游配置只保留引用，不执行 JAR/JS/Python。
                         observations.append(observation(run_id, site["site_id"], site["revision"], network, "resolve", "unsupported", policy, error="runtime_unsupported"))
@@ -190,21 +190,30 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
             channel["line_ids"] = [lid for lid in channel["line_ids"] if lid in active_ids]
         def hosts(line):
             return sorted({host for sid in line["source_ids"] for host in source_map[sid]["media_allowed_hosts"]})
+        def media_options(line):
+            ports = sorted({port for sid in line["source_ids"] for port in source_map[sid]["media_allowed_ports"]})
+            return {"allowed_ports": ports} if ports != [80, 443] else {}
         for line in lines:
             if any(source_map[sid]["config_status"] == "pass" for sid in line["source_ids"]):
                 observations.append(observation(run_id, line["line_id"], line["revision"], network, "config", "pass", policy))
         tell(f"直播去重后 {len(lines)} 条；开始有界连通检查")
         with ThreadPoolExecutor(max_workers=int(limits["http_concurrency"])) as executor:
-            observations.extend(executor.map(lambda line: reachability(fetcher, line, hosts(line), run_id, network, policy), lines))
+            observations.extend(executor.map(lambda line: reachability(fetcher, line, hosts(line), run_id, network, policy, **media_options(line)), lines))
         def media_age(line):
             old = summarize_target(state, line["line_id"], line["revision"], network, ["media"], now)
-            return (old["stages"].get("media", {}).get("last_checked_at", ""), -line.get("priority", 0), line["line_id"])
+            stage = old["stages"].get("media", {})
+            # 无结论尝试也占用一次抽检机会，避免永久不支持的线路饿死其余候选。
+            attempt = stage.get("latest_attempt", {})
+            attempted_at = (stage.get("last_probed_at")
+                            or (attempt.get("checked_at") if attempt.get("result") != "skipped" else None)
+                            or stage.get("last_checked_at", ""))
+            return (attempted_at, -line.get("priority", 0), line["line_id"])
         sample_limit = int(policy["sampling"]["media_per_daily_run" if mode == "daily" else "media_per_normal_run"])
         samples = sorted([line for line in lines if any(source_map[sid]["validation"].get("media_sample", False) for sid in line["source_ids"])], key=media_age)[:sample_limit]
         sampled_ids = {line["line_id"] for line in samples}
         tell(f"媒体抽样 {len(samples)} 条；识别音视频并短时解码")
         with ThreadPoolExecutor(max_workers=int(limits["media_concurrency"])) as executor:
-            for evidence in executor.map(lambda line: media_probe(fetcher, line, hosts(line), run_id, network, policy, tools), samples):
+            for evidence in executor.map(lambda line: media_probe(fetcher, line, hosts(line), run_id, network, policy, tools, **media_options(line)), samples):
                 observations.extend(evidence)
                 tell(", ".join(item["target_id"] + " " + item["stage"] + "=" + item["result"] for item in evidence))
         for line in lines:
@@ -224,12 +233,13 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                 source["eligible"] = False
         for site in vod_sites:
             source = source_map[site["source_id"]]
-            required_stages = ["config", *FUNCTION_STAGES] if source["kind"] == "vod_native" else ["config"]
+            required_stages = ["config", *NATIVE_STAGES] if source["kind"] == "vod_native" else ["config"]
             health = summarize_target(state, site["site_id"], site["revision"], network, required_stages, finished)
             site["health"] = health
             if source["kind"] == "vod_native":
                 site["eligible"] = bool(source["eligible"] and source["publication"] == "adapted"
                                         and source["validation"].get("api_sample", False)
+                                        and source["validation"].get("media_sample", False)
                                         and site["merge_mode"] == "unified" and health["status"] == "healthy"
                                         and health["freshness"] == "fresh"
                                         and all(health["stages"].get(stage, {}).get("last_result") == "pass" for stage in required_stages))
@@ -247,7 +257,7 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                      "network_profile": network, "sources": sources, "vod_sites": vod_sites,
                      "channels": channels, "lines": lines, "observations": observations, "policy": policy,
                      "base_state_revision": state.get("state_revision"),
-                     "unverified_capabilities": ["原生点播的分类、搜索、详情和播放地址解析结果见站点阶段；媒体连通、解码与实播未验证",
+                     "unverified_capabilities": ["原生点播逐站抽检分类、搜索、详情、播放地址和一个样本的媒体及短解码；其他影片与终端实播未验证",
                                                    "引用型点播仅检查配置；JAR/脚本未执行，插件功能未验证", "电视客户端兼容与终端实播未验证",
                                                    "直播时间推进与长时间播放未验证", "72 小时稳定性观察未完成", "本报告不包含公网部署验证结果"],
                      "summary": {"sources_total": len(sources), "sources_valid": sum(s["config_status"] == "pass" for s in sources),
@@ -307,7 +317,7 @@ def build(candidate, base_url, out: Path):
         for site in candidate["vod_sites"]:
             if site.get("eligible") and any(not site.get("health", {}).get("stages", {}).get(stage, {}).get("expires_at")
                                              or parse_time(site["health"]["stages"][stage]["expires_at"]) <= now
-                                             for stage in ("config", *FUNCTION_STAGES)):
+                                             for stage in ("config", *NATIVE_STAGES)):
                 raise PublicationRejected("候选点播证据在构建前已过期，请重新 collect")
         for line in candidate["lines"]:
             if not line.get("eligible"):

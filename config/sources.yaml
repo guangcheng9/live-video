@@ -1,209 +1,393 @@
-# 首批来源登记于 2026-12-08。来源热度不作为功能或媒体可用性证据。
-# 两份点播只保留原始订阅引用，不镜像插件、影视内容或个人账号凭据。
-# 直播列表来自 iptv-org/iptv，其 LICENSE 为 Unlicense；媒体内容仍由频道上游提供。
-# 许可依据：https://raw.githubusercontent.com/iptv-org/iptv/master/LICENSE
-# 列表与媒体的单次抽检不是长期稳定性证明，健康报告必须保留检测时间和网络。
 schema_version: 1
 sources:
-  # 原生 JSON API 由 TVBox 自身读取，无 JAR/JS 依赖；功能探测通过后才进入 box.json。
-  - id: native_ffzy
-    name: 非凡 · 原生点播
-    kind: vod_native
-    enabled: true
-    url: http://ffzy.tv/api.php/provide/vod/
-    origin_repository: https://github.com/qist/tvbox
-    adapter: tvbox_json_api_v1
-    publication: adapted
-    redistribution: own
-    priority: 95
-    limit_entries: 1
-    client_profiles: [tvbox-generic, fongmi-tv]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [ffzy.tv]
-    media_allowed_hosts: []
-    notes: 自行生成客户端站点配置；检测分类、搜索、详情及播放地址，不镜像影视或宣称媒体实播。
-    validation:
-      config: true
-      api_sample: true
-      media_sample: false
-      sample_keyword: 西游记
-
-  - id: native_bdzy
-    name: 百度 · 原生点播
-    kind: vod_native
-    enabled: true
-    url: https://api.apibdzy.com/api.php/provide/vod
-    origin_repository: https://github.com/qist/tvbox
-    adapter: tvbox_json_api_v1
-    publication: adapted
-    redistribution: own
-    priority: 90
-    limit_entries: 1
-    client_profiles: [tvbox-generic, fongmi-tv]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [api.apibdzy.com]
-    media_allowed_hosts: []
-    notes: 自行生成客户端站点配置；不使用上游 JAR，也不镜像影视媒体。
-    validation:
-      config: true
-      api_sample: true
-      media_sample: false
-
-  - id: qist_reference
-    name: qist · 点播完整配置
-    kind: vod_config
-    enabled: true
-    url: https://raw.githubusercontent.com/qist/tvbox/master/jsm.json
-    origin_repository: https://github.com/qist/tvbox
-    adapter: fongmi_config_v1
-    publication: reference
-    redistribution: reference_only
-    priority: 80
-    limit_entries: 200
-    client_profiles: [fongmi-tv]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [raw.githubusercontent.com]
-    media_allowed_hosts: []
-    validation:
-      config: true
-      api_sample: false
-      media_sample: false
-
-  - id: gao_reference
-    name: 高天流云 · 存量点播配置
-    kind: vod_config
-    enabled: true
-    url: https://raw.githubusercontent.com/gaotianliuyun/gao/master/0825.json
-    origin_repository: https://github.com/gaotianliuyun/gao
-    adapter: fongmi_config_v1
-    publication: reference
-    redistribution: reference_only
-    priority: 50
-    limit_entries: 200
-    client_profiles: [fongmi-tv]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [raw.githubusercontent.com]
-    media_allowed_hosts: []
-    validation:
-      config: true
-      api_sample: false
-      media_sample: false
-
-  - id: iptv_org_ad
-    name: IPTV-org · Andorra
-    kind: live_m3u
-    enabled: false
-    url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ad.m3u
-    origin_repository: https://github.com/iptv-org/iptv
-    adapter: m3u_v1
-    publication: adapted
-    redistribution: permitted
-    priority: 70
-    limit_entries: 20
-    client_profiles: [fongmi-tv]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [raw.githubusercontent.com]
-    media_allowed_hosts: [livesg1.rtva.hiway.media]
-    validation:
-      config: true
-      api_sample: false
-      media_sample: true
-
-  - id: iptv_org_lu
-    name: IPTV-org · Luxembourg
-    kind: live_m3u
-    enabled: false
-    url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/lu.m3u
-    origin_repository: https://github.com/iptv-org/iptv
-    adapter: m3u_v1
-    publication: adapted
-    redistribution: permitted
-    priority: 65
-    limit_entries: 40
-    client_profiles: [fongmi-tv]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [raw.githubusercontent.com]
-    media_allowed_hosts:
-      - 2-fss-2.streamhoster.com
-      - streamer20.multimedia.blue
-      - stream.eldo.lu
-      - stream.globalradio.lu
-      - r.eu.cdn-redge.media
-      - n-5-1.eu.cdn-redge.media
-      - stream.rtl.lu
-      - rtlradio-streaming.rtl.lu
-      - live-edge.rtl.lu
-    validation:
-      config: true
-      api_sample: false
-      media_sample: true
-
-  # 维护者独立编写的频道元数据，保留发现出处；只发布公开播放地址，不复制媒体。
-  - id: domestic_curated
-    name: 国内频道 · 人工核对
-    kind: live_m3u
-    enabled: true
-    url: https://raw.githubusercontent.com/guangcheng9/live-video/main/config/live-domestic.m3u
-    origin_repository: https://github.com/guangcheng9/live-video
-    adapter: m3u_v1
-    publication: adapted
-    redistribution: own
-    priority: 96
-    limit_entries: 10
-    client_profiles: [fongmi-tv, tvbox-generic]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [raw.githubusercontent.com]
-    media_allowed_hosts: [shangyan-livod-cdn.cmsrict.com]
-    notes: 手工编写的频道事实与URL；地址发现于best-fan/iptv-sources，已抽帧核对CCTV2与CCTV4亚洲台标。
-    validation:
-      config: true
-      api_sample: false
-      media_sample: true
-
-  # 国内先接入实际检测通过的公开线路；不将 cn.m3u 的未知 IP 全部导出。
-  - id: iptv_org_cn
-    name: IPTV-org · 国内基础频道
-    kind: live_m3u
-    enabled: true
-    url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u
-    origin_repository: https://github.com/iptv-org/iptv
-    adapter: m3u_v1
-    publication: adapted
-    redistribution: permitted
-    license_url: https://raw.githubusercontent.com/iptv-org/iptv/master/LICENSE
-    priority: 95
-    limit_entries: 40
-    include_channels:
-      - CCTV1.cn@HD
-      - CCTV1.cn@SD
-      - CCTV4Europe.cn@SD
-      - HunanTV.cn@SD
-      - ChifengComprehensiveNewsChanel.cn@SD
-      - JiangsuPublicNewsChannel.cn@SD
-      - NeiMonggolTV.cn@SD
-      - NeiMonggolTV2MongolianCultureChannel.cn@SD
-      - ZhejiangInternationalChannel.cn@SD
-      - 之江纪录
-      - 浙江国际
-      - 浙江教科
-      - 浙江新闻
-      - 浙江民生
-      - 浙江经济
-      - 浙江钱江
-    client_profiles: [fongmi-tv, tvbox-generic]
-    network_profiles: [local-public, cloud-public, home-v4]
-    allowed_hosts: [raw.githubusercontent.com]
-    media_allowed_hosts:
-      - liveplay-srs.voc.com.cn
-      - play1-qk.nmtv.cn
-      - jiangning-tv-playing-t.cm.jstv.com
-      - ali-m-l.cztv.com
-      - r.eu.cdn-redge.media
-      - n-2-1.eu.cdn-redge.media
-      - n-5-1.eu.cdn-redge.media
-      - hlsal-ldvt.qing.mgtv.com
-    notes: 当前优先 IPv4 可检测子集；央视全套与各省卫视尚未覆盖，IPv6 线路不冒充 IPv4 可用。
-    validation:
-      config: true
-      api_sample: false
-      media_sample: true
+- id: native_ffzy
+  name: 非凡 · 原生点播
+  kind: vod_native
+  enabled: true
+  url: http://ffzy.tv/api.php/provide/vod/
+  origin_repository: https://github.com/qist/tvbox
+  adapter: tvbox_json_api_v1
+  publication: adapted
+  redistribution: own
+  priority: 95
+  limit_entries: 1
+  client_profiles:
+  - tvbox-generic
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - ffzy.tv
+  media_allowed_hosts:
+  - vod.ffzy-plays50.com
+  notes: 自行编写原生站点配置，不镜像插件和媒体；精确白名单验证分类、搜索、详情、媒体和短解码。
+  validation:
+    config: true
+    api_sample: true
+    media_sample: true
+    sample_keyword: 西游记86版
+- id: native_bdzy
+  name: 百度 · 原生点播
+  kind: vod_native
+  enabled: true
+  url: https://api.apibdzy.com/api.php/provide/vod
+  origin_repository: https://github.com/qist/tvbox
+  adapter: tvbox_json_api_v1
+  publication: adapted
+  redistribution: own
+  priority: 94
+  limit_entries: 1
+  client_profiles:
+  - tvbox-generic
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - api.apibdzy.com
+  media_allowed_hosts:
+  - b3.bdzybf22.com
+  - tsb3.bdzybf22.com
+  notes: 自行编写原生站点配置，不镜像插件和媒体；精确白名单验证分类、搜索、详情、媒体和短解码。
+  validation:
+    config: true
+    api_sample: true
+    media_sample: true
+    sample_keyword: 狮城谜案
+- id: native_modu
+  name: 魔都 · 原生点播
+  kind: vod_native
+  enabled: true
+  url: https://www.mdzyapi.com/api.php/provide/vod
+  origin_repository: https://github.com/puppet680/KVideo-config
+  adapter: tvbox_json_api_v1
+  publication: adapted
+  redistribution: own
+  priority: 93
+  limit_entries: 1
+  client_profiles:
+  - tvbox-generic
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - www.mdzyapi.com
+  media_allowed_hosts:
+  - play.modujx14.com
+  - bf.modujx14.com
+  notes: 自行编写原生站点配置，不镜像插件和媒体；精确白名单验证分类、搜索、详情、媒体和短解码。
+  validation:
+    config: true
+    api_sample: true
+    media_sample: true
+    sample_keyword: 西游记续集
+- id: native_uku
+  name: U酷 · 原生点播
+  kind: vod_native
+  enabled: true
+  url: https://api.ukuapi88.com/api.php/provide/vod
+  origin_repository: https://github.com/puppet680/KVideo-config
+  adapter: tvbox_json_api_v1
+  publication: adapted
+  redistribution: own
+  priority: 92
+  limit_entries: 1
+  client_profiles:
+  - tvbox-generic
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - api.ukuapi88.com
+  media_allowed_hosts:
+  - ukzy.ukubf3.com
+  notes: 自行编写原生站点配置，不镜像插件和媒体；精确白名单验证分类、搜索、详情、媒体和短解码。
+  validation:
+    config: true
+    api_sample: true
+    media_sample: true
+    sample_keyword: 西游记
+- id: native_zuida
+  name: 最大 · 原生点播
+  kind: vod_native
+  enabled: true
+  url: https://api.zuidapi.com/api.php/provide/vod
+  origin_repository: https://github.com/puppet680/KVideo-config
+  adapter: tvbox_json_api_v1
+  publication: adapted
+  redistribution: own
+  priority: 91
+  limit_entries: 1
+  client_profiles:
+  - tvbox-generic
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - api.zuidapi.com
+  media_allowed_hosts:
+  - v15.zuidazym3u8.com
+  - snv15.tscjzy.com
+  notes: 自行编写原生站点配置，不镜像插件和媒体；精确白名单验证分类、搜索、详情、媒体和短解码。
+  validation:
+    config: true
+    api_sample: true
+    media_sample: true
+    sample_keyword: 一种浪潮
+- id: qist_reference
+  name: qist · 点播完整配置
+  kind: vod_config
+  enabled: true
+  url: https://raw.githubusercontent.com/qist/tvbox/master/jsm.json
+  origin_repository: https://github.com/qist/tvbox
+  adapter: fongmi_config_v1
+  publication: reference
+  redistribution: reference_only
+  priority: 80
+  limit_entries: 200
+  client_profiles:
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - raw.githubusercontent.com
+  media_allowed_hosts: []
+  validation:
+    config: true
+    api_sample: false
+    media_sample: false
+- id: gao_reference
+  name: 高天流云 · 存量点播配置
+  kind: vod_config
+  enabled: true
+  url: https://raw.githubusercontent.com/gaotianliuyun/gao/master/0825.json
+  origin_repository: https://github.com/gaotianliuyun/gao
+  adapter: fongmi_config_v1
+  publication: reference
+  redistribution: reference_only
+  priority: 50
+  limit_entries: 200
+  client_profiles:
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - raw.githubusercontent.com
+  media_allowed_hosts: []
+  validation:
+    config: true
+    api_sample: false
+    media_sample: false
+- id: iptv_org_ad
+  name: IPTV-org · Andorra
+  kind: live_m3u
+  enabled: false
+  url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/ad.m3u
+  origin_repository: https://github.com/iptv-org/iptv
+  adapter: m3u_v1
+  publication: adapted
+  redistribution: permitted
+  priority: 70
+  limit_entries: 20
+  client_profiles:
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - raw.githubusercontent.com
+  media_allowed_hosts:
+  - livesg1.rtva.hiway.media
+  validation:
+    config: true
+    api_sample: false
+    media_sample: true
+- id: iptv_org_lu
+  name: IPTV-org · Luxembourg
+  kind: live_m3u
+  enabled: false
+  url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/lu.m3u
+  origin_repository: https://github.com/iptv-org/iptv
+  adapter: m3u_v1
+  publication: adapted
+  redistribution: permitted
+  priority: 65
+  limit_entries: 40
+  client_profiles:
+  - fongmi-tv
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - raw.githubusercontent.com
+  media_allowed_hosts:
+  - 2-fss-2.streamhoster.com
+  - streamer20.multimedia.blue
+  - stream.eldo.lu
+  - stream.globalradio.lu
+  - r.eu.cdn-redge.media
+  - n-5-1.eu.cdn-redge.media
+  - stream.rtl.lu
+  - rtlradio-streaming.rtl.lu
+  - live-edge.rtl.lu
+  validation:
+    config: true
+    api_sample: false
+    media_sample: true
+- id: domestic_curated
+  name: 国内频道 · 人工核对
+  kind: live_m3u
+  enabled: true
+  url: https://raw.githubusercontent.com/guangcheng9/live-video/main/config/live-domestic.m3u
+  origin_repository: https://github.com/guangcheng9/live-video
+  adapter: m3u_v1
+  publication: adapted
+  redistribution: own
+  priority: 96
+  limit_entries: 100
+  client_profiles:
+  - fongmi-tv
+  - tvbox-generic
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - raw.githubusercontent.com
+  media_allowed_hosts:
+  - 107.150.35.234
+  - 107.150.50.82
+  - 107.150.52.50
+  - 107.150.60.122
+  - 110.72.84.47
+  - 110.72.84.64
+  - 113.90.154.189
+  - 119.39.9.8
+  - 120.198.86.186
+  - 120.238.84.45
+  - 120.76.248.139
+  - 121.19.134.70
+  - 123.138.216.44
+  - 124.90.45.52
+  - 175.8.214.163
+  - 182.91.124.224
+  - 192.151.150.154
+  - 192.187.115.106
+  - 192.187.123.50
+  - 204.12.221.218
+  - 204.12.230.74
+  - 204.12.234.154
+  - 208.110.86.66
+  - 218.104.239.114
+  - 218.13.139.26
+  - 221.7.175.154
+  - 222.71.55.147
+  - 38.75.136.137
+  - 47.97.252.137
+  - 49.87.154.246
+  - 58.56.162.102
+  - 60.13.52.236
+  - 60.223.94.153
+  - 63.141.230.178
+  - 63.141.239.226
+  - 69.197.181.106
+  - 69.30.254.58
+  - 74.91.26.218
+  - ali-xwl.cztv.com
+  - by4.nty.tv189.cn
+  - httplive.slave.bfgd.com.cn
+  - l.cztvcloud.com
+  - live.gstv.com.cn
+  - n-2-1.eu.cdn-redge.media
+  - r.eu.cdn-redge.media
+  - shangyan-livod-cdn.cmsrict.com
+  notes: 维护者手写频道事实和公开地址；发现于iptv-org/iptv、best-fan/iptv-sources和Guovin/iptv-api，2026-12-09已逐条抽帧核台标、短解码并复查播放列表推进。
+  validation:
+    config: true
+    api_sample: false
+    media_sample: true
+  media_allowed_ports:
+  - 80
+  - 81
+  - 82
+  - 85
+  - 88
+  - 98
+  - 443
+  - 808
+  - 4466
+  - 8181
+  - 8445
+  - 8801
+  - 9002
+  - 9003
+  - 9901
+  - 14311
+  - 65500
+- id: iptv_org_cn
+  name: IPTV-org · 国内基础频道
+  kind: live_m3u
+  enabled: false
+  url: https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u
+  origin_repository: https://github.com/iptv-org/iptv
+  adapter: m3u_v1
+  publication: adapted
+  redistribution: permitted
+  license_url: https://raw.githubusercontent.com/iptv-org/iptv/master/LICENSE
+  priority: 95
+  limit_entries: 40
+  include_channels:
+  - CCTV1.cn@HD
+  - CCTV1.cn@SD
+  - CCTV4Europe.cn@SD
+  - HunanTV.cn@SD
+  - ChifengComprehensiveNewsChanel.cn@SD
+  - JiangsuPublicNewsChannel.cn@SD
+  - NeiMonggolTV.cn@SD
+  - NeiMonggolTV2MongolianCultureChannel.cn@SD
+  - ZhejiangInternationalChannel.cn@SD
+  - 之江纪录
+  - 浙江国际
+  - 浙江教科
+  - 浙江新闻
+  - 浙江民生
+  - 浙江经济
+  - 浙江钱江
+  client_profiles:
+  - fongmi-tv
+  - tvbox-generic
+  network_profiles:
+  - local-public
+  - cloud-public
+  - home-v4
+  allowed_hosts:
+  - raw.githubusercontent.com
+  media_allowed_hosts:
+  - liveplay-srs.voc.com.cn
+  - play1-qk.nmtv.cn
+  - jiangning-tv-playing-t.cm.jstv.com
+  - ali-m-l.cztv.com
+  - r.eu.cdn-redge.media
+  - n-2-1.eu.cdn-redge.media
+  - n-5-1.eu.cdn-redge.media
+  - hlsal-ldvt.qing.mgtv.com
+  notes: 原始大表留作候选；经台标与播放推进核验的国内条目统一写入domestic_curated，避免混入停播提示、旧录播或误标频道。
+  validation:
+    config: true
+    api_sample: false
+    media_sample: true

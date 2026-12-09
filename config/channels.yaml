@@ -1,58 +1,242 @@
-# 只有确认相同内容身份后才添加别名；不根据相似名称合并地区版频道。
 schema_version: 1
 aliases:
+  CCTV1.cn@HD:
+    channel_id: cctv1_cn_hd
+    name: CCTV-1 综合
+    region: CN
+    edition: HD
   CCTV2.cn@HD:
-    channel_id: cctv2_hd
-    name: CCTV-2 财经（高清）
+    channel_id: cctv2_cn_hd
+    name: CCTV-2 财经
+    region: CN
+    edition: HD
+  CCTV3.cn@HD:
+    channel_id: cctv3_cn_hd
+    name: CCTV-3 综艺
     region: CN
     edition: HD
   CCTV4Asia.cn@HD:
-    channel_id: cctv4_asia_hd
-    name: CCTV-4 中文国际（亚洲高清）
+    channel_id: cctv4asia_cn_hd
+    name: CCTV-4 中文国际（亚洲）
     region: CN
     edition: HD
-  CCTV4Europe.cn@SD:
-    channel_id: cctv4_europe_sd
+  CCTV4Europe.cn@HD:
+    channel_id: cctv4europe_cn_hd
     name: CCTV-4 中文国际（欧洲）
     region: CN
-    edition: SD
-  HunanTV.cn@SD:
-    channel_id: hunan_tv_sd
-    name: 湖南卫视
-    region: CN
-    edition: SD
-  CCTV1.cn@HD:
-    channel_id: cctv1_hd
-    name: CCTV-1 综合（高清）
+    edition: HD
+  CCTV5.cn@HD:
+    channel_id: cctv5_cn_hd
+    name: CCTV-5 体育
     region: CN
     edition: HD
-  CCTV1.cn@SD:
-    channel_id: cctv1_sd
-    name: CCTV-1 综合（标清）
+  CCTV5Plus.cn@HD:
+    channel_id: cctv5plus_cn_hd
+    name: CCTV-5+ 体育赛事
+    region: CN
+    edition: HD
+  CCTV6.cn@HD:
+    channel_id: cctv6_cn_hd
+    name: CCTV-6 电影
+    region: CN
+    edition: HD
+  CCTV7.cn@HD:
+    channel_id: cctv7_cn_hd
+    name: CCTV-7 国防军事
+    region: CN
+    edition: HD
+  CCTV8.cn@HD:
+    channel_id: cctv8_cn_hd
+    name: CCTV-8 电视剧
+    region: CN
+    edition: HD
+  CCTV8K.cn@HD:
+    channel_id: cctv8k_cn_hd
+    name: CCTV-8K（1080p转播）
+    region: CN
+    edition: HD
+  CCTV9.cn@HD:
+    channel_id: cctv9_cn_hd
+    name: CCTV-9 纪录
+    region: CN
+    edition: HD
+  CCTV10.cn@HD:
+    channel_id: cctv10_cn_hd
+    name: CCTV-10 科教
+    region: CN
+    edition: HD
+  CCTV11.cn@HD:
+    channel_id: cctv11_cn_hd
+    name: CCTV-11 戏曲
+    region: CN
+    edition: HD
+  CCTV12.cn@HD:
+    channel_id: cctv12_cn_hd
+    name: CCTV-12 社会与法
+    region: CN
+    edition: HD
+  CCTV13.cn@HD:
+    channel_id: cctv13_cn_hd
+    name: CCTV-13 新闻
+    region: CN
+    edition: HD
+  CCTV14.cn@HD:
+    channel_id: cctv14_cn_hd
+    name: CCTV-14 少儿
+    region: CN
+    edition: HD
+  CCTV15.cn@HD:
+    channel_id: cctv15_cn_hd
+    name: CCTV-15 音乐
+    region: CN
+    edition: HD
+  CCTV16.cn@HD:
+    channel_id: cctv16_cn_hd
+    name: CCTV-16 奥林匹克
+    region: CN
+    edition: HD
+  CCTV17.cn@HD:
+    channel_id: cctv17_cn_hd
+    name: CCTV-17 农业农村
+    region: CN
+    edition: HD
+  SoutheastTV.cn@SD:
+    channel_id: southeasttv_cn_sd
+    name: 东南卫视
     region: CN
     edition: SD
-  ChifengComprehensiveNewsChanel.cn@SD:
-    channel_id: chifeng_news_sd
-    name: 赤峰新闻综合
+  NeiMonggolTV.cn@HD:
+    channel_id: neimonggoltv_cn_hd
+    name: 内蒙古卫视
     region: CN
-    edition: SD
-  JiangsuPublicNewsChannel.cn@SD:
-    channel_id: jiangning_news_sd
-    name: 江宁新闻综合
-    region: CN
-    edition: SD
+    edition: HD
   NeiMonggolTV.cn@SD:
-    channel_id: neimenggu_tv_sd
+    channel_id: neimonggoltv_cn_sd
     name: 内蒙古卫视
     region: CN
     edition: SD
-  NeiMonggolTV2MongolianCultureChannel.cn@SD:
-    channel_id: neimenggu_mongolian_tv_sd
-    name: 内蒙古蒙语卫视
+  TianjinTV.cn@HD:
+    channel_id: tianjintv_cn_hd
+    name: 天津卫视
+    region: CN
+    edition: HD
+  TianjinTV.cn@SD:
+    channel_id: tianjintv_cn_sd
+    name: 天津卫视
     region: CN
     edition: SD
-  ZhejiangInternationalChannel.cn@SD:
-    channel_id: zhejiang_international_sd
-    name: 浙江国际
+  NingxiaTV.cn@SD:
+    channel_id: ningxiatv_cn_sd
+    name: 宁夏卫视
     region: CN
     edition: SD
+  AnhuiTV.cn@HD:
+    channel_id: anhuitv_cn_hd
+    name: 安徽卫视
+    region: CN
+    edition: HD
+  AnhuiTV.cn@SD:
+    channel_id: anhuitv_cn_sd
+    name: 安徽卫视
+    region: CN
+    edition: SD
+  ShandongTV.cn@HD:
+    channel_id: shandongtv_cn_hd
+    name: 山东卫视
+    region: CN
+    edition: HD
+  HenanTV.cn@SD:
+    channel_id: henantv_cn_sd
+    name: 河南卫视
+    region: CN
+    edition: SD
+  ZhejiangTV.cn@HD:
+    channel_id: zhejiangtv_cn_hd
+    name: 浙江卫视
+    region: CN
+    edition: HD
+  HunanTV.cn@HD:
+    channel_id: hunantv_cn_hd
+    name: 湖南卫视
+    region: CN
+    edition: HD
+  GansuTV.cn@HD:
+    channel_id: gansutv_cn_hd
+    name: 甘肃卫视
+    region: CN
+    edition: HD
+  GansuTV.cn@SD:
+    channel_id: gansutv_cn_sd
+    name: 甘肃卫视
+    region: CN
+    edition: SD
+  ShaanxiTV.cn@SD:
+    channel_id: shaanxitv_cn_sd
+    name: 陕西卫视
+    region: CN
+    edition: SD
+  SichuanTV.cn@SD:
+    channel_id: sichuantv_cn_sd
+    name: 四川卫视
+    region: CN
+    edition: SD
+  SichuanTV.cn@HD:
+    channel_id: sichuantv_cn_hd
+    name: 四川卫视
+    region: CN
+    edition: HD
+  GuangdongTV.cn@HD:
+    channel_id: guangdongtv_cn_hd
+    name: 广东卫视
+    region: CN
+    edition: HD
+  BRTVBeijing.cn@HD:
+    channel_id: brtvbeijing_cn_hd
+    name: 北京卫视
+    region: CN
+    edition: HD
+  JiangsuTV.cn@HD:
+    channel_id: jiangsutv_cn_hd
+    name: 江苏卫视
+    region: CN
+    edition: HD
+  HebeiTV.cn@HD:
+    channel_id: hebeitv_cn_hd
+    name: 河北卫视
+    region: CN
+    edition: HD
+  ShenzhenTV.cn@SD:
+    channel_id: shenzhentv_cn_sd
+    name: 深圳卫视
+    region: CN
+    edition: SD
+  HubeiTV.cn@HD:
+    channel_id: hubeitv_cn_hd
+    name: 湖北卫视
+    region: CN
+    edition: HD
+  LiaoningTV.cn@HD:
+    channel_id: liaoningtv_cn_hd
+    name: 辽宁卫视
+    region: CN
+    edition: HD
+  ChongqingTV.cn@HD:
+    channel_id: chongqingtv_cn_hd
+    name: 重庆卫视
+    region: CN
+    edition: HD
+  ChongqingTV.cn@SD:
+    channel_id: chongqingtv_cn_sd
+    name: 重庆卫视
+    region: CN
+    edition: SD
+  DragonTV.cn@HD:
+    channel_id: dragontv_cn_hd
+    name: 东方卫视
+    region: CN
+    edition: HD
+  ShenzhenTV.cn@HD:
+    channel_id: shenzhentv_cn_hd
+    name: 深圳卫视
+    region: CN
+    edition: HD

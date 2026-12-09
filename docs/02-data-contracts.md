@@ -1,6 +1,6 @@
 # 数据与产物契约
 
-版本：MVP v0.1；日期：2026-12-08。本文包含已落地的本地/云端 MVP 契约与尚待实施的完整目标契约。两轮手动云端检测、artifact 恢复及首次 Pages 发布/工作流公网文件复核已通过，详见[云端验收事实](03-implementation-plan.md#当前云端验收事实)。下文契约示例域名、频道和结果均为虚构；本地能力和记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)。总体规则见[总体设计](01-system-design.md)。
+版本：MVP v0.1；更新：2026-12-09。本文包含已落地的本地/云端 MVP 契约与尚待实施的完整目标契约。2026-12-08 的手动云端检测、artifact 恢复及首次 Pages 发布/公网文件复核是历史记录；本次扩展的双轮云采集和终端验收尚未完成。下文契约示例域名、频道和结果均为虚构；本地能力和记录见[本地运行说明](04-local-run.md)，云端操作见[云端部署说明](05-cloud-deployment.md)。总体规则见[总体设计](01-system-design.md)。
 
 ## 1. 契约通用规则
 
@@ -36,6 +36,7 @@ livevideo/
     fetcher.py
     normalize.py
     probes.py
+    vod.py
     health.py
     builder.py
     pipeline.py
@@ -43,7 +44,7 @@ livevideo/
     util.py
   tests/
   scripts/
-    cloud.py                # base URL、短期恢复、快照导出与公网文件复核
+    cloud.py                # base URL、短期恢复、可用条目门禁、快照导出与公网复核
   state-artifact/           # CI 只导出无 URL 的健康快照，不提交
   .work/                    # 本地临时工作目录，不提交
   dist/                     # 经过验证的公开产物，不含私有状态
@@ -53,13 +54,13 @@ livevideo/
 
 当前跨 Actions 轮次恢复使用以下短期 artifact；二者均由 `cloud.yml` 设置 `retention-days: 7`，不构成长期持久化：
 
-实际运行 `47996697116` 已确认两类 artifact 恢复成功，随后导出 11 条合格直播线路。首次公开发布由 `47997812362` 独立完成并通过工作流公网文件比对；恢复成功本身仍不代表某 artifact 曾发布。统一点播仍为 `sites: []`，上游点播仅保留 reference，未取得站点功能或终端实播证据。
+历史运行 `47996697116` 已确认两类 artifact 恢复成功，随后导出11条合格直播线路。首次公开发布由 `47997812362` 独立完成并通过工作流公网文件比对；恢复成功本身仍不代表某 artifact 曾发布。该历史版本统一点播为 `sites: []`；当前原生点播已有独立功能及媒体门禁，不能将首发状态当作本次扩展的结果。
 
-当前 Pages 版本为 `20261208T055432Z-68bcd57a`，保留 3 个版本，13 条候选中导出 12 条 M3U 线路、4 个来源配置通过；工作流与本机各自逐字节复核了 16 个公开根/当前版本文件。计数只对应本轮网络、修订与抽样，不是全部上游站点可播放的声明。
+首发 Pages 版本为 `20261208T055432Z-68bcd57a`，当时保留3个版本，13条候选中导出12条 M3U 线路、4个来源配置通过；工作流与本机各自逐字节复核了16个公开根/当轮版本文件。该记录不表示当前公网版本，计数只对应历史网络、修订与抽样。
 
 | artifact | 布局与写入条件 | 恢复用途与限制 |
 | --- | --- | --- |
-| `health-state` | 唯一文件 `health-snapshot.json`；构建已开始且产生快照后，即使后续失败也尝试校验和导出 | 恢复至 `.work/state/snapshot.json`，只保留健康计数和修订证据，不带来源 URL、请求头或凭据 |
+| `health-state` | 唯一文件 `health-snapshot.json`；采集步骤已开始且产生快照后，即使门禁或构建失败也尝试校验和导出 | 恢复至 `.work/state/snapshot.json`，只保留健康计数和修订证据，不带来源 URL、请求头或凭据 |
 | `release-site` | 已通过 `livevideo verify` 的 `dist/`；仅成功检测构建才上传 | 恢复至 `dist/` 作为构建历史，并供可选 Pages job 使用；恢复不代表该版本曾公网发布 |
 
 `health-state` 校验要求 `schema_version: 1` 与对象类型的 `targets`，最多 50,000 个目标、2 MiB JSON、40 层嵌套；拒绝 URL 文本、URL/请求头/凭据类字段、非有限数字及不支持的数据类型。导出时移除可由 `revisions` 恢复的重复 `networks` 视图。此 artifact 不上传 `sources.json`、来源响应缓存、完整候选或原始媒体；云端来源失联时没有跨运行的来源缓存兜底。
@@ -80,6 +81,8 @@ state/daily/YYYY-MM-DD.json
 此长期目标快照只保存恢复必需字段；媒体字节、完整 HTTP 响应和个人凭据不进入分支。当前 `state_branch` 配置只是预留，尚无分支读写、CAS、轮换或持久发布日志。
 
 ## 3. 来源登记 sources.yaml
+
+当前登记11个来源：非凡、百度、魔都、U酷、最大5个 `vod_native`；qist、高天流云2个 `vod_config` 引用；国内人工清单1个启用直播来源及3个停用直播来源。人工清单归一化得到48个频道条目、59条候选线路，候选不等于通过本轮门禁或已发布数量。
 
 ```yaml
 schema_version: 1
@@ -117,6 +120,7 @@ sources:
     network_profiles: [cloud-public, home-v4]
     allowed_hosts: [live.example.com, stream.example.com]
     media_allowed_hosts: [stream.example.com]
+    media_allowed_ports: [80, 443, 8080]
     validation:
       config: true
       api_sample: false
@@ -126,13 +130,14 @@ sources:
 | 字段 | 规则 |
 | --- | --- |
 | id | 仓库内唯一，`^[a-z][a-z0-9_]{1,63}$` |
-| kind | `vod_config / live_m3u / live_txt`；额外协议后续扩展 |
+| kind | `vod_config / vod_native / live_m3u / live_txt`；`vod_native` 为无插件的 type=1 原生 JSON API |
 | adapter | 已注册适配器 ID，不能从输入下载并执行自定义代码 |
 | publication | `reference / snapshot / adapted` |
 | redistribution | `reference_only / permitted / own`；snapshot 与 adapted 必须有可追溯依据 |
 | priority | 0～100，越大优先；仅在检测能力与网络匹配后比较 |
 | allowed_hosts | 精确 host 白名单；新增 CDN 先进入待审列表，不默认允许任意跳转 |
 | media_allowed_hosts | 精确媒体域名白名单；HLS 变体、分片、key/map 仍逐次校验 |
+| media_allowed_ports | 来源级媒体端口白名单，省略为 `[80, 443]`；1～100个不重复的1～65535整数，拒绝布尔值；只影响媒体请求，配置/API来源 URL 仍限80/443 |
 | limit_entries | 单来源进入本地标准模型的数量上限；reference 点播不会因此截断客户端读取的原始配置 |
 | client_profiles | 候选兼容目标；是否已验收由 clients.yaml 的版本记录决定 |
 | network_profiles | 声明适用网络；检测环境不满足时不计故障 |
@@ -140,7 +145,9 @@ sources:
 
 `reference` 可仅保留原入口，健康报告公开来源修订哈希；`snapshot` 需归一化依赖；`adapted` 需转换成自有标准模型。未经确认的公开仓库不因为“可访问”自动获得 `permitted`。
 
-当前点播仅可发布 reference；snapshot/adapted VOD 缺少完整依赖闭包适配，流水线阻止其公开。当前直播可发布已授权 adapted 模式，reference 直播仅诊断。登记中保留其他枚举不代表对应发布链路已完成。
+`vod_native` 由本项目生成不带 JAR/JS 的站点配置，以 adapted 模式进入统一门禁；要求 API 与媒体抽样均启用，媒体主机和端口已登记。`vod_config` 当前只支持完整 reference；其 snapshot/adapted 模式缺少依赖闭包适配，流水线阻止公开。当前直播支持已授权 adapted 模式，reference 直播仅诊断。
+
+每次请求和重定向均重新检查精确主机、允许端口及 DNS 结果；DNS 返回任一私网、回环、保留或多播地址即拒绝。连接固定到本次校验过的 IP，HTTPS 保留原主机名的 SNI 与证书验证；非标准端口登记继续受这些限制。HLS 变体、密钥、初始化文件和媒体分片使用相同来源白名单逐次读取，媒体工具只处理受控下载的本地样本。
 
 ## 4. 策略 policy.yaml
 
@@ -188,9 +195,9 @@ publication:
   max_kept_releases: 84
 ```
 
-以上为完整目标参数示例。当前 `config/policy.yaml` 默认 `target_network: local-public`，媒体样本为 6/12 条、整轮墙钟为 600/1200 秒；云端工作流通过 CLI 显式指定 `--network cloud-public --probe-id github-actions`。本地默认探针为 `local-cli`；两种网络和探针历史不能换标签复用。未来有家庭数据后再显式选择对应 home profile；若没有符合目标网络的新鲜媒体证据，降级为“未验证推荐”，不显示家庭可用结论。
+以上为完整目标参数示例。当前 `config/policy.yaml` 默认 `target_network: local-public`，直播媒体样本为80/100条、整轮墙钟为600/1200秒；云端工作流通过 CLI 显式指定 `--network cloud-public --probe-id github-actions`。本地默认探针为 `local-cli`；两种网络和探针历史不能换标签复用。原生点播逐站执行一个样本的媒体抽检，不占直播抽样名额。未来有家庭数据后再显式选择对应 home profile；没有目标网络的新鲜媒体证据时不显示家庭可用结论。
 
-当前 `cloud.yml` 调度为 UTC `17 */2 * * *` 的 12 次 light，加 UTC `43 19 * * *`（北京时间次日 03:43）的一次 daily。每日合计 13 个计划轮次；手动模式默认 daily，已取得实际手动 daily 运行证据。自动 schedule 与长期云端额度仍待观察；后续可按预算合并轮次或降频。
+当前 `cloud.yml` 调度为 UTC `17 */2 * * *` 的12次 light，加 UTC `43 19 * * *`（北京时间次日03:43）的一次 daily。每日合计13个计划任务，每个任务顺序执行两轮 `collect`，再运行 `check-usable` 和 `build`；两轮使用不同 run ID，不复用一次请求当作两份证据。手动模式默认 daily；该新版编排与长期调度仍待真实云端验收。
 
 云端 `base_url` 默认按 `GITHUB_REPOSITORY` 计算 GitHub Pages 根站点或项目子路径；仓库变量 `PUBLIC_BASE_URL` 可覆盖，但必须为无凭据、query 和 fragment 的 HTTPS 地址。`publish_pages` 手动输入默认 false；手动设 true 或仓库变量 `ENABLE_PAGES_PUBLISH=true` 才开启独立发布 job，检测本身没有 Pages 写权限。
 
@@ -360,6 +367,8 @@ profiles:
 
 示例省略其他阶段；实际验证器根据 `required_stages` 要求存在对应结果，不能用这份不完整示意直接当生产快照。channel 的 config 证据来自当前有效来源修订关联，media 证据属于线路；聚合器需要保存关联，不凭空复制时间。
 
+阶段内部另存 `last_probed_at`，对 pass/fail/inconclusive/unsupported 的实际尝试更新时间，预算跳过不刷新。媒体抽样以此轮换，避免永久不支持的候选长期占用名额；此时间不替代 `last_checked_at`、连续成功计数或证据 TTL。
+
 公开状态与字段：
 
 | 状态 | 展示 | 是否进入稳定推荐 |
@@ -380,12 +389,12 @@ profiles:
 | 输出对象 | 发布必需 | 进入稳定推荐必需 | 不满足时 |
 | --- | --- | --- | --- |
 | 独立点播 reference/snapshot | config、客户端配置可解析，且符合来源保留期限 | 若无实际宿主环境，仅展示“配置有效”；只有相应阶段通过才提升层级 | 无运行环境可保留独立入口；配置到期则移除 |
-| 统一点播站点 | config、合并兼容校验、声明为必需的功能阶段；需取得相应运行环境证据 | 功能抽检及可支持媒体抽样；缺少媒体时明确限制层级 | 缺运行环境/冲突时退回独立入口，不放进统一 sites |
+| 统一原生点播站点 | config/catalog/search/detail/resolve/media/decode 全部新鲜通过，且为兼容的 unified 站点 | 同网络和修订下，各必需阶段连续两轮通过，api_sample 与 media_sample 均启用 | 缺 API、媒体或解码证据时不进入统一 sites；不凭地址提取代替媒体验证 |
 | 直播稳定主线路 | 当前来源 config、线路 config/reachability/media/decode 全部新鲜通过 | 目标网络与修订匹配，各必需阶段连续通过达到阈值 | 仅轻量通过留在诊断；缺工具或解码证据不足不能导出 |
 
 声明的必需阶段不能由本轮失败后临时删除来规避门禁，变更需人工配置修订。terminal 记录为附加实际验证，未取得时不阻塞一般发布，但不得展示终端已通过。
 
-当前直播必需阶段固定包含 decode；缺 FFmpeg、样本截断或本轮没轮到抽样，都不能降低必需阶段。第一轮通过只建立一次证据，尚未取得连续两轮通过时不导出。
+当前直播和原生点播必需阶段均固定包含 media/decode；缺 FFmpeg、样本截断或本轮没轮到抽样，都不能降低必需阶段。第一轮通过只建立一次证据，尚未取得连续两轮通过时不导出。原生点播每站抽检一个分类/搜索/详情与播放样本，不代表全部影片、全部分类或客户端已通过。
 
 ## 9. 对外静态产物
 
@@ -426,6 +435,8 @@ profiles:
 ```
 
 首项始终为自有 box：点播为空时可只提供直播；全部来源到期/禁用时名称改为“维护中”，内容为 `{"sites":[],"lives":[]}`，不保留失效来源凑数。reference 项会随上游内容变化，公开报告标记 `externally_mutable: true`，不能称为完整可复现快照；上游失联保留期见策略。上述格式均需目标客户端实测。
+
+以上为空内容的构建表示。自动云发布额外运行 `scripts/cloud.py check-usable`：启用了非 reference 的原生点播时至少须有一个合格统一站点；启用了直播时至少须有一个合格频道，任一服务为空就停止构建和发布。此门禁按服务类型检查，不要求每个来源都通过；reference 引用不替代统一站点。全部主动禁用或只有 reference 时允许维护性空配置，采集已产生的健康快照仍可在后续门禁失败时导出。
 
 box.json 示意（lives 字段由目标客户端适配器输出）：
 
@@ -518,6 +529,6 @@ python -m livevideo rollback --release-id RELEASE_ID --out .work/rollback
 
 部署由受控工作流编排，不在来源配置中登记任意 shell 命令。rollback 先生成可审阅候选，应用当前禁用名单后，再进入相同发布门禁。
 
-`scripts/cloud.py` 是 CI 辅助入口，提供 `base-url`、`restore`、`export-state`、`verify-public`；它通过固定的 GitHub 环境变量读取仓库、默认分支、运行 ID 和临时只读 token，不扩展来源配置的执行能力。`verify-public` 按本轮 manifest 枚举版本文件及实际存在的根文件，加上 `current.json` 和版本 manifest，逐字节比对，最多尝试 3 次；本次发布实际核对 16 个文件。它只说明公网字节与本轮产物一致，返回 `terminal_verified: false`，不追踪媒体 URL，也不提供自动回退。
+`scripts/cloud.py` 是 CI 辅助入口，提供 `base-url`、`restore`、`export-state`、`check-usable`、`verify-public`；它通过固定的 GitHub 环境变量读取仓库、默认分支、运行 ID 和临时只读 token，不扩展来源配置的执行能力。`check-usable` 读取 `.work/candidate/candidate.json`，执行服务非空门禁，拒绝时以非零状态终止工作流。`verify-public` 按本轮 manifest 枚举版本文件及实际存在的根文件，加上 `current.json` 和版本 manifest，逐字节比对，最多尝试3次；首发历史记录实际核对16个文件。它只说明公网字节与本轮产物一致，返回 `terminal_verified: false`，不追踪媒体 URL，也不提供自动回退。
 
 退出码：`0` 流水线成功完成；`2` 本地配置或契约错误；`3` 发布门禁拒绝；`4` 工具或运行环境错误。来源局部失败由报告体现，不直接令全部流水线失败。工作流能根据“完成检测但未允许发布”和“检测根本未完成”分别处理。

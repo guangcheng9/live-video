@@ -29,7 +29,7 @@ DEFAULT_POLICY = {
 }
 SOURCE_FIELDS = {"id", "name", "kind", "enabled", "url", "origin_repository", "adapter",
                  "publication", "redistribution", "priority", "client_profiles", "network_profiles",
-                 "allowed_hosts", "media_allowed_hosts", "validation", "limit_entries",
+                 "allowed_hosts", "media_allowed_hosts", "media_allowed_ports", "validation", "limit_entries",
                  "license_url", "notes", "sample_keywords", "include_channels"}
 
 
@@ -110,6 +110,12 @@ def load_registry(directory: Path) -> dict:
             source["media_allowed_hosts"] = []
         else:
             source["media_allowed_hosts"] = _hosts(source["media_allowed_hosts"], sid + ".media_allowed_hosts")
+        ports = source.setdefault("media_allowed_ports", [80, 443])
+        if (not isinstance(ports, list) or not 1 <= len(ports) <= 100
+                or any(type(port) is not int or not 1 <= port <= 65535 for port in ports)
+                or len(set(ports)) != len(ports)):
+            raise ValueError(f"{sid}: media_allowed_ports 必须为1～100个不重复的有效整数端口")
+        source["media_allowed_ports"] = sorted(ports)
         if not isinstance(source.get("publication"), str) or source["publication"] not in {"reference", "snapshot", "adapted"}:
             raise ValueError(f"{sid}: publication 无效")
         if source.get("publication") != "reference" and (not isinstance(source.get("redistribution"), str) or source["redistribution"] not in {"permitted", "own"}):

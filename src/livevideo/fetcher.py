@@ -69,7 +69,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _validate_endpoint(url: str, allowed_hosts: list[str], allow_private: bool = False):
+def _port_allowlist(allowed_ports):
+    if allowed_ports is None:
+        return None
+    if (not isinstance(allowed_ports, (list, tuple)) or not 1 <= len(allowed_ports) <= 100
+            or any(type(port) is not int or not 1 <= port <= 65535 for port in allowed_ports)
+            or len(set(allowed_ports)) != len(allowed_ports)):
+        raise ValueError("allowed_ports 必须为1～100个不重复的有效整数端口")
+    return set(allowed_ports)
+
+
+def _validate_endpoint(url: str, allowed_hosts: list[str], allow_private: bool = False, allowed_ports=None):
+    ports = _port_allowlist(allowed_ports)
     if not isinstance(url, str) or any(ord(char) <= 32 or ord(char) == 127 for char in url):
         raise FetchError("invalid_url")
     try:
@@ -78,8 +89,10 @@ def _validate_endpoint(url: str, allowed_hosts: list[str], allow_private: bool =
         port = parts.port if parts.port is not None else (443 if parts.scheme == "https" else 80)
     except ValueError as exc:
         raise FetchError("invalid_url") from exc
-    if parts.scheme not in {"https", "http"} or not host or parts.username is not None or parts.password is not None or port not in {80, 443} and not allow_private:
+    if parts.scheme not in {"https", "http"} or not host or parts.username is not None or parts.password is not None:
         raise FetchError("network_unsupported", "仅允许无用户凭据的 HTTP/HTTPS 端点")
+    if port not in (ports if ports is not None else {80, 443}) and (ports is not None or not allow_private):
+        raise FetchError("network_unsupported", "目标端口未登记，未执行请求")
     if host not in {x.lower() for x in allowed_hosts}:
         raise FetchError("host_not_allowed", "目标主机未登记，未执行请求")
     try:
@@ -92,9 +105,9 @@ def _validate_endpoint(url: str, allowed_hosts: list[str], allow_private: bool =
     return host, port, sorted(addresses, key=lambda address: (":" in address, address))
 
 
-def validate_url(url: str, allowed_hosts: list[str], allow_private: bool = False) -> str:
+def validate_url(url: str, allowed_hosts: list[str], allow_private: bool = False, *, allowed_ports=None) -> str:
     """抓取及每个重定向均重新校验；私网测试仅由测试代码显式开启。"""
-    return _validate_endpoint(url, allowed_hosts, allow_private)[0]
+    return _validate_endpoint(url, allowed_hosts, allow_private, allowed_ports)[0]
 
 
 def _connect_addresses(addresses, port, timeout, source_address=None):
@@ -174,15 +187,16 @@ class Fetcher:
         self._lock = threading.Lock()
 
     def get(self, url: str, allowed_hosts: list[str], *, max_bytes: int, timeout: float = 15,
-            headers: dict | None = None, partial: bool = False, retries: int = 1) -> FetchResult:
+            headers: dict | None = None, partial: bool = False, retries: int = 1, allowed_ports=None) -> FetchResult:
         """维护者执行拉取/探测；重试仅处理暂时错误，单轮不会产生多份成功证据。"""
         if type(max_bytes) is not int or max_bytes <= 0 or isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0 or type(retries) is not int or not 0 <= retries <= 1:
             raise ValueError("请求必须有正整数字节上限、有限超时，且最多重试1次")
+        _port_allowlist(allowed_ports)
         deadline = min(time.monotonic() + timeout, self.budget.deadline)
         initial = url
         for attempt in range(retries + 1):
             try:
-                return self._once(initial, allowed_hosts, max_bytes, deadline, headers or {}, partial)
+                return self._once(initial, allowed_hosts, max_bytes, deadline, headers or {}, partial, allowed_ports)
             except FetchError as exc:
                 if exc.code not in {"rate_limited", "server_error", "fetch_timeout", "connection_failed"} or attempt >= retries:
                     raise
@@ -194,11 +208,11 @@ class Fetcher:
                 time.sleep(delay)
         raise FetchError("connection_failed")
 
-    def _once(self, url, allowed_hosts, max_bytes, deadline, headers, partial):
+    def _once(self, url, allowed_hosts, max_bytes, deadline, headers, partial, allowed_ports=None):
         started = time.monotonic()
         for _ in range(6):
             self.budget.check()
-            host, _, addresses = _validate_endpoint(url, allowed_hosts, self.allow_private)
+            host, _, addresses = _validate_endpoint(url, allowed_hosts, self.allow_private, allowed_ports)
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(), _PinnedHTTPHandler(addresses), _PinnedHTTPSHandler(addresses))
             remaining = deadline - time.monotonic()
             if remaining <= 0:

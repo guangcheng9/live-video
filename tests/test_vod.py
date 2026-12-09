@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 import unittest
+from unittest.mock import patch
 
 from livevideo.fetcher import FetchError, FetchResult
 from livevideo.registry import DEFAULT_POLICY
@@ -111,11 +112,35 @@ class NativeVodTests(unittest.TestCase):
         self.source["validation"]["sample_keyword"] = "西游记"
         search_url = api_url(API, ac="list", wd="西游记")
         self.fetcher.responses[search_url] = {"list": [{"vod_id": 99, "vod_name": "西游记续集"}]}
+        self.fetcher.responses[api_url(API, ac="videolist", ids="99")] = {"list": [{"vod_id": 99, "vod_name": "西游记续集", "vod_play_url": "正片$https://media.example/movie.m3u8"}]}
         result = {item["stage"]: item for item in self.probe()}
         self.assertEqual(result["search"]["result"], "pass")
         self.assertIn(search_url, [call[0] for call in self.fetcher.calls])
         self.assertNotIn(api_url(API, ac="list", wd="Sample"), [call[0] for call in self.fetcher.calls])
         self.assertEqual(result["detail"]["result"], "pass")
+        self.assertIn(api_url(API, ac="videolist", ids="99"), [call[0] for call in self.fetcher.calls])
+
+    def test_media_sampling_uses_resolved_address_and_exact_source_hosts(self):
+        self.source["validation"]["media_sample"] = True
+        self.source["media_allowed_hosts"] = ["media.example"]
+        with patch("livevideo.vod.media_probe", return_value=[{"stage": "media", "result": "fail", "error_code": "http_403"}]) as media:
+            result = native_probe(self.fetcher, self.source, SITE, "run1", "home-v4", self.policy, tools=("ffprobe", "ffmpeg"))
+        args = media.call_args.args
+        self.assertEqual(args[1]["line_id"], SITE["site_id"])
+        self.assertEqual(args[1]["protocol"], "hls")
+        self.assertEqual(args[2], ["media.example"])
+        self.assertEqual(args[-1], ("ffprobe", "ffmpeg"))
+        self.assertEqual(result[-1]["result"], "fail")
+        self.assertNotIn("media.example", json.dumps(result))
+
+    def test_unresolved_media_never_calls_media_probe(self):
+        self.source["validation"]["media_sample"] = True
+        self.fetcher.responses[api_url(API, ac="videolist", ids="42")] = {"list": [{"vod_id": 42, "vod_name": "Sample Movie", "vod_play_url": "https://media.example/player.html"}]}
+        with patch("livevideo.vod.media_probe") as media:
+            result = self.probe()
+        media.assert_not_called()
+        self.assertEqual(result[-1]["stage"], "media")
+        self.assertEqual(result[-1]["result"], "unsupported")
 
     def test_catalog_errors_leave_dependent_stages_unverified(self):
         for answer, expected in (("not JSON", "fail"), ({"class": [], "list": []}, "fail"),

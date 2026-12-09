@@ -1,11 +1,11 @@
 # 云端部署与接入说明
 
-| 项目 | 当前状态（2026-12-08） |
+| 项目 | 状态（2026-12-09） |
 | --- | --- |
 | 实现 | Actions 校验、云端检测、短期状态恢复、可选 Pages 发布的配置与脚本已准备 |
-| 本地验证 | 116 项测试通过，配置校验与 YAML 解析通过；177 个目标/网络摘要在快照导出前后保持一致 |
-| GitHub | guangcheng9/live-video 的 Validate、两轮初检与首发运行均成功；跨运行健康状态与站点恢复通过 |
-| 公网 | Pages 已发布；云端及本机分别对 16 个公网文件按字节复核成功；持续发布变量已启用 |
+| 本地验证 | 154项测试通过；11个来源配置有效；48个频道条目、59条候选直播线路；扩展后的完整云端双轮和终端验收仍待完成 |
+| GitHub | 旧版 Validate、首轮/第二轮检测、首发与公网文件复核均为历史成功记录；本次新增双轮门禁尚待真实运行 |
+| 公网 | Pages 首发已发布并通过当轮文件复核；本次扩展产物尚未完成发布验证 |
 | 客户端 | 用户选择先做云端；TVBox、FongMi 与影视仓均未实机验收 |
 
 首个云端闭环采用 GitHub Actions 计算、GitHub Pages 承载小体积静态订阅，无需先租常驻服务器。Cloudflare 双站部署、长期状态分支和公网自动回滚仍属后续阶段。平台免费边界和网络可达性应在真实账户与电视网络验收，不承诺永久免费或国内线路稳定。
@@ -20,7 +20,7 @@
 | src/livevideo/cloud_state.py | 限制 artifact 来源、路径、体积和健康快照内容 |
 | requirements-ci.txt | 固定本阶段 PyYAML 运行版本；不是完整构建环境锁文件 |
 
-Actions 使用选定稳定标签对应的完整 commit SHA，2026-12-08 通过官方仓库 git ls-remote 核对，未将标签称为最新版本。Python 为 3.12，runner 为 ubuntu-24.04；FFmpeg 从该 runner 的 Ubuntu 软件源安装。真实 Linux/Actions 的 116 项测试、配置校验和两轮采集已通过。
+Actions 当前运行器设为 ubuntu-24.04，检测 job 超时60分钟。使用选定稳定标签对应的完整 commit SHA，2026-12-08 通过官方仓库 git ls-remote 核对，未将标签称为最新版本。Python 为3.12，FFmpeg从runner Ubuntu软件源安装。本地154项测试及配置校验通过；新版双轮采集和空服务门禁尚待真实 Linux/Actions 运行。
 
 ## 2. 调度和检测
 
@@ -33,9 +33,10 @@ cloud.yml 默认配置 UTC cron：
 
 合计计划 13 次/日；不是硬实时执行承诺。GitHub 官方说明 schedule 可能延迟或被丢弃，公开仓库长期无活动还可能停用，见文末一手资料。可在 Actions 的 Cloud monitor 手动补跑；模式可选 daily/light。
 
-检测顺序：安装依赖和媒体工具 → 测试 → 配置校验 → 计算公网 base URL → 恢复经校验的 artifact → run → verify → 导出健康快照与静态站点。检测 job 仅有 contents:read、actions:read，checkout 不保留 Git 凭据；GitHub token 仅传给状态恢复步骤。
+检测顺序：依赖及媒体工具安装 → 测试 → 配置校验 → base URL → artifact 恢复 → 连续两轮独立 `collect` → `check-usable` → `build` → verify → 导出健康快照与成功构建。检测 job 仅有 contents:read、actions:read，checkout 不保留 Git 凭据；GitHub token 仅传给状态恢复步骤。
 
-云端显式使用 --network cloud-public --probe-id github-actions；不会将本地 local-public 结果改名当作云端证据。首次没有云端健康状态时，从空计数开始，直播需相同修订连续两轮满足门禁；首轮空列表属于预期结果。轻量抽样不会证明整份列表全部可用。
+一次工作流任务先执行两轮独立 `collect`，每轮有不同 run ID，并共享恢复后的健康快照；随后 `check-usable` 确认启用服务有合格条目，再构建并校验。任一启用的原生点播或直播服务无合格站点/频道时，门禁停止构建和发布，但已产生的健康快照仍导出，供下一轮恢复。全部相关来源主动禁用或只有 reference 配置时允许维护性空配置。
+云端显式使用 --network cloud-public --probe-id github-actions；不会将本地 local-public 结果改名当作云端证据。两轮须对同修订、同网络的必需阶段各自取得连续通过；直播需 config/reachability/media/decode，原生点播需 config/catalog/search/detail/resolve/media/decode。轻量抽样不证明整份列表全部可用。
 
 ## 3. 跨次状态和失败处理
 
@@ -68,14 +69,14 @@ release-site 是最近校验过的构建结果，不等于最近已经线上发�
 
 ## 5. 发布结果与订阅
 
-已上线根地址为 https://guangcheng9.github.io/live-video/ ，2026-12-08 完成首次真实发布和公网复核。以下入口已可从公网读取；数量与健康状态会随后续运行变化。当前直播样本来自 Andorra 与 Luxembourg，尚未扩展国内频道。
+**首发历史地址**为 https://guangcheng9.github.io/live-video/ ，2026-12-08 首次真实发布和公网复核成功。该首发版本的直播样本来自 Andorra 与 Luxembourg；它不代表当前国内频道和原生点播的公网数量或验收状态。
 
 发布后将实际站点根地址拼接以下文件，再按[客户端验收](06-client-compatibility.md)接入：
 
 | 文件 | 导入位置和用途 |
 | --- | --- |
 | depot.json | 支持多仓的客户端仓库地址；包含自有入口及完整上游点播引用 |
-| box.json | 客户端配置地址；目前只有合格直播，统一点播 sites 为空 |
+| box.json | 客户端配置地址；本次构建实际站点与频道以当前公网文件和状态页为准；首发历史版本当时统一点播 sites 为空 |
 | live.m3u / live-primary.m3u | 直播地址；后者每频道首条合格线路 |
 | live.txt | 支持该 TXT 方言的直播地址 |
 | health.json / index.html | 维护者状态和证据，不作为播放器配置 |
@@ -88,14 +89,14 @@ publish job 仅授予本阶段所需的 contents:read、actions:read、pages:wri
 
 ## 6. 后续升级门槛
 
-- 先完成真实 Actions 首跑、公网读取和 72 小时观察，再扩大来源或采样数。
+- 本次扩展先完成真实 Actions 双轮运行、非空订阅公网复核和终端试播，再扩大来源；72小时观察仍单独进行。
 - 需要保留正式历史、长期计数或多写入者时，实现可信状态分支/CAS及恢复日志。
 - 需要第二域名时，分别以 Cloudflare 和 Pages 的 base URL 构建、校验和记录部署；不能直接复用含另一域名的 dist。
 - 需要真实终端证据时，记录 APK 版本、设备和家庭网络，按独立 profile 验收。
 
 ## 7. 真实云端记录
 
-2026-12-08，在 guangcheng9/live-video 的 main 分支完成以下真实运行；各轮代码身份见记录：
+2026-12-08 历史运行记录（本次扩展的新云端双轮尚未执行）来自 guangcheng9/live-video 仓库：
 
 | 运行 | 结果与证据 |
 | --- | --- |

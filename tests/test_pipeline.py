@@ -89,7 +89,7 @@ class PipelineTests(unittest.TestCase):
             self.now = when
         self.write_config()
         self.fetcher = FakeFetcher(self.responses)
-        with patch("livevideo.pipeline.utc_now", return_value=self.now), patch("livevideo.probes.utc_now", return_value=self.now), patch("livevideo.pipeline.media_probe", side_effect=self.media):
+        with patch("livevideo.pipeline.utc_now", return_value=self.now), patch("livevideo.probes.utc_now", return_value=self.now), patch("livevideo.pipeline.media_probe", side_effect=self.media), patch("livevideo.vod.media_probe", side_effect=self.media):
             return collect(self.config, self.state, self.candidate_dir, fetcher=self.fetcher, tools=tools)
 
     def healthy(self):
@@ -103,7 +103,8 @@ class PipelineTests(unittest.TestCase):
         api = "https://registry.example/native/"
         self.sources.append({"id": "native_demo", "name": "原生点播", "kind": "vod_native",
                              "url": api, "allowed_hosts": ["registry.example"], "publication": "adapted",
-                             "redistribution": "own", "validation": {"config": True, "api_sample": True, "media_sample": False}})
+                             "redistribution": "own", "media_allowed_hosts": ["media.example"],
+                             "validation": {"config": True, "api_sample": True, "media_sample": True}})
         catalog = {"class": [{"type_id": 1}], "list": [{"vod_id": 42, "vod_name": "Sample Movie"}]}
         detail = {"list": [{"vod_id": 42, "vod_name": "Sample Movie", "vod_play_url": "正片$https://media.example/movie.m3u8"}]}
         self.responses.update({api: json.dumps(catalog), api_url(api, ac="list"): json.dumps(catalog),
@@ -168,6 +169,33 @@ class PipelineTests(unittest.TestCase):
         value = self.run_round("2026-12-08T03:01:00Z")
         self.assertEqual({line["url"] for line in value["lines"]}, {unrelated, identified})
 
+    def test_inconclusive_media_attempts_rotate_instead_of_starving_other_lines(self):
+        other = "https://media.example/other.m3u8"
+        self.responses[SOURCE_LIVE] = LIVE + '#EXTINF:-1 tvg-id="other",Another channel\n' + other + '\n'
+        self.responses[other] = PLAYLIST
+        self.policy["sampling"] = {"media_per_normal_run": 1}
+        self.media_result = "unsupported"
+        first = self.run_round()
+        second = self.run_round("2026-12-08T03:01:00Z")
+        def sampled(value):
+            return {obs["target_id"] for obs in value["observations"] if obs["stage"] == "media" and obs["result"] == "unsupported"}
+        self.assertEqual(len(sampled(first)), 1)
+        self.assertEqual(len(sampled(second)), 1)
+        self.assertFalse(sampled(first) & sampled(second))
+
+    def test_registered_media_ports_reach_both_light_and_media_probes(self):
+        self.sources[1]["media_allowed_ports"] = [80, 443, 8080]
+        self.write_config()
+        self.fetcher = FakeFetcher(self.responses)
+        def media(*args, **kwargs):
+            self.assertEqual(kwargs, {"allowed_ports": [80, 443, 8080]})
+            return self.media(*args)
+        from livevideo.probes import reachability
+        with patch("livevideo.pipeline.utc_now", return_value=self.now), patch("livevideo.probes.utc_now", return_value=self.now), patch("livevideo.pipeline.media_probe", side_effect=media) as media_call, patch("livevideo.pipeline.reachability", wraps=reachability) as light_call:
+            collect(self.config, self.state, self.candidate_dir, fetcher=self.fetcher, tools=("fake-ffprobe", "fake-ffmpeg"))
+        self.assertEqual(light_call.call_args.kwargs, {"allowed_ports": [80, 443, 8080]})
+        self.assertEqual(media_call.call_count, 1)
+
     def test_native_vod_requires_two_function_rounds_and_builds_without_plugins(self):
         api = self.add_native_vod()
         first = self.run_round()
@@ -176,9 +204,9 @@ class PipelineTests(unittest.TestCase):
         second = self.run_round("2026-12-08T03:01:00Z")
         site = next(site for site in second["vod_sites"] if site["source_id"] == "native_demo")
         self.assertTrue(site["eligible"])
-        self.assertEqual(site["health"]["verified_level"], "function")
-        self.assertEqual(set(site["health"]["required_stages"]), {"config", "catalog", "search", "detail", "resolve"})
-        self.assertFalse(any(obs["stage"] in {"media", "decode", "terminal"} and obs["target_id"] == site["site_id"] for obs in second["observations"]))
+        self.assertEqual(site["health"]["verified_level"], "media")
+        self.assertEqual(set(site["health"]["required_stages"]), {"config", "catalog", "search", "detail", "resolve", "media", "decode"})
+        self.assertEqual({obs["stage"] for obs in second["observations"] if obs["target_id"] == site["site_id"]}, {"config", "catalog", "search", "detail", "resolve", "media", "decode"})
         build(second, BASE, self.dist)
         box = json.loads((self.dist / "box.json").read_text(encoding="utf-8"))
         self.assertEqual(len(box["sites"]), 1)
@@ -190,7 +218,7 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("https://media.example/movie.m3u8", self.fetcher.calls)
         report = json.loads((self.dist / "health.json").read_text(encoding="utf-8"))
         limitations = "；".join(report["unverified_capabilities"])
-        self.assertIn("媒体连通、解码与实播未验证", limitations)
+        self.assertIn("其他影片与终端实播未验证", limitations)
         self.assertIn("JAR/脚本未执行", limitations)
         self.assertNotIn("点播仅检查配置，JAR/脚本和播放功能未验证", limitations)
         html = (self.dist / "index.html").read_text(encoding="utf-8")
@@ -204,6 +232,23 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(site["health"]["stages"]["search"]["error_code"], "http_403")
         build(third, BASE, self.dist)
         self.assertEqual(json.loads((self.dist / "box.json").read_text(encoding="utf-8"))["sites"], [])
+
+    def test_native_api_success_cannot_publish_when_media_or_decoder_fails(self):
+        self.add_native_vod()
+        self.media_result = "fail"
+        self.run_round()
+        failed = self.run_round("2026-12-08T03:01:00Z")
+        site = next(item for item in failed["vod_sites"] if item["source_id"] == "native_demo")
+        self.assertFalse(site["eligible"])
+        self.assertEqual(site["health"]["stages"]["resolve"]["last_result"], "pass")
+        self.assertEqual(site["health"]["stages"]["media"]["last_result"], "fail")
+        self.media_result = "pass"
+        self.run_round("2026-12-08T03:02:00Z")
+        recovered = self.run_round("2026-12-08T03:03:00Z")
+        self.assertTrue(next(item for item in recovered["vod_sites"] if item["source_id"] == "native_demo")["eligible"])
+        self.sources[-1]["validation"]["media_sample"] = False
+        disabled = self.run_round("2026-12-08T03:04:00Z")
+        self.assertFalse(next(item for item in disabled["vod_sites"] if item["source_id"] == "native_demo")["eligible"])
 
     def test_native_search_403_blocks_initial_publication_and_needs_two_recovery_rounds(self):
         api = self.add_native_vod()

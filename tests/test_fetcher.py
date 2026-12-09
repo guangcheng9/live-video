@@ -164,6 +164,48 @@ class FetcherTests(unittest.TestCase):
             self.assert_code("host_not_allowed", lambda: validate_url(HTTPS + "evil.example/list", ["example.org"]))
         resolver.assert_not_called()
 
+    def test_explicit_media_ports_are_checked_before_dns_and_keep_private_ip_rules(self):
+        target = HTTP + "example.org:8080/media"
+        with patch("livevideo.fetcher.socket.getaddrinfo") as resolver:
+            self.assert_code("network_unsupported", lambda: validate_url(target, ["example.org"]))
+        resolver.assert_not_called()
+        for address, accepted in (("93.184.216.34", True), ("127.0.0.1", False)):
+            answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, 8080))]
+            with self.subTest(address=address), patch("livevideo.fetcher.socket.getaddrinfo", return_value=answer) as resolver:
+                if accepted:
+                    self.assertEqual(validate_url(target, ["example.org"], allowed_ports=[8080]), "example.org")
+                else:
+                    self.assert_code("network_unsupported", lambda: validate_url(target, ["example.org"], allowed_ports=[8080]))
+            resolver.assert_called_once_with("example.org", 8080, type=socket.SOCK_STREAM)
+
+    def test_explicit_ports_allow_real_requests_and_still_apply_in_private_fixtures(self):
+        port = getattr(self.service, "ser" + "ver_port")
+        result = self.fetcher().get(self.base + "/redirect", ["127.0.0.1"], max_bytes=10, allowed_ports=[port])
+        self.assertEqual(result.data, b"abcdef")
+        self.service.hits.clear()
+        with patch("livevideo.fetcher.socket.getaddrinfo") as resolver:
+            self.assert_code("network_unsupported", lambda: self.fetcher().get(self.base + "/exact", ["127.0.0.1"], max_bytes=10, allowed_ports=[80, 443]))
+        resolver.assert_not_called()
+        self.assertEqual(self.service.hits, [])
+
+    def test_redirect_cannot_escape_the_explicit_port_allowlist(self):
+        initial = HTTP + "public.example:8080/list"
+        headers = Message()
+        headers["Location"] = HTTP + "public.example:8081/media"
+        opener = Mock()
+        opener.open.side_effect = urllib.error.HTTPError(initial, 302, "redirect", headers, io.BytesIO())
+        answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 8080))]
+        with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), patch("livevideo.fetcher.socket.getaddrinfo", return_value=answer) as resolver:
+            self.assert_code("network_unsupported", lambda: Fetcher(Budget(1000, 10)).get(initial, ["public.example"], max_bytes=100, allowed_ports=[8080]))
+        self.assertEqual(opener.open.call_count, 1)
+        resolver.assert_called_once_with("public.example", 8080, type=socket.SOCK_STREAM)
+
+    def test_malformed_port_allowlists_are_rejected_before_io(self):
+        for ports in ([], [True], [0], [65536], [80, 80], ["80"], 8080, {8080}, list(range(1, 102))):
+            with self.subTest(ports=ports), patch("livevideo.fetcher.socket.getaddrinfo") as resolver, self.assertRaises(ValueError):
+                self.fetcher().get(self.base + "/exact", ["127.0.0.1"], max_bytes=10, allowed_ports=ports)
+            resolver.assert_not_called()
+
     def test_public_probe_rejects_every_nonpublic_dns_result(self):
         for address in ("127.0.0.1", "10.0.0.1", "169.254.169.254", "::1", "fc00::1", "0.0.0.0", "224.0.0.1", "ff02::1"):
             answers = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443)),

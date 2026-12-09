@@ -72,6 +72,23 @@ class ProbeTests(unittest.TestCase):
         result = self.probe(("unneeded", None))
         self.assertEqual(result[0]["error_code"], "invalid_playlist")
 
+    def test_every_hls_reference_keeps_the_explicit_port_allowlist(self):
+        port = self.server.server_port
+        denied = "http://127.0.0.1:" + str(port + 1 if port < 65535 else port - 1) + "/denied"
+        playlists = {
+            "variant": "#EXT-X-STREAM-INF:BANDWIDTH=100\n" + denied + "\n",
+            "key": '#EXT-X-KEY:METHOD=AES-128,URI="' + denied + '"\n#EXTINF:2,\nsegment.ts\n',
+            "map": '#EXT-X-MAP:URI="' + denied + '"\n#EXTINF:2,\nsegment.ts\n',
+            "segment": "#EXTINF:2,\n" + denied + "\n",
+        }
+        for kind, body in playlists.items():
+            with self.subTest(kind=kind):
+                self.server.requests.clear()
+                self.server.files["/playlist.m3u8"] = ("#EXTM3U\n" + body).encode()
+                result = media_probe(self.fetcher, self.line, ["127.0.0.1"], "run1", "fixture", self.policy, ("unneeded", None), allowed_ports=[port])
+                self.assertEqual((result[0]["result"], result[0]["error_code"]), ("unsupported", "network_unsupported"))
+                self.assertEqual(self.server.requests, ["/playlist.m3u8"])
+
 
 class RealMediaProbeTests(ProbeTests):
     @classmethod

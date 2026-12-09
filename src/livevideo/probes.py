@@ -34,12 +34,13 @@ def failure_result(code):
     return "fail"
 
 
-def reachability(fetcher, line, allowed_hosts, run_id, network, policy):
+def reachability(fetcher, line, allowed_hosts, run_id, network, policy, allowed_ports=None):
     """轻量检查只证明线路入口能读到内容，不推导完整播放结论。"""
     started = time.monotonic()
     try:
         result = fetcher.get(line["url"], allowed_hosts, max_bytes=int(policy["limits"]["light_line_max_bytes"]),
-                             timeout=float(policy["limits"]["light_wall_timeout_seconds"]), headers=line.get("headers"), partial=True)
+                             timeout=float(policy["limits"]["light_wall_timeout_seconds"]), headers=line.get("headers"), partial=True,
+                             **({"allowed_ports": allowed_ports} if allowed_ports is not None else {}))
         content = result.data.lstrip()
         if not content or content[:32].lower().startswith((b"<!doctype html", b"<html", b"{\"error\"")):
             raise FetchError("media_unreadable")
@@ -77,7 +78,7 @@ def _media_directory():
         shutil.rmtree(directory)
 
 
-def _hls_sample(fetcher, line, allowed_hosts, directory, remaining, deadline):
+def _hls_sample(fetcher, line, allowed_hosts, directory, remaining, deadline, allowed_ports=None):
     """由受控 HTTP 层下载清单和首分片，重建只含固定本地路径的播放清单。"""
     used = 0
 
@@ -87,7 +88,8 @@ def _hls_sample(fetcher, line, allowed_hosts, directory, remaining, deadline):
         if left < 1 or time.monotonic() >= deadline:
             raise FetchError("partial_media")
         result = fetcher.get(url, allowed_hosts, max_bytes=min(limit, left), timeout=max(.1, deadline - time.monotonic()),
-                             headers=line.get("headers"), partial=partial, retries=0)
+                             headers=line.get("headers"), partial=partial, retries=0,
+                             **({"allowed_ports": allowed_ports} if allowed_ports is not None else {}))
         used += len(result.data)
         return result
 
@@ -162,7 +164,7 @@ def _hls_sample(fetcher, line, allowed_hosts, directory, remaining, deadline):
     return path, used, media.truncated, {"playlist_live": "#EXT-X-ENDLIST" not in text, "liveness": "not_checked", "encrypted": bool(key and key.get("METHOD") == "AES-128")}
 
 
-def media_probe(fetcher: Fetcher, line: dict, allowed_hosts: list[str], run_id: str, network: str, policy: dict, tools):
+def media_probe(fetcher: Fetcher, line: dict, allowed_hosts: list[str], run_id: str, network: str, policy: dict, tools, allowed_ports=None):
     """对被抽中的线路识别音视频并短时解码；所有解码输入均为受控本地文件。"""
     started, size = time.monotonic(), 0
     deadline = started + float(policy["limits"]["media_wall_timeout_seconds"])
@@ -174,10 +176,11 @@ def media_probe(fetcher: Fetcher, line: dict, allowed_hosts: list[str], run_id: 
         with _media_directory() as directory:
             limit = int(policy["limits"]["media_line_max_bytes"])
             if line.get("protocol") == "hls" or "," not in line["url"] and ".m3u8" in line["url"].lower():
-                path, size, truncated, evidence = _hls_sample(fetcher, line, allowed_hosts, directory, limit, deadline)
+                path, size, truncated, evidence = _hls_sample(fetcher, line, allowed_hosts, directory, limit, deadline, allowed_ports)
             else:
                 result = fetcher.get(line["url"], allowed_hosts, max_bytes=limit, timeout=max(.1, deadline-time.monotonic()),
-                                     headers=line.get("headers"), partial=True, retries=0)
+                                     headers=line.get("headers"), partial=True, retries=0,
+                                     **({"allowed_ports": allowed_ports} if allowed_ports is not None else {}))
                 path, size, truncated = directory / "sample.media", len(result.data), result.truncated
                 path.write_bytes(result.data)
                 evidence = {"liveness": "not_applicable"}

@@ -12,6 +12,20 @@ from livevideo.builder import verify_release
 from livevideo.cloud_state import restore_cloud_state, validate_health_snapshot
 
 
+def require_usable(candidate: dict) -> dict:
+    """自动发布前检查启用的点播和直播均有合格条目，失败时保留现有站点。"""
+    active = {item["id"]: item for item in candidate.get("sources", [])
+              if item.get("enabled", True) and item.get("publication") != "reference"}
+    native = {sid for sid, item in active.items() if item.get("kind") == "vod_native"}
+    live = {sid for sid, item in active.items() if item.get("kind") in {"live_m3u", "live_txt"}}
+    sites = sum(bool(item.get("eligible") and item.get("source_id") in native) for item in candidate.get("vod_sites", []))
+    channels = {item["channel_id"] for item in candidate.get("lines", [])
+                if item.get("eligible") and set(item.get("source_ids", [])) & live}
+    if (native and not sites) or (live and not channels):
+        raise ValueError("启用的点播或直播没有合格条目，停止自动发布；检测状态已保留，现有公网订阅不覆盖")
+    return {"usable_sites": sites, "usable_channels": len(channels)}
+
+
 def pages_base_url(repository: str, configured: str = "") -> str:
     if configured:
         parsed = urlsplit(configured)
@@ -52,6 +66,7 @@ def main():
     commands.add_parser("restore")
     commands.add_parser("export-state")
     commands.add_parser("verify-public")
+    commands.add_parser("check-usable")
     args = parser.parse_args()
     base = pages_base_url(os.environ.get("GITHUB_REPOSITORY", "example/livevideo"), os.environ.get("PUBLIC_BASE_URL", ""))
     if args.command == "base-url":
@@ -74,6 +89,8 @@ def main():
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         result = {"health_snapshot_validated": True}
+    elif args.command == "check-usable":
+        result = require_usable(json.loads(Path(".work/candidate/candidate.json").read_text(encoding="utf-8")))
     else:
         import time
         for attempt in range(3):

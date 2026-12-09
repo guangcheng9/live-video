@@ -65,6 +65,9 @@ def reduce_health(previous: dict, observations: list, policy: dict, now: str) ->
         attempt = {key: copy.deepcopy(obs.get(key)) for key in ("run_id", "probe_id", "checked_at", "result", "error_code", "duration_ms", "bytes_read")}
         stage["latest_attempt"] = attempt
         result = obs.get("result")
+        if result in ("pass", "fail", "inconclusive", "unsupported"):
+            # 抽样调度需要保留实际尝试时刻；后续预算跳过不能将其覆盖。
+            stage["last_probed_at"] = obs["checked_at"]
         if result in ("pass", "fail"):
             previous_expiry = _dt(stage.get("expires_at"))
             previous_status = stage.get("status", "unknown")

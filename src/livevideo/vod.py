@@ -1,4 +1,4 @@
-"""原生 type=1 JSON 点播 API 的有限功能抽检，不执行插件或读取媒体。"""
+"""原生 type=1 JSON 点播的功能和媒体抽检，不执行上游插件。"""
 from __future__ import annotations
 
 import ipaddress
@@ -7,10 +7,11 @@ import time
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
 from .fetcher import FetchError
-from .probes import failure_result, observation
+from .probes import failure_result, observation, media_probe
 
 
 FUNCTION_STAGES = ("catalog", "search", "detail", "resolve")
+NATIVE_STAGES = (*FUNCTION_STAGES, "media", "decode")
 
 
 def api_url(base: str, **parameters) -> str:
@@ -85,8 +86,8 @@ def playable_address(value: object) -> str | None:
     return None
 
 
-def native_probe(fetcher, source: dict, site: dict, run_id: str, network: str, policy: dict) -> list[dict]:
-    """最多读取分类、搜索、详情各一份响应，解析一个播放地址，不下载视频。"""
+def native_probe(fetcher, source: dict, site: dict, run_id: str, network: str, policy: dict, *, tools=None) -> list[dict]:
+    """有限抽检分类、搜索、详情，并按精确白名单读取媒体分片和短解码。"""
     observations = []
 
     def record(stage, result, *, error=None, duration=0, size=0):
@@ -130,11 +131,14 @@ def native_probe(fetcher, source: dict, site: dict, run_id: str, network: str, p
 
     def search(payload):
         matches = _records(payload)
-        if not any(keyword.casefold() in match["vod_name"].casefold() or str(match["vod_id"]) == str(item["vod_id"]) for match in matches):
+        matched = [match for match in matches if keyword.casefold() in match["vod_name"].casefold() or str(match["vod_id"]) == str(item["vod_id"])]
+        if not matched:
             raise ValueError("搜索结果没有样本")
-        return True
+        return matched[0]
 
-    request("search", {"ac": "list", "wd": keyword}, search)
+    searched = request("search", {"ac": "list", "wd": keyword}, search)
+    if source["validation"].get("sample_keyword") and searched:
+        item = searched
 
     def detail(payload):
         records = _records(payload)
@@ -150,4 +154,18 @@ def native_probe(fetcher, source: dict, site: dict, run_id: str, network: str, p
         record("resolve", "fail", error="playback_address_unsupported")
     else:
         record("resolve", "pass")
+    if source["validation"].get("media_sample", False):
+        address = playable_address(result["vod_play_url"]) if result else None
+        if address:
+            line = {"line_id": site["site_id"], "revision": site["revision"],
+                    "url": address, "headers": {},
+                    "protocol": "hls" if urlsplit(address).path.lower().endswith(".m3u8") else "http"}
+            options = {}
+            ports = source.get("media_allowed_ports", [80, 443])
+            if ports != [80, 443]:
+                options["allowed_ports"] = ports
+            observations.extend(media_probe(fetcher, line, source.get("media_allowed_hosts", []),
+                                            run_id, network, policy, tools or (None, None), **options))
+        else:
+            record("media", "unsupported", error="dependency_unavailable")
     return observations
