@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "test_date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "result": "publication_and_client_sample_acceptance_passed",
+  "device": {
+    "emulator": "Nox",
+    "android": "7.1.2",
+    "model": "SM-G955N",
+    "package": "com.github.tvbox.osc",
+    "version": "20251016-2311"
+  },
+  "publication": {
+    "repository": "guangcheng9/live-video",
+    "commit": "b3d8a16510c956f9685fe1474c01bde545de6aa6",
+    "run_id": 48496475180,
+    "run_url": "https://github.com/guangcheng9/live-video/actions/runs/48496475180",
+    "status": "success",
+    "cloud_tests_passed": 250,
+    "manifest_files_verified": 149,
+    "public_files_verified": 150,
+    "deployed_at": "2026-12-10T15:35:22.585+08:00",
+    "public_files_verified_at": "2026-12-10T15:35:44.628+08:00",
+    "local_log_archive": ".work/catalog-release-48496475180.zip",
+    "log_archive_sha256": "69337039cdc87745f460471b613ebc7b8fa82d5b71f41e1d7a2383e03608cc63"
+  },
+  "public_snapshot": {
+    "manifest": {
+      "network": "cloud-public",
+      "generated_at": "2026-12-10T07:34:37+00:00",
+      "catalog_generated_at": "2026-12-10T07:34:37+00:00"
+    },
+    "files": [
+      {
+        "path": "catalog-release.json",
+        "status": 200,
+        "bytes": 26011,
+        "sha256": "2cd5a4a08cc4f377eb39695acb30509555a44c412b2594875af8978d59eef57b",
+        "fetched_at": "2026-12-10T15:37:35.158053+08:00"
+      },
+      {
+        "path": "box.json",
+        "status": 200,
+        "bytes": 60773,
+        "sha256": "d68566e663f795110900bc8d1d4ff17ba5332f2bccd2be33d6cbcbdedc98401a",
+        "fetched_at": "2026-12-10T15:37:35.132517+08:00",
+        "manifest_matches": true
+      },
+      {
+        "path": "client-access.json",
+        "status": 200,
+        "bytes": 12923,
+        "sha256": "3eb377c6b96ceb454ce3aa6f5d633a7f07499babf59b65b6be5b6fd139f983a7",
+        "fetched_at": "2026-12-10T15:37:35.008555+08:00",
+        "manifest_matches": true
+      },
+      {
+        "path": "live.m3u",
+        "status": 200,
+        "bytes": 6300767,
+        "sha256": "8a1d345af578bfaa78e052b70e15be79dd0b8b10be6957dfbda51fd25687fd92",
+        "fetched_at": "2026-12-10T15:37:42.281050+08:00",
+        "manifest_matches": true
+      },
+      {
+        "path": "depot.json",
+        "status": 200,
+        "bytes": 7610,
+        "sha256": "f47eb80c4a80ba931a8e494795a7b6592e40da300d970ac07643a504d796ec1a",
+        "fetched_at": "2026-12-10T15:37:35.820262+08:00",
+        "manifest_matches": true
+      },
+      {
+        "path": "source-review.json",
+        "status": 200,
+        "bytes": 9501429,
+        "sha256": "f0b029cea1222e156864bf8bdf3f6a0925deacb49987a15f25ac98d20c94b8f9",
+        "fetched_at": "2026-12-10T15:38:31.805216+08:00",
+        "manifest_matches": true
+      },
+      {
+        "path": "automatic-box.json",
+        "status": 200,
+        "bytes": 392,
+        "sha256": "8348bf21d838214a6576f3d781ab222de02870197b58d8b2b9e336a96d3116b6",
+        "fetched_at": "2026-12-10T15:37:35.773739+08:00",
+        "manifest_matches": true
+      }
+    ],
+    "site_count": 53,
+    "aggregator_sites": 52,
+    "automatic_sites_added": 1,
+    "site_names": [
+      "360 资源",
+      "🏠主页┃豆瓣",
+      "📁本地┃媒体",
+      "🍀都司资源",
+      "🍀非凡资源",
+      "🍀卧龙资源",
+      "🍀最大资源",
+      "🍀百度云资源",
+      "🍀暴风资源",
+      "🍀极速资源",
+      "🍀天涯资源",
+      "🍀无尽资源",
+      "🍀魔都资源",
+      "🍀360资源",
+      "🍀电影天堂",
+      "🍀如意资源",
+      "🍀红牛资源",
+      "🍀光速资源",
+      "🍀虎牙资源",
+      "🍀新浪资源",
+      "🍀乐子资源",
+      "🍀海豚资源",
+      "🍀鲸鱼资源",
+      "🍀非凡API",
+      "🍀非凡采集",
+      "🍀非凡采集HTTPS",
+      "🍀非凡线路1",
+      "🍀卧龙采集",
+      "🍀暴风APP",
+      "🍀无尽ME",
+      "🍀天涯海角",
+      "🍀光速HTTP",
+      "🍀新浪HTTPS",
+      "🍀乐子HTTP",
+      "🍀U酷资源88",
+      "🍀无尽CC",
+      "🍀丫丫点播",
+      "🍀卧龙CC",
+      "🍀无尽NET",
+      "🍀最大点播",
+      "🍀樱花资源",
+      "🍀步步高资源",
+      "🍀牛牛点播",
+      "🍀索尼资源",
+      "🍀茅台资源",
+      "🍀豆瓣资源",
+      "🍀速博资源",
+      "🍀金鹰点播",
+      "🍀閃電资源",
+      "🍀飘零资源",
+      "🍀魔都动漫",
+      "🍀红牛资源3",
+      "🍀索尼-闪电"
+    ],
+    "depot_entries": 51,
+    "live_catalog": {
+      "playlist_count": 82,
+      "channel_count": 32931,
+      "grouped_channel_count": 33430,
+      "line_count": 46953,
+      "group_count": 9,
+      "automatic_line_count": 25,
+      "groups": [
+        {
+          "name": "央视",
+          "channel_count": 224,
+          "line_count": 1152
+        },
+        {
+          "name": "卫视",
+          "channel_count": 134,
+          "line_count": 1792
+        },
+        {
+          "name": "地方",
+          "channel_count": 2680,
+          "line_count": 4439
+        },
+        {
+          "name": "体育",
+          "channel_count": 1934,
+          "line_count": 2826
+        },
+        {
+          "name": "少儿",
+          "channel_count": 907,
+          "line_count": 1435
+        },
+        {
+          "name": "影视",
+          "channel_count": 2148,
+          "line_count": 3347
+        },
+        {
+          "name": "港澳台",
+          "channel_count": 517,
+          "line_count": 1289
+        },
+        {
+          "name": "国际",
+          "channel_count": 618,
+          "line_count": 1069
+        },
+        {
+          "name": "其他",
+          "channel_count": 24268,
+          "line_count": 29604
+        }
+      ]
+    }
+  },
+  "configuration": {
+    "vod_url": "https://guangcheng9.github.io/live-video/box.json",
+    "independent_live_url": "https://guangcheng9.github.io/live-video/live.m3u",
+    "home_site": "🍀非凡资源",
+    "restart_method": "am force-stop then launcher start",
+    "paths_persist_after_restart": true,
+    "verified_at": "2026-12-10T15:49:38.644461+08:00",
+    "source_menu_count_after_restart": 53,
+    "source_menu_matches_public_names": true,
+    "source_menu_verified_at": "2026-12-10T15:50:56.948516+08:00",
+    "live_groups_after_restart": [
+      "央视",
+      "卫视",
+      "地方",
+      "体育",
+      "少儿",
+      "影视",
+      "港澳台",
+      "国际",
+      "其他"
+    ]
+  },
+  "checks": [
+    {
+      "id": "public_subset_http_and_manifest",
+      "status": "pass",
+      "http_200_files": 7,
+      "hash_matched_manifest_files": 6
+    },
+    {
+      "id": "fixed_public_paths_persist",
+      "status": "pass"
+    },
+    {
+      "id": "all_53_source_entries_visible",
+      "status": "pass",
+      "missing": [],
+      "unexpected": []
+    },
+    {
+      "id": "root_feifan_category_after_restart",
+      "status": "pass",
+      "category": "香港剧",
+      "has_video_rows": true,
+      "verified_at": "2026-12-10T15:51:21.752239+08:00"
+    },
+    {
+      "id": "all_nine_live_groups_after_restart",
+      "status": "pass",
+      "verified_at": "2026-12-10T15:53:22.227182+08:00"
+    }
+  ],
+  "playback_samples": [
+    {
+      "id": "automatic_360",
+      "status": "short_play_pass",
+      "phase": "intermediate_public_root",
+      "video_rendering_start": "2026-12-10T15:24:43.863+08:00",
+      "log": "public-native-playing.log",
+      "screenshots": [
+        "public-native-playing.png",
+        "public-native-playing-later.png"
+      ],
+      "title": "我家有个孙悟空",
+      "site": "360 资源"
+    },
+    {
+      "id": "x4_feifan",
+      "status": "short_play_pass",
+      "phase": "published_complete_x4_config",
+      "video_rendering_start": "2026-12-10T15:31:47.037+08:00",
+      "log": "x4-feifan-playing.log",
+      "screenshots": [
+        "x4-feifan-playing.png",
+        "x4-feifan-playing-later.png"
+      ],
+      "title": "西游记86版 / 第01集 / ffm3u8",
+      "site": "🍀非凡资源",
+      "media_url_sha256": "f2a10ce1e67258292323a41d5c2371c81ff82946f4866b1ee91118b55eb8d530"
+    },
+    {
+      "id": "live_zhijiang",
+      "status": "short_play_pass",
+      "phase": "public_live_root",
+      "video_rendering_start": "2026-12-10T15:37:22.130+08:00",
+      "log": "public-live-zhijiang.log",
+      "screenshots": [
+        "public-live-groups.png"
+      ],
+      "media_url_sha256": "2ecdec07aa9ee27732ecee8e542222b65277c42317c469decfd551b11a762c82",
+      "channel": "之江纪录",
+      "exact_final_playlist_url_matches": true,
+      "playlist_line": 73191
+    },
+    {
+      "id": "live_nntv",
+      "status": "short_play_pass",
+      "phase": "public_live_root",
+      "video_rendering_start": "2026-12-10T15:39:55.572+08:00",
+      "log": "public-live-nntv-final.log",
+      "screenshots": [
+        "live-switch-confirm.png",
+        "public-live-nntv-final.png"
+      ],
+      "media_url_sha256": "63be1bf3bc77998f88f8342aa679c49edfaaddfda2d076a40a33de0e0c0fc56a",
+      "channel": "内蒙古卫视",
+      "exact_final_playlist_url_matches": true,
+      "playlist_line": 13
+    },
+    {
+      "id": "live_nntv_after_restart",
+      "status": "short_play_pass",
+      "phase": "final_root_after_force_stop_restart",
+      "video_rendering_start": "2026-12-10T15:52:19.857+08:00",
+      "log": "final-restart-live.log",
+      "screenshots": [
+        "final-restart-live-groups.png"
+      ],
+      "media_url_sha256": "63be1bf3bc77998f88f8342aa679c49edfaaddfda2d076a40a33de0e0c0fc56a",
+      "channel": "内蒙古卫视",
+      "exact_final_playlist_url_matches": true,
+      "playlist_line": 13
+    },
+    {
+      "id": "feifan_after_restart",
+      "status": "short_play_pass",
+      "phase": "final_root_after_force_stop_restart",
+      "video_rendering_start": "2026-12-10T15:55:41.501+08:00",
+      "log": "final-root-feifan.log",
+      "screenshots": [
+        "final-root-feifan-playing.png",
+        "final-root-feifan-playing-later.png"
+      ],
+      "title": "西游记86版 / 第01集 / ffm3u8",
+      "site": "🍀非凡资源",
+      "media_url_sha256": "f2a10ce1e67258292323a41d5c2371c81ff82946f4866b1ee91118b55eb8d530"
+    }
+  ],
+  "limits": [
+    "sample_only",
+    "site_count_includes_home_and_local_entries",
+    "aggregator_candidates_not_all_playback_validated",
+    "other_group_includes_web_streamers",
+    "audible_audio_not_verified",
+    "uninterrupted_playback_not_verified",
+    "full_library_not_verified",
+    "all_channels_not_verified",
+    "long_term_stability_not_verified",
+    "other_client_versions_not_verified"
+  ],
+  "local_evidence_dir": ".work/nox-catalog-public-20261210/",
+  "local_evidence_files": [
+    {
+      "name": "public-snapshot.json",
+      "sha256": "9691d630602a9d222ca915c21bdd629d0641389452fa93ba5b77accab3e1b6f6",
+      "saved_at": "2026-12-10T15:38:32.106395+08:00"
+    },
+    {
+      "name": "final-source-menu-summary.json",
+      "sha256": "62fe667d4d2c9d2554ce20f91357791ddcd0f86999bc8d3fadfeb4894baa9b8a",
+      "saved_at": "2026-12-10T15:50:56.950469+08:00"
+    },
+    {
+      "name": "final-persisted-paths.xml",
+      "sha256": "ae3a6dc76c620e01c642e0e6c5fd7ffa688275a1327542b73b1736db213eed84",
+      "saved_at": "2026-12-10T15:49:38.644461+08:00"
+    },
+    {
+      "name": "final-persisted-paths.png",
+      "sha256": "de78a7b30fc55590d3d74a4d298253d080939c9c06cbfa7b78eb6904d3c900d1",
+      "saved_at": "2026-12-10T15:49:39.422110+08:00"
+    },
+    {
+      "name": "final-root-category.xml",
+      "sha256": "ddd2e3337baf22b67fba3f2a82b35a1c3036a22b67bd0d6a6b24a2a49c289fc4",
+      "saved_at": "2026-12-10T15:51:21.752239+08:00"
+    },
+    {
+      "name": "final-root-category.png",
+      "sha256": "27caf0ace7c09808ce211c06d7e095b077d24c61c248b83c9aca6f4429d8f7b4",
+      "saved_at": "2026-12-10T15:51:24.021838+08:00"
+    },
+    {
+      "name": "final-root-feifan-detail.xml",
+      "sha256": "e6f0de70c33232ca90bd1dfd91e226133fb166242f7c007520a52eed9e4f48c4",
+      "saved_at": "2026-12-10T15:56:40.899709+08:00"
+    },
+    {
+      "name": "final-root-feifan-detail.png",
+      "sha256": "357fa966d9988f86696acb036f80824559a520caf69d3d803fcc7047fb287cde",
+      "saved_at": "2026-12-10T15:56:42.482649+08:00"
+    },
+    {
+      "name": "final-restart-live-groups.xml",
+      "sha256": "df652fe54064f0ceebb121fc5c46b758ae9fb5342776276ff4c3fcc705f4883c",
+      "saved_at": "2026-12-10T15:53:22.227182+08:00"
+    },
+    {
+      "name": "final-ready-home.xml",
+      "sha256": "0a875658831b8ebefb0cabdc104186c4a0e23a648c9912e6415beda524fbb548",
+      "saved_at": "2026-12-10T15:58:51.600589+08:00"
+    },
+    {
+      "name": "final-source-page-0.xml",
+      "sha256": "d76eae5e0ac5cf7cacf3311b64c285fd9bd938b98ce8743e5fa431fc5619dc60",
+      "saved_at": "2026-12-10T15:50:33.568496+08:00"
+    },
+    {
+      "name": "final-source-page-0.png",
+      "sha256": "3eacd2f284579ec9590323756798834839f0f53e26b8c61deee4f6d8a5ec7212",
+      "saved_at": "2026-12-10T15:50:34.587769+08:00"
+    },
+    {
+      "name": "final-source-page-1.xml",
+      "sha256": "b629389aa727ef34e54418a54739870afa1993658ff9efbe743102c500f3a91b",
+      "saved_at": "2026-12-10T15:50:38.330794+08:00"
+    },
+    {
+      "name": "final-source-page-1.png",
+      "sha256": "f9709764d03a1b6b10aca998d2ff175f88aa34e603262cfc74156f3bcc3f1b40",
+      "saved_at": "2026-12-10T15:50:39.378372+08:00"
+    },
+    {
+      "name": "final-source-page-2.xml",
+      "sha256": "6c3ad8e6072f22997d7964dfe3757c3ffaa79f79d97376c4193489e90f0c0162",
+      "saved_at": "2026-12-10T15:50:43.445810+08:00"
+    },
+    {
+      "name": "final-source-page-2.png",
+      "sha256": "4ab391fd1d33ab318e1ad8334ba25b3debbc69af7eaf563fe2da3e5d5b1d1894",
+      "saved_at": "2026-12-10T15:50:44.628405+08:00"
+    },
+    {
+      "name": "final-source-page-3.xml",
+      "sha256": "6c3ad8e6072f22997d7964dfe3757c3ffaa79f79d97376c4193489e90f0c0162",
+      "saved_at": "2026-12-10T15:50:48.604035+08:00"
+    },
+    {
+      "name": "final-source-page-3.png",
+      "sha256": "4ab391fd1d33ab318e1ad8334ba25b3debbc69af7eaf563fe2da3e5d5b1d1894",
+      "saved_at": "2026-12-10T15:50:49.713823+08:00"
+    },
+    {
+      "name": "final-source-page-4.xml",
+      "sha256": "6c3ad8e6072f22997d7964dfe3757c3ffaa79f79d97376c4193489e90f0c0162",
+      "saved_at": "2026-12-10T15:50:53.744739+08:00"
+    },
+    {
+      "name": "final-source-page-4.png",
+      "sha256": "4ab391fd1d33ab318e1ad8334ba25b3debbc69af7eaf563fe2da3e5d5b1d1894",
+      "saved_at": "2026-12-10T15:50:54.899637+08:00"
+    },
+    {
+      "name": "public-native-playing.log",
+      "sha256": "152de20718fd16a0c118c42ab038002ab5da294a51646a9d9c7c92a44cf748a3",
+      "saved_at": "2026-12-10T15:26:37.075949+08:00"
+    },
+    {
+      "name": "public-native-playing.png",
+      "sha256": "ade306cc8bddd0713426970e14a6de0556c64aa489c1d24d2b2941057a2ebc8b",
+      "saved_at": "2026-12-10T15:25:57.829606+08:00"
+    },
+    {
+      "name": "public-native-playing-later.png",
+      "sha256": "695475ce4a744363c29eb52ce201dd1ff48457d278ad98fb51117d0d6254af05",
+      "saved_at": "2026-12-10T15:26:36.580244+08:00"
+    },
+    {
+      "name": "x4-feifan-playing.log",
+      "sha256": "c854363006d8e6e023fb4614fb963404ca88cbba62d64c5f06d07c5dc409e8da",
+      "saved_at": "2026-12-10T15:33:49.644168+08:00"
+    },
+    {
+      "name": "x4-feifan-playing.png",
+      "sha256": "c314211ebf5aaa1cb338e88c5fa13e9a1f42ef7e8f682ce83aee4307a675d940",
+      "saved_at": "2026-12-10T15:32:45.649705+08:00"
+    },
+    {
+      "name": "x4-feifan-playing-later.png",
+      "sha256": "ffa5bfe9efc10d84a3854c5c9161796a041a7e1aee6ce857568ba80f860562b8",
+      "saved_at": "2026-12-10T15:33:49.189714+08:00"
+    },
+    {
+      "name": "public-live-zhijiang.log",
+      "sha256": "c38664dde78d457015dd418d7c7957e7059429b03c2b43abaaede4de28d80ef2",
+      "saved_at": "2026-12-10T15:38:29.482905+08:00"
+    },
+    {
+      "name": "public-live-groups.png",
+      "sha256": "2e87f7f72ca340afcd4eea76ef242d2216b4da23b40af769d930014035cf6b6f",
+      "saved_at": "2026-12-10T15:36:42.641521+08:00"
+    },
+    {
+      "name": "public-live-nntv-final.log",
+      "sha256": "74bfc394a9274004790a40a1463ad155169d86f62faa1a45dc1e01f64305e888",
+      "saved_at": "2026-12-10T15:43:22.510493+08:00"
+    },
+    {
+      "name": "live-switch-confirm.png",
+      "sha256": "be633d076c17a2a620fee29225f4288d92ac0187405b347eb6394b52475afaad",
+      "saved_at": "2026-12-10T15:40:58.201967+08:00"
+    },
+    {
+      "name": "public-live-nntv-final.png",
+      "sha256": "cc8a69fb87f9c39ac7fc1f1dcfdcb184d8f958d6e759b70f3e0a8b26ba603edf",
+      "saved_at": "2026-12-10T15:43:21.893686+08:00"
+    },
+    {
+      "name": "final-restart-live.log",
+      "sha256": "c2141369b25d3f0b8ac3ae8ea4083aa780ecda4625072cb3e29f0935e7943857",
+      "saved_at": "2026-12-10T15:54:12.119202+08:00"
+    },
+    {
+      "name": "final-restart-live-groups.png",
+      "sha256": "e2a65544afe671b302ccf75a3c50aaaea35b335093f09103308ae37bdf48dab1",
+      "saved_at": "2026-12-10T15:53:23.535723+08:00"
+    },
+    {
+      "name": "final-root-feifan.log",
+      "sha256": "3f60a5f6ca0b971b178fc09987f917ce454cd130991ab0280b388c162786064f",
+      "saved_at": "2026-12-10T15:57:35.642401+08:00"
+    },
+    {
+      "name": "final-root-feifan-playing.png",
+      "sha256": "f302204304310eb7f492a5d1ebb2ec5e2905178df4908a6877a54cbabe2b3917",
+      "saved_at": "2026-12-10T15:57:35.232480+08:00"
+    },
+    {
+      "name": "final-root-feifan-playing-later.png",
+      "sha256": "ddef89e40de4d8de0d8d58d52f818ea2731c5a65935558346a606421f82c6046",
+      "saved_at": "2026-12-10T15:58:24.786993+08:00"
+    }
+  ],
+  "misleading_historical_filenames_excluded": [
+    "public-live-nntv.png",
+    "public-live-nntv-later.png",
+    "public-live-switch.log",
+    "x4-source-list.xml",
+    "x4-source-list.png"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "test_date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "result": "partial_success",
+  "device": {
+    "emulator": "Nox",
+    "model": "SM-G955N",
+    "android": "7.1.2",
+    "package": "com.github.tvbox.osc",
+    "version": "20251016-2311"
+  },
+  "configuration": {
+    "vod_before": "http://127.0.0.1:18766/box.json",
+    "live_before": "http://127.0.0.1:18766/live.m3u",
+    "vod_after": "https://guangcheng9.github.io/live-video/box.json",
+    "live_after": "https://guangcheng9.github.io/live-video/live.m3u",
+    "home_site": "非凡 · 原生点播",
+    "restart_persistence_verified_at": "2026-12-10T13:57:57+08:00"
+  },
+  "public_snapshot": {
+    "fetched_at": "2026-12-10T13:45:33+08:00",
+    "release_id": "20261209T044902Z-977d2309",
+    "generated_at": "2026-12-09T12:49:36+08:00",
+    "site_count": 2,
+    "site_names": ["百度 · 原生点播", "非凡 · 原生点播"],
+    "live_group_count": 1,
+    "m3u_line_count": 14,
+    "health_release_matches": true,
+    "sha256": {
+      "current.json": "8748b26d0b03cf459c215dfc0f4f4d91082c55e4456f633555084e54ae4d37d6",
+      "box.json": "adab3675ebf0d773d68bc6c862971990afa0ebaf5614e39ad68bd399c03b02fe",
+      "live.m3u": "9ce6c168db8a2372a1a9baf189523c347abc23e6740d58a9e5e1d4ffd27d76af",
+      "health.json": "35fabaf277f92c9d5f601ce7700f8f4fa45aef02ab0425d3308ca0c1a1f0c9f4"
+    },
+    "new_catalog_paths": {"catalog-release.json": 404, "automatic-box.json": 404}
+  },
+  "checks": [
+    {"id": "public_paths_persist_after_restart", "status": "pass"},
+    {"id": "feifan_category", "status": "pass", "category": "动作片"},
+    {"id": "feifan_search_detail", "status": "pass", "query": "西游记", "title": "西游记86版", "episodes": 25},
+    {"id": "feifan_episode01", "status": "short_play_pass", "video_rendering_start": "2026-12-10T13:49:27.717+08:00", "last_observed_at": "2026-12-10T13:50:21.874+08:00"},
+    {"id": "live_nntv", "status": "short_play_pass", "channel": "内蒙古卫视", "public_playlist_url_matches": true, "video_rendering_start": "2026-12-10T13:51:39.673+08:00", "last_observed_at": "2026-12-10T13:52:24.714+08:00"},
+    {"id": "live_nntv2_switch", "status": "short_play_pass", "channel": "内蒙古蒙语卫视", "public_playlist_url_matches": true, "video_rendering_start": "2026-12-10T13:52:48.727+08:00", "last_observed_at": "2026-12-10T13:52:55.376+08:00"},
+    {"id": "baidu_category", "status": "fail", "category": "动作片", "observed_message": "没找到数据"}
+  ],
+  "limits": ["sample_only", "audible_audio_not_verified", "uninterrupted_playback_not_verified", "full_catalog_not_verified", "remaining_channels_not_verified", "long_term_stability_not_verified", "new_two_category_catalog_not_deployed_at_test_time"],
+  "local_evidence_dir": ".work/nox-published-test-20261210/",
+  "server_subscription_modified": false,
+  "published_by_this_test": false
+}
