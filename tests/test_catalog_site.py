@@ -5,11 +5,12 @@ import importlib.util
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+from urllib.error import HTTPError
 import shutil
 import stat
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 from uuid import uuid4
 from zipfile import ZipFile, ZipInfo
 
@@ -105,20 +106,52 @@ class CatalogSiteTests(unittest.TestCase):
         manifest = json.loads((self.output / "catalog-release.json").read_text(encoding="utf-8"))
         responses = {PUBLIC + row["path"]: (self.output / row["path"]).read_bytes()
                      for row in manifest["files"]}
+        responses[PUBLIC + "catalog-release.json"] = (self.output / "catalog-release.json").read_bytes()
 
         def response(request, timeout):
             return BytesIO(responses[request.full_url])
 
         with patch.object(site, "urlopen", side_effect=response):
             result = site.verify_public(self.output, PUBLIC)
-        self.assertEqual(result["public_files_verified"], len(manifest["files"]))
+        self.assertEqual(result["public_files_verified"], len(manifest["files"]) + 1)
         self.assertEqual(result["network"], "local-public")
         with patch.object(site, "urlopen", side_effect=response), self.assertRaises(ValueError):
             site.verify_public(self.output, "https://example.com/")
         first = manifest["files"][0]
         responses[PUBLIC + first["path"]] = b"not the published file"
-        with patch.object(site, "urlopen", side_effect=response), self.assertRaises(ValueError):
+        with patch.object(site, "urlopen", side_effect=response), patch.object(site.time, "sleep") as sleep, self.assertRaises(ValueError):
             site.verify_public(self.output, PUBLIC)
+        self.assertEqual(sleep.call_args_list, [call(2), call(4)])
+
+    def test_public_verification_retries_temporary_cdn_errors_with_fresh_requests(self):
+        self.build()
+        delayed_url = PUBLIC + "catalog-release.json"
+        requests = []
+
+        def response(request, timeout):
+            if request.full_url == delayed_url:
+                requests.append(request)
+                if len(requests) == 1:
+                    raise HTTPError(delayed_url, 404, "CDN has not propagated", {}, None)
+                if len(requests) == 2:
+                    return BytesIO(b"old manifest")
+            return BytesIO((self.output / request.full_url.removeprefix(PUBLIC)).read_bytes())
+
+        with patch.object(site, "urlopen", side_effect=response), patch.object(site.time, "sleep") as sleep:
+            result = site.verify_public(self.output, PUBLIC)
+        self.assertGreater(result["public_files_verified"], 1)
+        self.assertEqual(len(requests), 3)
+        self.assertEqual(len({id(request) for request in requests}), 3)
+        self.assertTrue(all(request.get_header("Cache-control") == "no-cache" for request in requests))
+        self.assertEqual(sleep.call_args_list, [call(2), call(4)])
+
+    def test_public_verification_rejects_a_manifest_that_never_propagates(self):
+        self.build()
+        with patch.object(site, "urlopen", side_effect=lambda request, timeout: BytesIO(b"old manifest")) as opened, patch.object(site.time, "sleep") as sleep:
+            with self.assertRaisesRegex(ValueError, "catalog-release.json"):
+                site.verify_public(self.output, PUBLIC)
+        self.assertEqual(opened.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [call(2), call(4)])
 
     def test_no_valid_aggregate_configuration_cannot_publish(self):
         value = self.catalog_data()

@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import shutil
+import time
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
@@ -151,23 +152,31 @@ def verify_site(output: Path) -> dict:
 
 
 def verify_public(output: Path, base_url: str) -> dict:
-    """Compare every manifest file against the deployed public root."""
+    """Compare the manifest and every listed file, allowing brief CDN lag."""
     output = Path(output)
     checked = verify_site(output)
     base = base_url.rstrip("/") + "/"
     if base != checked["base_url"]:
         raise ValueError("public URL differs from the built catalog site")
     manifest = json.loads((output / "catalog-release.json").read_text(encoding="utf-8"))
-    for entry in manifest["files"]:
-        path = PurePosixPath(entry["path"])
-        request = Request(urljoin(base, path.as_posix()),
-                          headers={"User-Agent": "live-video-catalog-public-check", "Cache-Control": "no-cache"})
-        with urlopen(request, timeout=30) as response:
-            actual = response.read(entry["bytes"] + 1)
+    paths = ["catalog-release.json", *(entry["path"] for entry in manifest["files"])]
+    for relative in paths:
+        path = PurePosixPath(relative)
         expected = (output / path).read_bytes()
-        if actual != expected:
-            raise ValueError("public catalog file differs from built output: " + path.as_posix())
-    return {"public_files_verified": len(manifest["files"]), "base_url": base, "network": checked["network"]}
+        for attempt in range(3):
+            try:
+                request = Request(urljoin(base, path.as_posix()),
+                                  headers={"User-Agent": "live-video-catalog-public-check", "Cache-Control": "no-cache"})
+                with urlopen(request, timeout=30) as response:
+                    actual = response.read(len(expected) + 1)
+                if actual != expected:
+                    raise ValueError("public catalog file differs from built output: " + path.as_posix())
+                break
+            except (OSError, ValueError):
+                if attempt == 2:
+                    raise
+                time.sleep(2 * (attempt + 1))
+    return {"public_files_verified": len(paths), "base_url": base, "network": checked["network"]}
 
 
 def main():
