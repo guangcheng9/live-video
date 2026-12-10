@@ -12,6 +12,7 @@ import time
 import uuid
 
 from .builder import build_release, verify_release
+from .config_parser import parse_config_text
 from .fetcher import Budget, FetchError, Fetcher
 from .health import reduce_health, summarize_target
 from .normalize import normalize_live, normalize_vod, merge_live
@@ -72,7 +73,8 @@ def _source_probe(source, cache, fetcher, registry, run_id, network, now):
         revision = digest(result.data)
         text = result.text()
         if source["kind"] in {"vod_config", "vod_native"}:
-            config = json.loads(text, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+            config = (parse_config_text(text) if source["source_category"] == "aggregator" and source["kind"] == "vod_config"
+                      else json.loads(text, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value))))
             if source["kind"] == "vod_native":
                 config = native_config(source, config)
                 revision = digest(config)
@@ -123,7 +125,40 @@ def _source_probe(source, cache, fetcher, registry, run_id, network, now):
         current["expires_at"] = add_seconds(cache["validated_at"], int(ttl))
     if source["kind"] == "vod_config" and source["publication"] != "reference":
         current["eligible"] = False
+    if source["source_category"] == "aggregator" and current["config_status"] != "pass":
+        # 引用内容由上游实时提供；旧解析记录不能证明当前配置仍能解析。
+        current["eligible"] = False
+    if source["source_category"] == "automatic" and source["kind"] == "vod_config":
+        current["eligible"] = False
+        current["issues"].append({"code": "automatic_config_playback_unverified"})
     return current, normalized, [obs], cache
+
+
+def _categorize_live(merged, source_map):
+    """媒体地址重合时归入聚合站；发现渠道继续保留在 source_ids。"""
+    def identity(line):
+        headers = sorted((key.lower(), value) for key, value in line.get("headers", {}).items())
+        # 媒体签名参数和路径尾斜杠都参与播放身份，不能按配置/API规则折叠。
+        return line["url"], json.dumps(headers, ensure_ascii=False), line["protocol"]
+    for line in merged["lines"]:
+        origins = [source_map[sid] for sid in line["source_ids"]]
+        preferred = next((source for source in origins if source["source_category"] == "aggregator"), origins[0])
+        line["source_category"] = preferred["source_category"]
+        line["source_origin"] = preferred["source_origin"]
+    aggregator_lines = {identity(line): line for line in merged["lines"] if line["source_category"] == "aggregator"}
+    kept = []
+    for line in merged["lines"]:
+        preferred = aggregator_lines.get(identity(line))
+        if line["source_category"] == "automatic" and preferred is not None:
+            preferred["source_ids"] = sorted(set(preferred["source_ids"]) | set(line["source_ids"]))
+            merged["issues"].append({"code": "duplicate_line_prefer_aggregator", "line_id": line["line_id"],
+                                     "preferred_line_id": preferred["line_id"]})
+        else:
+            kept.append(line)
+    merged["lines"] = kept
+    channel_ids = {line["channel_id"] for line in kept}
+    merged["channels"] = [channel for channel in merged["channels"] if channel["channel_id"] in channel_ids]
+    return merged
 
 
 def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=None, root=None, fetcher=None, tools=None, progress=None, probe_id="local-cli", mirror_id="local", code_revision=None):
@@ -164,6 +199,8 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
             if source["kind"] in {"vod_config", "vod_native"}:
                 for site in normalized["sites"]:
                     site = deepcopy(site)
+                    site["source_category"] = source["source_category"]
+                    site["source_origin"] = source["source_origin"]
                     site["eligible"] = False
                     if source["publication"] == "reference":
                         site["merge_mode"] = "independent"
@@ -180,11 +217,11 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                 # reference_only 的直播登记仅诊断，不能导出成自有列表。
                 if source["publication"] != "reference" and source.get("redistribution") in {"permitted", "own"}:
                     live_parts.append(normalized)
-        merged = merge_live(live_parts)
+        source_map = {source["id"]: source for source in sources}
+        merged = _categorize_live(merge_live(live_parts), source_map)
         channels = merged["channels"][:int(limits["max_channels"])]
         channel_ids = {channel["channel_id"] for channel in channels}
         lines = [line for line in merged["lines"] if line["channel_id"] in channel_ids][:int(limits["max_lines"])]
-        source_map = {source["id"]: source for source in sources}
         active_ids = {line["line_id"] for line in lines}
         for channel in channels:
             channel["line_ids"] = [lid for lid in channel["line_ids"] if lid in active_ids]
@@ -266,7 +303,8 @@ def collect(config: Path, state_dir: Path, out: Path, *, mode="light", network=N
                                  "media_checked": sum(obs["stage"] == "media" and obs["result"] not in {"skipped", "unsupported"} for obs in observations),
                                  "media_pass": sum(obs["stage"] == "media" and obs["result"] == "pass" for obs in observations),
                                  "skipped": sum(obs["result"] == "skipped" for obs in observations)},
-                     "diagnostics": {"bytes_read": budget.bytes_used, "issues": merged["issues"]}}
+                     "diagnostics": {"bytes_read": budget.bytes_used, "issues": merged["issues"],
+                                     "source_duplicates": registry.get("source_duplicates", [])}}
         state["state_revision"] = run_id
         state["last_run_finished_at"] = finished
         write_json(Path(state_dir) / "snapshot.json", state)

@@ -4,7 +4,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import time
-from urllib.parse import urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from .fetcher import FetchError
 from .probes import failure_result, observation, media_probe
@@ -16,7 +16,9 @@ NATIVE_STAGES = (*FUNCTION_STAGES, "media", "decode")
 
 def api_url(base: str, **parameters) -> str:
     parts = urlsplit(base)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(parameters), ""))
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key not in parameters]
+    query.extend(parameters.items())
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), ""))
 
 
 def native_config(source: dict, payload: object) -> dict:

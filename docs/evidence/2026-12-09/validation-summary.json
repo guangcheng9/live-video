@@ -1,0 +1,735 @@
+{
+  "checked_at_utc": "2026-12-09T07:34:43.373904+00:00",
+  "git_head": "a928a7a38ec08f398b6233c592960c109cb5eb9f",
+  "config_sha256": {
+    "config/sources.yaml": "c53dfa9cfe51dde9a678637124ee0e0fa2b9e654f4fc62a32a8db8bc2c908a37",
+    "config/policy.yaml": "f0d6cf4e6a3d5df581c4e932c6cc50ace2befee5927cc95b60ad3690cfbee791",
+    "config/channels.yaml": "13cc43f83ad0021dfb45c9839014f0a4ee6e6ebf561cd11d454f79a7a558886a",
+    "config/clients.yaml": "b6792f654113b003f89421305c29baf7c5308a169f0483cca69eff7bc81d9c7a",
+    "config/live-domestic.m3u": "1d8200707d55555052c54c3d43eb22f8ec9a6a5fc7ddd469432584aaeed345d2"
+  },
+  "network": "local-public",
+  "feed_mode": "checked-out M3U injected; API and media requests use production Fetcher",
+  "candidate_code_revision": null,
+  "release_id": "20261209T071908Z-798ca1de",
+  "rounds": [
+    {
+      "release_id": "20261209T071533Z-0470b2fb",
+      "generated_at": "2026-12-09T07:19:08Z",
+      "summary": {
+        "sources_total": 11,
+        "sources_valid": 4,
+        "sources_failed": 4,
+        "channels_total": 48,
+        "lines_total": 59,
+        "lines_eligible": 0,
+        "media_checked": 56,
+        "media_pass": 53,
+        "skipped": 0
+      }
+    },
+    {
+      "release_id": "20261209T071908Z-798ca1de",
+      "generated_at": "2026-12-09T07:23:39Z",
+      "summary": {
+        "sources_total": 11,
+        "sources_valid": 5,
+        "sources_failed": 3,
+        "channels_total": 48,
+        "lines_total": 59,
+        "lines_eligible": 45,
+        "media_checked": 60,
+        "media_pass": 57,
+        "skipped": 0
+      }
+    }
+  ],
+  "exported": {
+    "depot_entries": 1,
+    "m3u_lines": 45,
+    "unified_sites": 2
+  },
+  "eligible_channel_entries": 38,
+  "eligible_lines": 45,
+  "eligible_sites": [
+    "非凡 · 原生点播",
+    "最大 · 原生点播"
+  ],
+  "ineligible_lines": [
+    {
+      "line_id": "ln_073e2fdd82b7505521a57f9a",
+      "channel": "湖南卫视",
+      "round_1": [],
+      "round_2": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_34a672825a65ea9948b06f77",
+      "channel": "CCTV-5+ 体育赛事",
+      "round_1": [
+        {
+          "stage": "media",
+          "result": "fail",
+          "error": "fetch_timeout"
+        }
+      ],
+      "round_2": [
+        {
+          "stage": "media",
+          "result": "fail",
+          "error": "fetch_timeout"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_3ba9329ae146061ac326435b",
+      "channel": "甘肃卫视",
+      "round_1": [],
+      "round_2": [
+        {
+          "stage": "media",
+          "result": "fail",
+          "error": "connection_failed"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_40830c0e2e5429d8907f5104",
+      "channel": "河南卫视",
+      "round_1": [
+        {
+          "stage": "decode",
+          "result": "fail",
+          "error": "decode_failed"
+        }
+      ],
+      "round_2": [
+        {
+          "stage": "decode",
+          "result": "fail",
+          "error": "decode_failed"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_4b38640d253b7f423ffa3c8e",
+      "channel": "CCTV-15 音乐",
+      "round_1": [],
+      "round_2": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_4bcc1a787734ce6f424b051c",
+      "channel": "辽宁卫视",
+      "round_1": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ],
+      "round_2": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_6f7c3a0294095e1e3cef934c",
+      "channel": "CCTV-9 纪录",
+      "round_1": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ],
+      "round_2": []
+    },
+    {
+      "line_id": "ln_78faa795b6cdc93af500eb10",
+      "channel": "CCTV-12 社会与法",
+      "round_1": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ],
+      "round_2": []
+    },
+    {
+      "line_id": "ln_7dfa14c4ed8c142eb71443d3",
+      "channel": "北京卫视",
+      "round_1": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ],
+      "round_2": []
+    },
+    {
+      "line_id": "ln_8cc52da17fb3f99c19f5730c",
+      "channel": "CCTV-7 国防军事",
+      "round_1": [
+        {
+          "stage": "media",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ],
+      "round_2": []
+    },
+    {
+      "line_id": "ln_9851234d288fb130eb07e0d4",
+      "channel": "天津卫视",
+      "round_1": [
+        {
+          "stage": "reachability",
+          "result": "fail",
+          "error": "fetch_timeout"
+        },
+        {
+          "stage": "media",
+          "result": "fail",
+          "error": "fetch_timeout"
+        }
+      ],
+      "round_2": []
+    },
+    {
+      "line_id": "ln_b8d39475bef78329f16d38df",
+      "channel": "内蒙古卫视",
+      "round_1": [
+        {
+          "stage": "decode",
+          "result": "fail",
+          "error": "decode_failed"
+        }
+      ],
+      "round_2": [
+        {
+          "stage": "decode",
+          "result": "fail",
+          "error": "decode_failed"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_df1e0f016bb77d5c3a7856a2",
+      "channel": "CCTV-10 科教",
+      "round_1": [],
+      "round_2": [
+        {
+          "stage": "reachability",
+          "result": "unsupported",
+          "error": "host_not_allowed"
+        }
+      ]
+    },
+    {
+      "line_id": "ln_f10b9061ed8285e0fdfd9cec",
+      "channel": "广东卫视",
+      "round_1": [
+        {
+          "stage": "media",
+          "result": "fail",
+          "error": "fetch_timeout"
+        }
+      ],
+      "round_2": [
+        {
+          "stage": "media",
+          "result": "fail",
+          "error": "fetch_timeout"
+        }
+      ]
+    }
+  ],
+  "native_sources": [
+    {
+      "source_id": "native_ffzy",
+      "name": "非凡 · 原生点播",
+      "eligible": true,
+      "round_config_status": [
+        {
+          "status": "pass",
+          "issues": []
+        },
+        {
+          "status": "pass",
+          "issues": []
+        }
+      ],
+      "stages": {
+        "config": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:25Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "catalog": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:25Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 437,
+            "bytes_read": 6105
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "search": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:26Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 469,
+            "bytes_read": 1921
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "detail": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:26Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 515,
+            "bytes_read": 6907
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "resolve": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:26Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "media": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:31Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 4342,
+            "bytes_read": 735507
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "decode": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:31Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 4592,
+            "bytes_read": 735507
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        }
+      }
+    },
+    {
+      "source_id": "native_bdzy",
+      "name": "百度 · 原生点播",
+      "eligible": false,
+      "round_config_status": [
+        {
+          "status": "fail",
+          "issues": [
+            {
+              "code": "fetch_timeout"
+            }
+          ]
+        },
+        {
+          "status": "pass",
+          "issues": []
+        }
+      ],
+      "stages": {
+        "config": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:31Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "catalog": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:37Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 5641,
+            "bytes_read": 6314
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "search": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:42Z",
+            "result": "fail",
+            "error_code": "fetch_timeout",
+            "duration_ms": 5437,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 0,
+          "status": "degraded"
+        },
+        "detail": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:46Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 3780,
+            "bytes_read": 3970
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "resolve": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:46Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "media": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:49Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 2781,
+            "bytes_read": 376635
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "decode": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:49Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 3078,
+            "bytes_read": 376635
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        }
+      }
+    },
+    {
+      "source_id": "native_modu",
+      "name": "魔都 · 原生点播",
+      "eligible": false,
+      "round_config_status": [
+        {
+          "status": "fail",
+          "issues": [
+            {
+              "code": "fetch_timeout"
+            }
+          ]
+        },
+        {
+          "status": "fail",
+          "issues": [
+            {
+              "code": "fetch_timeout"
+            }
+          ]
+        }
+      ],
+      "stages": {}
+    },
+    {
+      "source_id": "native_uku",
+      "name": "U酷 · 原生点播",
+      "eligible": false,
+      "round_config_status": [
+        {
+          "status": "pass",
+          "issues": []
+        },
+        {
+          "status": "pass",
+          "issues": []
+        }
+      ],
+      "stages": {
+        "config": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:49Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "catalog": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:50Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 1311,
+            "bytes_read": 6664
+          },
+          "consecutive_passes": 1,
+          "status": "degraded"
+        },
+        "search": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:54Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 4079,
+            "bytes_read": 4774
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "detail": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:55Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 1045,
+            "bytes_read": 6445
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "resolve": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:55Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "media": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:58Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 2875,
+            "bytes_read": 195240
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        },
+        "decode": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:58Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 3079,
+            "bytes_read": 195240
+          },
+          "consecutive_passes": 1,
+          "status": "unknown"
+        }
+      }
+    },
+    {
+      "source_id": "native_zuida",
+      "name": "最大 · 原生点播",
+      "eligible": true,
+      "round_config_status": [
+        {
+          "status": "pass",
+          "issues": []
+        },
+        {
+          "status": "pass",
+          "issues": []
+        }
+      ],
+      "stages": {
+        "config": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:58Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "catalog": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:19:59Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 905,
+            "bytes_read": 6627
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "search": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:20:03Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 3547,
+            "bytes_read": 6627
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "detail": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:20:07Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 4000,
+            "bytes_read": 2957
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "resolve": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:20:07Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 0,
+            "bytes_read": 0
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "media": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:20:11Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 4202,
+            "bytes_read": 515693
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        },
+        "decode": {
+          "latest_attempt": {
+            "run_id": "20261209T071908Z-798ca1de",
+            "probe_id": "local-expansion-staging",
+            "checked_at": "2026-12-09T07:20:11Z",
+            "result": "pass",
+            "error_code": null,
+            "duration_ms": 4437,
+            "bytes_read": 515693
+          },
+          "consecutive_passes": 2,
+          "status": "healthy"
+        }
+      }
+    }
+  ],
+  "artifact_verification": {
+    "valid": true,
+    "release_id": "20261209T071908Z-798ca1de",
+    "files": 18,
+    "retained_releases": 1
+  },
+  "liveness_values": {
+    "not_checked": 57
+  },
+  "published": false
+}

@@ -114,8 +114,11 @@ def normalize_vod(config: dict, source: dict, effective_url: str) -> dict:
     # 独立配置中的直播 URL 仍以原配置为基准，避免保存到新目录后失去相对依赖。
     if isinstance(independent.get("lives"), list):
         for live in independent["lives"]:
-            if isinstance(live, dict) and "url" in live:
-                live["url"] = _url_value(live["url"], effective_url, force=True)
+            if isinstance(live, dict):
+                if "url" in live:
+                    live["url"] = _url_value(live["url"], effective_url, force=True)
+                if isinstance(live.get("jar"), str):
+                    live["jar"] = _url_value(live["jar"], effective_url)
     for field in ("wallpaper", "logo"):
         if field in independent:
             independent[field] = _url_value(independent[field], effective_url)

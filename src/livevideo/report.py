@@ -6,6 +6,8 @@ from html import escape
 from typing import Any
 from urllib.parse import urlsplit
 
+from .source_catalog import CATEGORY_LABELS
+
 
 _SAFE_SUMMARY = {
     "sources_total", "sources_valid", "channels_total", "lines_total",
@@ -72,6 +74,30 @@ def public_health(summary: dict | None) -> dict:
     return result
 
 
+def source_coverage(candidate: dict, source: dict) -> dict:
+    """按本轮观察计算覆盖；引用配置的结构检查不算内部站点的播放检测。"""
+    source_id = source.get("id")
+    sites = [site for site in candidate.get("vod_sites", []) if site.get("source_id") == source_id]
+    lines = [line for line in candidate.get("lines", []) if source_id in line.get("source_ids", [])]
+    targets = {site.get("site_id") for site in sites} | {line.get("line_id") for line in lines}
+    observations = [row for row in candidate.get("observations", [])
+                    if row.get("target_id") in targets
+                    and row.get("run_id") == candidate.get("release_id")]
+    def count(stages: set[str], *, passed: bool = False) -> int:
+        return len({row.get("target_id") for row in observations
+                    if row.get("stage") in stages
+                    and (row.get("result") == "pass" if passed else row.get("result") in {"pass", "fail", "inconclusive"})})
+    mode = "disabled" if not source.get("enabled", True) else ("reference" if source.get("publication") == "reference" else "adapted")
+    return {
+        "mode": mode, "sites": len(sites), "lines": len(lines),
+        "function_tested": count({"catalog", "search", "detail", "resolve"}),
+        "media_tested": count({"media"}), "media_pass": count({"media"}, passed=True),
+        "decode_tested": count({"decode"}), "decode_pass": count({"decode"}, passed=True),
+        "eligible_sites": sum(bool(site.get("eligible")) for site in sites),
+        "eligible_lines": sum(bool(line.get("eligible")) for line in lines),
+    }
+
+
 def make_health_report(candidate: dict, export_issues: list[dict] | None = None) -> dict:
     """把候选中的凭据型数据与原始响应隔离，只生成可公开健康证据。"""
     sources = []
@@ -79,7 +105,9 @@ def make_health_report(candidate: dict, export_issues: list[dict] | None = None)
         item = _projection(source, {
             "id", "name", "kind", "enabled", "publication", "config_status",
             "eligible", "revision", "last_success_at", "expires_at", "using_snapshot",
+            "source_category", "source_origin",
         })
+        item.setdefault("source_category", "automatic")
         try:
             item["source_host"] = urlsplit(source.get("url", "")).hostname or ""
         except ValueError:
@@ -87,14 +115,17 @@ def make_health_report(candidate: dict, export_issues: list[dict] | None = None)
         item["health"] = public_health(source.get("health"))
         item["externally_mutable"] = source.get("publication") == "reference"
         item["stats"] = _projection(source.get("stats", {}), {"sites", "channels", "lines"})
+        item["coverage"] = source_coverage(candidate, source)
         item["issues"] = [
             {"code": str(issue.get("code", "unknown"))[:100]}
             for issue in source.get("issues", []) if isinstance(issue, dict)
         ]
         sources.append(item)
+    source_map = {source["id"]: source for source in sources}
     lines = [
         {
-            **_projection(line, {"line_id", "channel_id", "protocol", "enabled", "eligible", "priority"}),
+            **_projection(line, {"line_id", "channel_id", "protocol", "enabled", "eligible", "priority", "source_origin"}),
+            "source_category": line.get("source_category", "aggregator" if any(source_map.get(sid, {}).get("source_category") == "aggregator" for sid in line.get("source_ids", [])) else "automatic"),
             "source_ids": [str(value) for value in line.get("source_ids", [])],
             "health": public_health(line.get("health")),
         }
@@ -102,7 +133,8 @@ def make_health_report(candidate: dict, export_issues: list[dict] | None = None)
     ]
     sites = [
         {
-            **_projection(site, {"site_id", "source_id", "name", "merge_mode", "eligible"}),
+            **_projection(site, {"site_id", "source_id", "name", "merge_mode", "eligible", "source_origin"}),
+            "source_category": site.get("source_category", source_map.get(site.get("source_id"), {}).get("source_category", "automatic")),
             "health": public_health(site.get("health")),
         }
         for site in candidate.get("vod_sites", [])
@@ -187,20 +219,40 @@ def render_report(report: dict) -> str:
         values = [label + " " + text(stats[key]) for key, label in (("sites", "站点"), ("channels", "频道"), ("lines", "线路")) if key in stats]
         return "<small>" + " · ".join(values) + "</small>" if values else ""
 
+    def category_text(item: dict) -> str:
+        category = CATEGORY_LABELS.get(item.get("source_category", "automatic"), "自动获取")
+        return "<small>" + text(category) + (" · " + text(item["source_origin"]) if item.get("source_origin") else "") + "</small>"
+
+    def coverage_text(source: dict) -> str:
+        coverage = source.get("coverage", {})
+        mode = coverage.get("mode")
+        if mode == "disabled":
+            return "已停用，本轮不检测"
+        if mode == "reference":
+            if source.get("source_category") == "automatic":
+                return "自动获取 · 仅作诊断<small>内部站点未做功能和媒体检测，未纳入播放订阅。</small>"
+            return "仅引用完整配置<small>内部站点未做功能和媒体检测，未合并到统一站点。</small>"
+        return ("已适配 · 功能检测 " + text(coverage.get("function_tested", 0))
+                + "<small>媒体检测 " + text(coverage.get("media_tested", 0))
+                + " · 短解码通过 " + text(coverage.get("decode_pass", 0))
+                + "<br>导出站点 " + text(coverage.get("eligible_sites", 0))
+                + " · 导出线路 " + text(coverage.get("eligible_lines", 0)) + "</small>")
+
     source_rows = "".join(
         "<tr><td>" + text(source.get("name", source.get("id")))
-        + "<small>" + text(source.get("id")) + " · " + text(source.get("source_host")) + "</small>" + source_stats(source) + "</td>"
+        + category_text(source) + "<small>" + text(source.get("id")) + " · " + text(source.get("source_host")) + "</small>" + source_stats(source) + "</td>"
         + "<td>" + text(source.get("kind")) + " / " + text(source.get("publication")) + "</td>"
         + "<td>" + label(source.get("config_status")) + "</td>"
+        + "<td>" + coverage_text(source) + "</td>"
         + "<td>" + state(source.get("health", {})) + "</td>"
         + "<td>" + stage_rows(source.get("health", {})) + "</td></tr>"
         for source in report.get("sources", [])
-    ) or '<tr><td colspan="5">暂无登记来源</td></tr>'
+    ) or '<tr><td colspan="6">暂无登记来源</td></tr>'
     channel_names = {channel.get("channel_id"): channel.get("name") for channel in report.get("channels", [])}
     line_rows = "".join(
         "<tr><td>" + text(channel_names.get(line.get("channel_id"), line.get("channel_id")))
         + "<small>" + text(line.get("line_id")) + "</small></td>"
-        + "<td>" + text(line.get("protocol")) + "</td>"
+        + "<td>" + text(line.get("protocol")) + category_text(line) + "</td>"
         + "<td>" + ("已纳入订阅" if line.get("eligible") else "未纳入正式订阅") + "</td>"
         + "<td>" + state(line.get("health", {})) + "</td>"
         + "<td>" + stage_rows(line.get("health", {})) + "</td></tr>"
@@ -208,7 +260,7 @@ def render_report(report: dict) -> str:
     ) or '<tr><td colspan="5">暂无直播线路</td></tr>'
     site_rows = "".join(
         "<tr><td>" + text(site.get("name", site.get("site_id"))) + "</td>"
-        + "<td>" + text(site.get("source_id")) + "</td>"
+        + "<td>" + text(site.get("source_id")) + category_text(site) + "</td>"
         + "<td>" + text(site.get("merge_mode")) + "</td>"
         + "<td>" + ("已纳入总配置" if site.get("eligible") else "未纳入总配置") + "</td>"
         + "<td>" + state(site.get("health", {})) + "</td>"
@@ -219,7 +271,7 @@ def render_report(report: dict) -> str:
     summary_text = " · ".join(
         text(name) + " " + text(summary.get(key, 0))
         for key, name in [
-            ("sources_valid", "有效来源"), ("channels_total", "频道"),
+            ("sources_valid", "配置读取通过"), ("channels_total", "频道条目"),
             ("lines_eligible", "纳入线路"), ("media_checked", "媒体抽检"),
             ("media_pass", "媒体通过"), ("skipped", "未覆盖"),
         ]
@@ -241,11 +293,11 @@ p{max-width:90ch}a{color:#175d40;text-underline-offset:3px}small,time{font-size:
 table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{padding:12px 14px;border-bottom:1px solid #e4e9e5;vertical-align:top}
 th{font-size:12px;color:#59645e;background:#eef3ef}tr:last-child td{border-bottom:0}.stale{color:#885800}code{overflow-wrap:anywhere}
 @media(max-width:600px){body{padding:22px 16px}h1{font-size:24px}th,td{padding:10px;min-width:110px}}
-</style></head><body><header><p class="meta">LIVEVIDEO / 本地生成报告</p><h1>来源与播放链路健康报告</h1>
+</style></head><body><header><h1>来源与播放链路健康报告</h1>
 <p>检测结果只代表所列网络、时间和样本。配置可读取、媒体可识别与终端实播是不同层级；本页不宣称所有内容可播放。</p>
 <p class="meta">版本 <code>""" + text(report["release_id"]) + "</code><br>生成 " + text(report["generated_at"]) + " · 网络 " + text(report.get("network_profile")) + "</p></header>"
     + "<section><h2>订阅入口</h2><p><a href=\"depot.json\">点播多仓</a> · <a href=\"box.json\">点播与直播总配置</a> · <a href=\"live.m3u\">直播 M3U</a> · <a href=\"live-primary.m3u\">单线路 M3U</a> · <a href=\"live.txt\">直播 TXT</a> · <a href=\"health.json\">JSON 报告</a></p><p>" + summary_text + "</p></section>"
-    + '<section><h2>来源</h2><div class="scroll"><table><thead><tr><th>来源</th><th>类型 / 发布方式</th><th>配置</th><th>健康层级</th><th>阶段证据</th></tr></thead><tbody>' + source_rows + "</tbody></table></div></section>"
+    + '<section><h2>登记来源与检测覆盖</h2><p>来源分为聚合站和自动获取，重复项优先归入聚合站。聚合站引用要求本轮配置解析通过；自动获取的播放站源要求访问、功能、媒体及短解码证据通过。登记数包含停用和仅作诊断的配置，媒体检测按本轮实际执行的目标去重计数。</p><div class="scroll"><table><thead><tr><th>来源</th><th>类型 / 发布方式</th><th>配置读取</th><th>实际覆盖 / 导出</th><th>健康层级</th><th>阶段证据</th></tr></thead><tbody>' + source_rows + "</tbody></table></div></section>"
     + '<section><h2>点播站点</h2><div class="scroll"><table><thead><tr><th>站点</th><th>来源</th><th>聚合方式</th><th>发布</th><th>健康层级</th><th>阶段证据</th></tr></thead><tbody>' + site_rows + "</tbody></table></div></section>"
     + '<section><h2>直播线路</h2><p class="meta">公开报告隐藏播放地址、请求头和原始响应。直播媒体抽检未检查播放列表随时间推进。</p><div class="scroll"><table><thead><tr><th>频道 / 线路</th><th>协议</th><th>发布</th><th>健康层级</th><th>阶段证据</th></tr></thead><tbody>' + line_rows + "</tbody></table></div></section>"
     + "<section><h2>未验证能力与导出说明</h2><ul>" + limitations + issues + "</ul></section>"

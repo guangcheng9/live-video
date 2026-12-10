@@ -26,7 +26,7 @@ def candidate(release_id="r1", generated_at=NOW):
         "schema_version": 1, "release_id": release_id, "generated_at": generated_at,
         "network_profile": "cn-home",
         "sources": [
-            {"id": "vod_demo", "name": "点播参考", "kind": "vod_config", "url": "https://vod.example/config.json?token=config-private", "enabled": True, "eligible": True, "publication": "reference", "revision": "s1", "config_status": "pass", "health": health},
+            {"id": "vod_demo", "name": "点播参考", "kind": "vod_config", "url": "https://vod.example/config.json?token=config-private", "enabled": True, "eligible": True, "publication": "reference", "source_category": "aggregator", "revision": "s1", "config_status": "pass", "health": health},
             {"id": "live_demo", "name": "直播参考", "kind": "live_m3u", "url": "https://upstream.example/channels.m3u", "enabled": True, "eligible": True, "publication": "adapted", "revision": "s2", "config_status": "pass", "health": health},
         ],
         "vod_sites": [{"site_id": "vod_demo_one", "source_id": "vod_demo", "name": "站点一", "eligible": True, "merge_mode": "unified", "client_config": {"key": "vod_demo_one", "name": "站点一", "type": 1, "api": "https://vod.example/api.php"}, "health": {"verified_level": "config", "status": "unknown"}}],
@@ -48,6 +48,49 @@ class BuilderTests(unittest.TestCase):
         self.work.mkdir(parents=True)
         self.addCleanup(shutil.rmtree, self.work)
         self.out = self.work / "dist"
+
+    def test_automatic_reference_config_is_excluded_even_if_marked_eligible(self):
+        value = candidate()
+        value["sources"][0]["source_category"] = "automatic"
+        build_release(value, BASE, self.out)
+        self.assertEqual(len(self.read_json("depot.json")["urls"]), 1)
+        self.assertEqual(self.read_json("box.json")["sites"], [])
+
+    def test_report_projects_and_displays_two_source_categories(self):
+        value = candidate()
+        value["sources"][0]["source_origin"] = "https://0.12yue.de5.net/"
+        report = make_health_report(value)
+        self.assertEqual([source["source_category"] for source in report["sources"]], ["aggregator", "automatic"])
+        self.assertEqual(report["sources"][0]["source_origin"], "https://0.12yue.de5.net/")
+        self.assertEqual(report["vod_sites"][0]["source_category"], "aggregator")
+        self.assertEqual(report["lines"][0]["source_category"], "automatic")
+        build_release(value, BASE, self.out)
+        html = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertIn("聚合站", html)
+        self.assertIn("自动获取", html)
+        self.assertIn("https://0.12yue.de5.net/", html)
+
+    def test_aggregator_reference_with_failed_current_parse_is_excluded(self):
+        value = candidate()
+        value["sources"][0].update(source_category="aggregator", config_status="fail")
+        build_release(value, BASE, self.out)
+        self.assertEqual(len(self.read_json("depot.json")["urls"]), 1)
+        self.assertEqual(self.read_json("box.json")["sites"], [])
+
+    def test_duplicate_direct_api_prefers_aggregator_and_marks_duplicate_unexported(self):
+        value = candidate()
+        duplicate_source = copy.deepcopy(value["sources"][0])
+        duplicate_source.update(id="auto_native", source_category="automatic", kind="vod_native", publication="adapted", url="https://vod.example/api.php")
+        duplicate_site = copy.deepcopy(value["vod_sites"][0])
+        duplicate_site.update(site_id="auto_site", source_id="auto_native")
+        duplicate_site["client_config"]["key"] = "auto_site"
+        value["sources"].insert(0, duplicate_source)
+        value["vod_sites"].insert(0, duplicate_site)
+        build_release(value, BASE, self.out)
+        self.assertEqual([site["key"] for site in self.read_json("box.json")["sites"]], ["vod_demo_one"])
+        report = self.read_json("health.json")
+        self.assertFalse(next(site for site in report["vod_sites"] if site["site_id"] == "auto_site")["eligible"])
+        self.assertIn("duplicate_site_prefer_aggregator", {issue["code"] for issue in report["export_issues"]})
 
     def read_json(self, name):
         return json.loads((self.out / name).read_text(encoding="utf-8"))

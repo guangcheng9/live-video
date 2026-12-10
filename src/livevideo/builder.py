@@ -12,6 +12,7 @@ from typing import Any
 from urllib.parse import unquote, urljoin, urlsplit
 
 from .report import make_health_report, render_report
+from .source_catalog import canonical_url
 
 
 _ROOT_FILES = {
@@ -107,6 +108,11 @@ def _has_secret(value: Any) -> bool:
 
 
 def _eligible_source(source: dict, now: datetime) -> bool:
+    category = source.get("source_category", "automatic")
+    if category == "aggregator" and source.get("config_status") != "pass":
+        return False
+    if category == "automatic" and source.get("kind") == "vod_config":
+        return False
     return bool(source.get("enabled", True) and source.get("eligible", False) and not _expired(source.get("expires_at"), now))
 
 
@@ -223,10 +229,22 @@ def build_release(candidate: dict, base_url: str, out: Path, history_dir: Path |
     version = out / "releases" / release_id
     payload: dict[str, bytes] = {}
     export_issues: list[dict] = []
-    enabled_sources = {source["id"]: source for source in candidate.get("sources", []) if _eligible_source(source, now)}
+    enabled_sources = {}
+    source_endpoints = set()
+    for source in sorted(candidate.get("sources", []), key=lambda item: (item.get("source_category", "automatic") != "aggregator", -int(item.get("priority", 0)))):
+        if not _eligible_source(source, now):
+            continue
+        identity = (source.get("kind"), canonical_url(source.get("url", "")))
+        if identity in source_endpoints:
+            export_issues.append({"target_id": source["id"], "format": "all", "code": "duplicate_source_prefer_aggregator"})
+            continue
+        source_endpoints.add(identity)
+        enabled_sources[source["id"]] = source
     sites = []
     seen_keys: set[str] = set()
-    for site in candidate.get("vod_sites", []):
+    seen_apis = {}
+    exported_sites = set()
+    for site in sorted(candidate.get("vod_sites", []), key=lambda item: enabled_sources.get(item.get("source_id"), {}).get("source_category", "automatic") != "aggregator"):
         if not site.get("eligible") or site.get("merge_mode") != "unified" or site.get("source_id") not in enabled_sources:
             continue
         config = site.get("client_config")
@@ -237,7 +255,15 @@ def build_release(candidate: dict, base_url: str, out: Path, history_dir: Path |
         if _has_secret(config):
             raise ValueError("统一配置含私人凭据字段")
         seen_keys.add(config["key"])
+        if config.get("type") in {0, 1, 4} and isinstance(config.get("api"), str):
+            identity = (config["type"], canonical_url(config["api"]),
+                        json.dumps({key: config.get(key) for key in ("ext", "jar", "headers")}, sort_keys=True, ensure_ascii=False))
+            if identity in seen_apis:
+                export_issues.append({"target_id": site["site_id"], "format": "vod", "code": "duplicate_site_prefer_aggregator"})
+                continue
+            seen_apis[identity] = site["site_id"]
         sites.append(config)
+        exported_sites.add(site["site_id"])
     sites.sort(key=lambda item: str(item["key"]))
     lines = []
     for line in candidate.get("lines", []):
@@ -288,7 +314,7 @@ def build_release(candidate: dict, base_url: str, out: Path, history_dir: Path |
     payload["depot.json"] = _json_bytes(depot)
     report_candidate = dict(candidate)
     report_candidate["sources"] = [{**source, "eligible": source["id"] in enabled_sources} for source in candidate.get("sources", [])]
-    report_candidate["vod_sites"] = [{**site, "eligible": bool(site.get("eligible") and site.get("merge_mode") == "unified" and site.get("source_id") in enabled_sources)} for site in candidate.get("vod_sites", [])]
+    report_candidate["vod_sites"] = [{**site, "eligible": site.get("site_id") in exported_sites} for site in candidate.get("vod_sites", [])]
     report_candidate["lines"] = [{**line, "eligible": line.get("line_id") in exported} for line in candidate.get("lines", [])]
     report = make_health_report(report_candidate, export_issues)
     report.setdefault("summary", {})["lines_eligible"] = len(exported)

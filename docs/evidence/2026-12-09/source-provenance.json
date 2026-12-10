@@ -1,0 +1,3052 @@
+{
+  "schema_version": 1,
+  "exported_at_utc": "2026-12-09T08:23:09.153345+00:00",
+  "historical_checked_at": "2026-12-09T07:17:55.085701+00:00",
+  "current_checked_at": "2026-12-09T07:41:14.243716+00:00",
+  "historical_summary": {
+    "live_total": 59,
+    "live_exact_matched": 59,
+    "live_unmatched": 0,
+    "live_repository_presence": {
+      "https://github.com/best-fan/iptv-sources": 47,
+      "https://github.com/iptv-org/iptv": 16,
+      "https://github.com/Guovin/iptv-api": 21
+    },
+    "vod_total": 5,
+    "vod_exact_matched": 4,
+    "vod_normalized_only": 1,
+    "vod_unmatched": 0
+  },
+  "current_summary": {
+    "live_total": 59,
+    "live_current_snapshot_matched": 37,
+    "vod_total": 5,
+    "vod_current_snapshot_matched": 5
+  },
+  "limitations": [
+    "No network requests were made. These are saved file matches, not current upstream availability or playback checks.",
+    "Filesystem modification times are not trusted fetch timestamps. The original fetch timestamp and upstream commit are unrecorded.",
+    "A matching URL in a discovery repository does not identify the media operator or establish media redistribution rights.",
+    "Repository and upstream-path associations follow pre-existing local research filenames/scripts; unknown paths remain null.",
+    "Duplicate snapshots do not count as independent upstream origins.",
+    "Public unauthenticated requests only. No media requests or playback tests.",
+    "Current commit presence must not be substituted for the unrecorded original discovery commit.",
+    "Exact URL presence does not establish media operator identity or media redistribution rights.",
+    "Media endpoints are represented by hashes; this audit ledger is not a playlist.",
+    "Current commit presence does not establish the original discovery revision."
+  ],
+  "historical_snapshots": [
+    {
+      "local_path": ".work/research/iptv-cn.txt",
+      "repository": "https://github.com/iptv-org/iptv",
+      "upstream_path": "streams/cn.m3u",
+      "role": "saved_upstream_playlist",
+      "byte_length": 63453,
+      "sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+      "filesystem_modified_at_utc": "2026-12-08T08:06:34.737481+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": []
+    },
+    {
+      "local_path": ".work/research/live-expansion-iptvorg.m3u",
+      "repository": "https://github.com/iptv-org/iptv",
+      "upstream_path": "streams/cn.m3u",
+      "role": "saved_upstream_playlist",
+      "byte_length": 63453,
+      "sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+      "filesystem_modified_at_utc": "2026-12-09T00:36:58.942327+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": []
+    },
+    {
+      "local_path": ".work/research/bestfan-current.txt",
+      "repository": "https://github.com/best-fan/iptv-sources",
+      "upstream_path": null,
+      "role": "saved_upstream_playlist",
+      "byte_length": 93741,
+      "sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+      "filesystem_modified_at_utc": "2026-12-08T08:39:45.843846+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": [
+        "#DATE: 2026-12-07 05:07:12"
+      ]
+    },
+    {
+      "local_path": ".work/research/guovin-ipv4.txt",
+      "repository": "https://github.com/Guovin/iptv-api",
+      "upstream_path": null,
+      "role": "saved_upstream_playlist",
+      "byte_length": 106329,
+      "sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+      "filesystem_modified_at_utc": "2026-12-08T08:06:35.020217+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": [
+        "#EXTINF:-1 tvg-id=\"CCTV-1\" tvg-name=\"CCTV-1\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-1.png\" group-title=\"🕘️更新时间\",2026-08-27 14:06:22"
+      ]
+    },
+    {
+      "local_path": ".work/research/qist-current.txt",
+      "repository": "https://github.com/qist/tvbox",
+      "upstream_path": "jsm.json",
+      "role": "saved_upstream_config",
+      "byte_length": 47848,
+      "sha256": "7fc1db6210fd2bbe11ee3f4247b18397cfa1a4693ceb5f38e65c5ef58e6cdcfa",
+      "filesystem_modified_at_utc": "2026-12-08T08:06:35.154432+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": []
+    },
+    {
+      "local_path": ".work/research/qist.txt",
+      "repository": "https://github.com/qist/tvbox",
+      "upstream_path": "jsm.json",
+      "role": "saved_upstream_config",
+      "byte_length": 47848,
+      "sha256": "7fc1db6210fd2bbe11ee3f4247b18397cfa1a4693ceb5f38e65c5ef58e6cdcfa",
+      "filesystem_modified_at_utc": "2026-12-08T03:40:00.164977+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": []
+    },
+    {
+      "local_path": ".work/research/gao-current.txt",
+      "repository": "https://github.com/gaotianliuyun/gao",
+      "upstream_path": "0825.json",
+      "role": "saved_upstream_config",
+      "byte_length": 27518,
+      "sha256": "8c86c98c389d23f84afbcf38d96fe3dcbe8ab29718a825b04140ff7a70a8be68",
+      "filesystem_modified_at_utc": "2026-12-08T08:06:34.804088+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": []
+    },
+    {
+      "local_path": ".work/research/gao.txt",
+      "repository": "https://github.com/gaotianliuyun/gao",
+      "upstream_path": "0825.json",
+      "role": "saved_upstream_config",
+      "byte_length": 27518,
+      "sha256": "8c86c98c389d23f84afbcf38d96fe3dcbe8ab29718a825b04140ff7a70a8be68",
+      "filesystem_modified_at_utc": "2026-12-08T03:41:45.945452+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": []
+    },
+    {
+      "local_path": ".work/research/vod-expansion-origin-KVideo-lite.json",
+      "repository": "https://github.com/puppet680/KVideo-config",
+      "upstream_path": "lite.json",
+      "role": "saved_upstream_config",
+      "byte_length": 4033,
+      "sha256": "9bf4e4617ca271a56aaf2a672ec0e6efae45982c6d803f136f0ff6946c760086",
+      "filesystem_modified_at_utc": "2026-12-09T00:51:05.114742+00:00",
+      "fetched_at": null,
+      "upstream_commit": null,
+      "declared_content_dates": []
+    }
+  ],
+  "current_repositories": [
+    {
+      "repository": "iptv-org/iptv",
+      "default_branch": "master",
+      "head_sha": "5cdd13c1378055e670173ec51acca51fba784685",
+      "head_committed_at": "2026-12-09T00:11:00Z",
+      "checked_at_utc": "2026-12-09T07:21:49.067899+00:00",
+      "files": [
+        {
+          "upstream_path": "streams/cn.m3u",
+          "url": "https://api.github.com/repos/iptv-org/iptv/contents/streams/cn.m3u?ref=5cdd13c1378055e670173ec51acca51fba784685",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u",
+          "blob_sha": "b42112718bc363f864a810a0439c445a636c3a9f",
+          "local_path": ".work/continuation-20261209/upstream-current/iptv-org__iptv__streams__cn.m3u",
+          "sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "byte_length": 63453,
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "transport": "public_contents_api_base64"
+        }
+      ],
+      "retrieval_limitations": [
+        {
+          "path": "README.md",
+          "error": "curl: (28) Operation timed out after 40001 milliseconds with 0 bytes received\r\n"
+        },
+        {
+          "path": "streams/cn.m3u",
+          "error": "curl: (28) Connection timed out after 40001 milliseconds\r\n"
+        }
+      ]
+    },
+    {
+      "repository": "best-fan/iptv-sources",
+      "default_branch": "main",
+      "head_sha": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+      "head_committed_at": "2026-12-08T22:00:45Z",
+      "checked_at_utc": "2026-12-09T07:21:49.067899+00:00",
+      "files": [
+        {
+          "upstream_path": "cn_all.m3u8",
+          "url": "https://api.github.com/repos/best-fan/iptv-sources/contents/cn_all.m3u8?ref=8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8",
+          "blob_sha": "5bdeca0bda46d53d253ff2d423989884d8a87d6b",
+          "local_path": ".work/continuation-20261209/upstream-current/best-fan__iptv-sources__cn_all.m3u8",
+          "sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "byte_length": 111515,
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "transport": "public_contents_api_base64"
+        },
+        {
+          "upstream_path": "cn_all_status.m3u8",
+          "url": "https://api.github.com/repos/best-fan/iptv-sources/contents/cn_all_status.m3u8?ref=8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8",
+          "blob_sha": "27fd75aec994832c1247408cfad3da1dccaffa16",
+          "local_path": ".work/continuation-20261209/upstream-current/best-fan__iptv-sources__cn_all_status.m3u8",
+          "sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "byte_length": 115437,
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "transport": "public_contents_api_base64"
+        }
+      ],
+      "retrieval_limitations": [
+        {
+          "path": "README.md",
+          "error": "curl: (28) Connection timed out after 40000 milliseconds\r\n"
+        },
+        {
+          "path": "cn_all.m3u8",
+          "error": "curl: (28) Connection timed out after 40001 milliseconds\r\n"
+        },
+        {
+          "path": "cn_all_status.m3u8",
+          "error": "curl: (28) Connection timed out after 40001 milliseconds\r\n"
+        },
+        {
+          "path": "cn_cctv.m3u8",
+          "error": "curl: (28) Connection timed out after 40000 milliseconds\r\n"
+        },
+        {
+          "path": "cn_cctv_status.m3u8",
+          "error": "curl: (28) Connection timed out after 40001 milliseconds\r\n"
+        },
+        {
+          "path": "cn_pay.m3u8",
+          "error": "curl: (28) Connection timed out after 40000 milliseconds\r\n"
+        },
+        {
+          "path": "cn_pay_status.m3u8",
+          "error": "curl: (28) Operation timed out after 40000 milliseconds with 0 bytes received\r\n"
+        },
+        {
+          "path": "cn_province.m3u8",
+          "error": "curl: (28) Operation timed out after 40000 milliseconds with 0 bytes received\r\n"
+        },
+        {
+          "path": "cn_province_status.m3u8",
+          "error": "curl: (28) Connection timed out after 40001 milliseconds\r\n"
+        }
+      ]
+    },
+    {
+      "repository": "Guovin/iptv-api",
+      "default_branch": "master",
+      "head_sha": "6ea026fd8522e3755f7197a77e21218c2f6a7514",
+      "head_committed_at": "2026-10-14T01:21:34Z",
+      "checked_at_utc": "2026-12-09T07:21:49.068866+00:00",
+      "files": [
+        {
+          "upstream_path": "README.md",
+          "url": "https://api.github.com/repos/Guovin/iptv-api/contents/README.md?ref=6ea026fd8522e3755f7197a77e21218c2f6a7514",
+          "upstream_commit": "6ea026fd8522e3755f7197a77e21218c2f6a7514",
+          "immutable_file_url": "https://github.com/Guovin/iptv-api/blob/6ea026fd8522e3755f7197a77e21218c2f6a7514/README.md",
+          "blob_sha": "6ccd4aec2a56b530b17791653c54482e38ff800f",
+          "local_path": ".work/continuation-20261209/upstream-current/Guovin__iptv-api__README.md",
+          "sha256": "9f5a02f6e24e2b096b716ff3f1500355832769f427c7941ccafa23231a247763",
+          "byte_length": 38588,
+          "fetched_at_utc": "2026-12-09T07:41:14.095601+00:00",
+          "transport": "public_contents_api_base64"
+        }
+      ],
+      "retrieval_limitations": [
+        {
+          "path": "README.md",
+          "error": "curl: (56) Recv failure: Connection was reset\r\n"
+        }
+      ]
+    },
+    {
+      "repository": "qist/tvbox",
+      "default_branch": "master",
+      "head_sha": "93d6e60ea322b30e7bcc357130529ef65fad1cf2",
+      "head_committed_at": "2026-12-09T07:09:29Z",
+      "checked_at_utc": "2026-12-09T07:21:49.069841+00:00",
+      "files": [
+        {
+          "upstream_path": "jsm.json",
+          "url": "https://api.github.com/repos/qist/tvbox/contents/jsm.json?ref=93d6e60ea322b30e7bcc357130529ef65fad1cf2",
+          "upstream_commit": "93d6e60ea322b30e7bcc357130529ef65fad1cf2",
+          "immutable_file_url": "https://github.com/qist/tvbox/blob/93d6e60ea322b30e7bcc357130529ef65fad1cf2/jsm.json",
+          "blob_sha": "698feb77d3787059be005fd7731edf2dbc465cc6",
+          "local_path": ".work/continuation-20261209/upstream-current/qist__tvbox__jsm.json",
+          "sha256": "60c2d5760913a8537369091fffa7b5baa32cc6c69bda9a732492632a45c8ac21",
+          "byte_length": 47903,
+          "fetched_at_utc": "2026-12-09T07:41:14.086798+00:00",
+          "transport": "public_contents_api_base64"
+        }
+      ],
+      "retrieval_limitations": [
+        {
+          "path": "README.md",
+          "error": "curl: (28) Connection timed out after 40001 milliseconds\r\n"
+        },
+        {
+          "path": "jsm.json",
+          "error": "curl: (28) Connection timed out after 40000 milliseconds\r\n"
+        }
+      ]
+    },
+    {
+      "repository": "puppet680/KVideo-config",
+      "default_branch": "main",
+      "head_sha": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+      "head_committed_at": "2026-12-09T02:18:31Z",
+      "checked_at_utc": "2026-12-09T07:21:49.070236+00:00",
+      "files": [
+        {
+          "upstream_path": "KVideo-config.json",
+          "url": "https://api.github.com/repos/puppet680/KVideo-config/contents/KVideo-config.json?ref=0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/KVideo-config.json",
+          "blob_sha": "6a459533f4b4d7eeab8be7964fc37383c29ada14",
+          "local_path": ".work/continuation-20261209/upstream-current/puppet680__KVideo-config__KVideo-config.json",
+          "sha256": "eb64c2f5f817f82c603776151a075bdcdd78f2e5ae4babf3871b859383101440",
+          "byte_length": 9488,
+          "fetched_at_utc": "2026-12-09T07:41:14.136994+00:00",
+          "transport": "public_contents_api_base64"
+        },
+        {
+          "upstream_path": "lite.json",
+          "url": "https://api.github.com/repos/puppet680/KVideo-config/contents/lite.json?ref=0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/lite.json",
+          "blob_sha": "a97e3cd339b1f408d1913cb946adf2c7e68fdc84",
+          "local_path": ".work/continuation-20261209/upstream-current/puppet680__KVideo-config__lite.json",
+          "sha256": "a394bcfa1cb8d63486b31e4d87b3516fb2a3e1dfea319918571087bc58d66525",
+          "byte_length": 3864,
+          "fetched_at_utc": "2026-12-09T07:41:13.835729+00:00",
+          "transport": "public_contents_api_base64"
+        }
+      ],
+      "retrieval_limitations": [
+        {
+          "path": "README.md",
+          "error": "curl: (28) Connection timed out after 40000 milliseconds\r\n"
+        },
+        {
+          "path": "KVideo-config.json",
+          "error": "curl: (28) Connection timed out after 40000 milliseconds\r\n"
+        },
+        {
+          "path": "lite.json",
+          "error": "curl: (28) Connection timed out after 40001 milliseconds\r\n"
+        }
+      ]
+    }
+  ],
+  "live": [
+    {
+      "config_line": 5,
+      "channel": "CCTV-1 综合",
+      "url_sha256": "966e482692413cd8de0929b1734d9b8b151eff2769d7e90fbe62cb03f404214b",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 25,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV1.cn@SD\",CCTV-1 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 25,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV1.cn@SD\",CCTV-1 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 12,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV1.cn@SD\" tvg-logo=\"https://i.imgur.com/TpA3cUl.png\" group-title=\"General\",CCTV-1 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 11,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-1\" tvg-name=\"CCTV-1\" tvg-logo=\"https://i.imgur.com/TpA3cUl.png\" group-title=\"📺央视频道\",CCTV-1"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 25,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 8,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 8,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 7,
+      "channel": "CCTV-2 财经",
+      "url_sha256": "430fad5ac5cf8af778e907c3120adcd26c374e2e692d8a3075846b8478da015c",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 29,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV2.cn@SD\",CCTV-2 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 29,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV2.cn@SD\",CCTV-2 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 50,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV2.cn@SD\",CCTV-2 (720p)"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 29,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 36,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 36,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 9,
+      "channel": "CCTV-3 综艺",
+      "url_sha256": "f83c190f8bc52f947ee70d18538e7f19b9055c27c65a1a799a06d3e4faa676bd",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 31,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV3.cn@SD\",CCTV-3 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 31,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV3.cn@SD\",CCTV-3 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 60,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV3.cn@SD\",CCTV-3 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 29,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-3\" tvg-name=\"CCTV-3\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-3.png\" group-title=\"📺央视频道\",CCTV-3"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 31,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 70,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 70,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 11,
+      "channel": "CCTV-4 中文国际（亚洲）",
+      "url_sha256": "03998edf801a34d9db30978b3aa42f057ed5ecdc7a80a3743bd25b36666e1c41",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 33,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV4Asia.cn@SD\",CCTV-4 Asia (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 33,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV4Asia.cn@SD\",CCTV-4 Asia (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 35,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-4\" tvg-name=\"CCTV-4\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-4.png\" group-title=\"📺央视频道\",CCTV-4"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 33,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 94,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 94,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 13,
+      "channel": "CCTV-4 中文国际（欧洲）",
+      "url_sha256": "e445a35bb2eefe17a3faf336b5c1b14d19969208f175369f17f423ee7ed03ab3",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 35,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV4Europe.cn@SD\",CCTV-4 Europe"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 35,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV4Europe.cn@SD\",CCTV-4 Europe"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 35,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 15,
+      "channel": "CCTV-5 体育",
+      "url_sha256": "74d9a96408b0281133f2d88b906b7e41d1ed7f0689df4f28f159ae62007f3a82",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 104,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"CCTV5[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV5.png\" group-title=\"央视频道\" response-time=\"120ms\",CCTV5"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 17,
+      "channel": "CCTV-5+ 体育赛事",
+      "url_sha256": "15a681e6f47f813c87feac96af5b3843abbb56e96198f16c076b25f90cab6f48",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 116,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"CCTV5[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV5.png\" group-title=\"央视频道\" response-time=\"120ms\",CCTV5+"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 19,
+      "channel": "CCTV-5+ 体育赛事",
+      "url_sha256": "3e287578ce6aae7a3cb18b82a7424f208ca55d96ccda9d9171264a941d1363c6",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 59,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-5+\" tvg-name=\"CCTV-5+\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-5+.png\" group-title=\"📺央视频道\",CCTV-5+"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 21,
+      "channel": "CCTV-6 电影",
+      "url_sha256": "08ffab0d4268240208961ab417b1cf70b1cdc5d69763c5bc4c2ae91a9fd9c2e6",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 67,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-6\" tvg-name=\"CCTV-6\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-6.png\" group-title=\"📺央视频道\",CCTV-6"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 23,
+      "channel": "CCTV-7 国防军事",
+      "url_sha256": "5f08c93ca779baa7d99d5d458233527707ceeb7c375dc59d3fc480bb1919c7d2",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 49,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV7.cn@SD\",CCTV-7 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 49,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV7.cn@SD\",CCTV-7 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 130,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV7.cn@SD\",CCTV-7 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 73,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-7\" tvg-name=\"CCTV-7\" tvg-logo=\"https://i.imgur.com/CKcPMQC.png\" group-title=\"📺央视频道\",CCTV-7"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 49,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 132,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 132,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 25,
+      "channel": "CCTV-8 电视剧",
+      "url_sha256": "e78ab0b887581da061f00e7d045903048ef848ab719c31b04714605c781d9cb0",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 51,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV8.cn@SD\",CCTV-8 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 51,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV8.cn@SD\",CCTV-8 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 138,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV8.cn@SD\",CCTV-8 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 89,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-8\" tvg-name=\"CCTV-8\" tvg-logo=\"https://i.imgur.com/GyHaZ8X.png\" group-title=\"📺央视频道\",CCTV-8"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 51,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 146,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 146,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 27,
+      "channel": "CCTV-8K（1080p转播）",
+      "url_sha256": "da88c9f419e7045bf374d6cdf4a41c02186f2f203af755de3aa6acd664e4735a",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 53,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV8K.cn@HD\",CCTV-8K (1080p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 53,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV8K.cn@HD\",CCTV-8K (1080p)"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 53,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 29,
+      "channel": "CCTV-9 纪录",
+      "url_sha256": "8d84a308bd465b7f95e368fb9275873229423684cf3617f3629eeffa43a749cc",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 97,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-9\" tvg-name=\"CCTV-9\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-9.png\" group-title=\"📺央视频道\",CCTV-9"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 31,
+      "channel": "CCTV-10 科教",
+      "url_sha256": "f9a3da70b56c6e611f0e62ae687952fff0651cf3714d65e3663f08230d5d3407",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 57,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV10.cn@SD\",CCTV-10 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 57,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV10.cn@SD\",CCTV-10 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 176,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV10.cn@SD\",CCTV-10 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 105,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-10\" tvg-name=\"CCTV-10\" tvg-logo=\"https://i.imgur.com/sSSO7UD.png\" group-title=\"📺央视频道\",CCTV-10"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 57,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 162,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 162,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 33,
+      "channel": "CCTV-11 戏曲",
+      "url_sha256": "b8c7e96959f1ec3eafdd8e900d1d73454af6a891cfea19f0972ca9ed1e0ba015",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 62,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV11.cn@SD\",CCTV-11 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 62,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV11.cn@SD\",CCTV-11 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 184,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"CCTV11[720][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV11.png\" group-title=\"央视频道\" response-time=\"120ms\",CCTV11"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 113,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-11\" tvg-name=\"CCTV-11\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-11.png\" group-title=\"📺央视频道\",CCTV-11"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 62,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 180,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 180,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 35,
+      "channel": "CCTV-12 社会与法",
+      "url_sha256": "0c72b109e7ced934f5a7eddea0e86ab0e0786d55572ab750f547e8c96343f7ee",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 64,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV12.cn@SD\",CCTV-12 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 64,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV12.cn@SD\",CCTV-12 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 222,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV12.cn@SD\",CCTV-12 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 127,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-12\" tvg-name=\"CCTV-12\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-12.png\" group-title=\"📺央视频道\",CCTV-12"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 64,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 214,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 214,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 37,
+      "channel": "CCTV-13 新闻",
+      "url_sha256": "130e0c59fdddae41eda52fc016fb9d4c243ae86c00d4334f767f2e4673ce32c2",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 68,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV13.cn@SD\",CCTV-13 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 68,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV13.cn@SD\",CCTV-13 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 240,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV13.cn@SD\" tvg-logo=\"https://i.imgur.com/6MTar6J.png\" group-title=\"News\",CCTV-13 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 137,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-13\" tvg-name=\"CCTV-13\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-13.png\" group-title=\"📺央视频道\",CCTV-13"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 68,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 224,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 224,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 39,
+      "channel": "CCTV-14 少儿",
+      "url_sha256": "c88f2f38177919959eb5f4bd806a53ba76a34321815de573ca4924d7a9c336f3",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 70,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV14.cn@HD\",CCTV-14 (1080p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 70,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV14.cn@HD\",CCTV-14 (1080p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 260,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV14.cn@HD\",CCTV-14 (1080p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 149,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-14\" tvg-name=\"CCTV-14\" tvg-logo=\"https://i.imgur.com/c5SXW7i.png\" group-title=\"📺央视频道\",CCTV-14"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 70,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 256,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 256,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 41,
+      "channel": "CCTV-15 音乐",
+      "url_sha256": "f7544fccf78d123ae4063776153e363c8496b451f806180719713f914cfb23a6",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 72,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV15.cn@SD\",CCTV-15 (720p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 72,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV15.cn@SD\",CCTV-15 (720p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 280,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV15.cn@SD\",CCTV-15 (720p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 157,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-15\" tvg-name=\"CCTV-15\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/CCTV-15.png\" group-title=\"📺央视频道\",CCTV-15"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 72,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 280,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 280,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 43,
+      "channel": "CCTV-16 奥林匹克",
+      "url_sha256": "fc960b6562477539828baa8214b0c5c6bdd27b75091ba77b888c4b3efedf4d3b",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 74,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV16.cn@HD\",CCTV-16 (1080p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 74,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV16.cn@HD\",CCTV-16 (1080p)"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 74,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 45,
+      "channel": "CCTV-17 农业农村",
+      "url_sha256": "a5f161c724413ef20c35179b9aa69c9b9d2ce2db59db9513c1b0c4f687fdd70c",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/iptv-cn.txt",
+          "line": 76,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV17.cn@HD\",CCTV-17 (1080p)"
+        },
+        {
+          "local_path": ".work/research/live-expansion-iptvorg.m3u",
+          "line": 76,
+          "repository": "https://github.com/iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV17.cn@HD\",CCTV-17 (1080p)"
+        },
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 306,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV17.cn@HD\",CCTV-17 (1080p)"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 175,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"CCTV-17\" tvg-name=\"CCTV-17\" tvg-logo=\"https://i.imgur.com/jSQURxS.png\" group-title=\"📺央视频道\",CCTV-17"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "iptv-org/iptv",
+          "upstream_path": "streams/cn.m3u",
+          "upstream_commit": "5cdd13c1378055e670173ec51acca51fba784685",
+          "line": 76,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "9c007d6af4c3a8d3c8151565cfdb88638d40b7b895ae5e62654a1fdfdbd28651",
+          "fetched_at_utc": "2026-12-09T07:41:14.013729+00:00",
+          "immutable_file_url": "https://github.com/iptv-org/iptv/blob/5cdd13c1378055e670173ec51acca51fba784685/streams/cn.m3u"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 310,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 310,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 47,
+      "channel": "东南卫视",
+      "url_sha256": "fef82bb00e54ec25dfd490806b0e2613c106ac300929839ad95dc5e17a14c350",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 532,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"东南卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/东南卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",东南卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 654,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 654,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 49,
+      "channel": "内蒙古卫视",
+      "url_sha256": "8e587a98603bd2a1b006f87edd192d31f4f71611c89f3c76c1b91a073a943f7b",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 596,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"内蒙古卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/内蒙古卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",内蒙古卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 736,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 736,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 51,
+      "channel": "内蒙古卫视",
+      "url_sha256": "63be1bf3bc77998f88f8342aa679c49edfaaddfda2d076a40a33de0e0c0fc56a",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 598,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"内蒙古卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/内蒙古卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",内蒙古卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 734,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 734,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 53,
+      "channel": "内蒙古卫视",
+      "url_sha256": "e52520b35db45293401a046dafb7a7afce35abeb4874491eb2ac38451d7871aa",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 604,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"内蒙古卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/内蒙古卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",内蒙古卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 746,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 746,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 55,
+      "channel": "天津卫视",
+      "url_sha256": "466dbdec29039a7d6dfd0aea8950292c258acfadff60edd9865f017710ad017b",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 354,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"天津卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/天津卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",天津卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 57,
+      "channel": "天津卫视",
+      "url_sha256": "862e99aa17d715e9b658656b01d1d439671c55a19a5b4842ec7ce724b48efa7f",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 356,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"天津卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/天津卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",天津卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 59,
+      "channel": "宁夏卫视",
+      "url_sha256": "df9dadc913bdee1e74b435956fcd907606e50e175d72c2d0cecfe2230c5d6f5b",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 618,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"宁夏卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/宁夏卫视.png\" group-title=\"卫视频道\" response-time=\"19ms\",宁夏卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 61,
+      "channel": "安徽卫视",
+      "url_sha256": "4e2595056b269fc68e458d6651ce6f6b9813b7038f2844a1a14d1debf900ffad",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 370,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"安徽卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/安徽卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",安徽卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 63,
+      "channel": "安徽卫视",
+      "url_sha256": "1c23d038c207a60bb1b66dd0e1f515a3d871e8cf792ba52761c56f1422cfc954",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 372,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"安徽卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/安徽卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",安徽卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 65,
+      "channel": "山东卫视",
+      "url_sha256": "f4736922987ecd661bfeb70dde4296c59f6cf9df42e23162497d5ed1c6f22870",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 386,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"山东卫视[720][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/山东卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",山东卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 432,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 432,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 67,
+      "channel": "河南卫视",
+      "url_sha256": "eb09c933a1e24ef8e9b41c17d2fd391998c17129582e724e41202d41f2af4d15",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 470,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"河南卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/河南卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",河南卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 548,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 548,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 69,
+      "channel": "浙江卫视",
+      "url_sha256": "008dcc95034ee401241c3f4f04a06c6a1111e3d50de6299bf277f09934337105",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 476,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"浙江卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/浙江卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",浙江卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 71,
+      "channel": "湖南卫视",
+      "url_sha256": "4ef6ad3c22e8c65fe6c749eb285e676b8ea974e307832fa8d4d400a7acff7512",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 299,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"湖南卫视\" tvg-name=\"湖南卫视\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/湖南卫视.png\" group-title=\"📡卫视频道\",湖南卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 73,
+      "channel": "甘肃卫视",
+      "url_sha256": "7f9724ec7f728d99cf42c7fdfef636f0db75ac02da6a2fb3ddab144c18fd668a",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 664,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"甘肃卫视[720][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/甘肃卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",甘肃卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 824,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 824,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 75,
+      "channel": "甘肃卫视",
+      "url_sha256": "1195a7473880f420c53f8cea58e3c185865812745ce727d31e452fe1a696f368",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 672,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"甘肃卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/甘肃卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",甘肃卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 834,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 834,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 77,
+      "channel": "陕西卫视",
+      "url_sha256": "a30084051484623094f4a8141f6f0be56267bd21d0efc407d9224fd77168cb83",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 660,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"陕西卫视[404][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/陕西卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",陕西卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 816,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 816,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 79,
+      "channel": "四川卫视",
+      "url_sha256": "c17096ad1dbd8c327586a50fff37c4c0fda14028ccd9efcb2444aeefe191d625",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 340,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"四川卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/四川卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",四川卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 378,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 378,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 81,
+      "channel": "四川卫视",
+      "url_sha256": "17d27a888cd73a519bdd454699c1638c57a19d957d99b82e23752743bb1752ed",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 338,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"四川卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/四川卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",四川卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 83,
+      "channel": "广东卫视",
+      "url_sha256": "c6850ee3e966779acc9e05022b0c3ffdcfd1292250d871cfe5e6d5f988079a1c",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 394,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"广东卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/广东卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",广东卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 442,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 442,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 85,
+      "channel": "北京卫视",
+      "url_sha256": "d271335ae8fc5cd20d3afec21614cad5f2f10bf05c009309b35c2390ec9d2fdd",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 322,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"北京卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/北京卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",北京卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 87,
+      "channel": "广东卫视",
+      "url_sha256": "03f0a4a912ab85a4e1988a4bc394e6693979a4a536432f94e01725d1f791e54c",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 396,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"广东卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/广东卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",广东卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 89,
+      "channel": "江苏卫视",
+      "url_sha256": "65e21a37a6d41e11548073d65e37e353739a29801ad6b32cfe4cc1d19efa43e5",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 426,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"江苏卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/江苏卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",江苏卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 490,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 490,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 91,
+      "channel": "江苏卫视",
+      "url_sha256": "bcc2e5efbc6e7582e7c5f5cf1feb36851c7e8dfa417ae2c49bbfdd333f511ab9",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 428,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"江苏卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/江苏卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",江苏卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 93,
+      "channel": "河北卫视",
+      "url_sha256": "7c75a799471e0050de7d2204ec81378f028b25469efc090a9b461f73eb25aea4",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 452,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"河北卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/河北卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",河北卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 528,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 528,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 95,
+      "channel": "深圳卫视",
+      "url_sha256": "856378076cfc7a4bfb9a87f920e22e9d435b297308696c2a0e30614367a5505c",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 492,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"深圳卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/深圳卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",深圳卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 590,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 590,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 97,
+      "channel": "河北卫视",
+      "url_sha256": "e42d4e9c0f05411dc216fdab80c6913393fc1d50382708e89533b32736335f72",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 454,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"河北卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/河北卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",河北卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 532,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 532,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 99,
+      "channel": "湖北卫视",
+      "url_sha256": "6d05a7dfad9c1230c60ea1e9c5310871c11e2051610b2d6eacd6554be796967d",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 496,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"湖北卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/湖北卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",湖北卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 101,
+      "channel": "辽宁卫视",
+      "url_sha256": "a8a5a7a3582627b35405b08e8702f5cf0cf50d46480f9f789c687d6ed64e1706",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 546,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"辽宁卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/辽宁卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",辽宁卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 682,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 682,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 103,
+      "channel": "湖北卫视",
+      "url_sha256": "36a1d51de2c54255a8e72b0e83e6dd1356f61f6e7d087c4a80ee5bc982aed42c",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 498,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"湖北卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/湖北卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",湖北卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 594,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 594,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 105,
+      "channel": "重庆卫视",
+      "url_sha256": "651296eb5e7bee1922e7b2e513c05320a2b645fcb3d43626e6aefa9e9cefb4b0",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 558,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"重庆卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/重庆卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",重庆卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 696,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 696,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 107,
+      "channel": "重庆卫视",
+      "url_sha256": "6f70ff1068394be9c644d2bd553c60e8a105c07d36d2b2684770f1a37c59df07",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 562,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"重庆卫视[576][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/重庆卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",重庆卫视"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 704,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 704,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 109,
+      "channel": "辽宁卫视",
+      "url_sha256": "23262c056ad97c0c16433d6621a0d15042cf9159ccf1d25911512a51f80dae92",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 550,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"辽宁卫视[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/辽宁卫视.png\" group-title=\"卫视频道\" response-time=\"120ms\",辽宁卫视"
+        },
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 435,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"辽宁卫视\" tvg-name=\"辽宁卫视\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/辽宁卫视.png\" group-title=\"📡卫视频道\",辽宁卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 111,
+      "channel": "北京卫视",
+      "url_sha256": "8fd3bc02fb89a722cc80cf20c8a6f054e3ee9154112849fdef82cf2ed3426d94",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 305,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"北京卫视\" tvg-name=\"北京卫视\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/北京卫视.png\" group-title=\"📡卫视频道\",北京卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 113,
+      "channel": "东方卫视",
+      "url_sha256": "d3c8acca1d6ede1a706a05e91e2668899deb08e23aa60869ca4d38263aba5e64",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 343,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"东方卫视\" tvg-name=\"东方卫视\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/东方卫视.png\" group-title=\"📡卫视频道\",东方卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 115,
+      "channel": "东方卫视",
+      "url_sha256": "74fe65dfcf9ab9b3c4d75b6dacbee60b5d97a5b347c8d160b5ff9087c4d7663a",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 345,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"东方卫视\" tvg-name=\"东方卫视\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/东方卫视.png\" group-title=\"📡卫视频道\",东方卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 117,
+      "channel": "深圳卫视",
+      "url_sha256": "324739df38d5dcc5befb85509bc4b1d5423dadf98982ec69aa7c41bb0f66a370",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/guovin-ipv4.txt",
+          "line": 513,
+          "repository": "https://github.com/Guovin/iptv-api",
+          "upstream_path": null,
+          "snapshot_sha256": "7b6f299f36c3a45312ccc24140905994eeeed8d2b756ab43a4f70c8e68cc7535",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-id=\"深圳卫视\" tvg-name=\"深圳卫视\" tvg-logo=\"https://www.xn--rgv465a.top/tvlogo/深圳卫视.png\" group-title=\"📡卫视频道\",深圳卫视"
+        }
+      ],
+      "current_snapshot_matches": [],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 119,
+      "channel": "CCTV-2 财经",
+      "url_sha256": "9e65d0866a2bfee7d5ee618b1b1d84b223ace8ac0b5ea7e87b353c4090e02e70",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 36,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"CCTV2[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV2.png\" group-title=\"央视频道\" response-time=\"120ms\",CCTV2"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 40,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 40,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "config_line": 121,
+      "channel": "CCTV-4 中文国际（亚洲）",
+      "url_sha256": "d571f311202251e6f95c3aa3054a184d56b8e9f3dcca380c4ad74add80a51501",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/bestfan-current.txt",
+          "line": 82,
+          "repository": "https://github.com/best-fan/iptv-sources",
+          "upstream_path": null,
+          "snapshot_sha256": "600725cc8af1395d5e423bccf3c824066b7db015ec48cc9cd8545699474dc25b",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": "#EXTINF:-1 tvg-name=\"CCTV4[1080][S]\" tvg-logo=\"https://gitee.com/mytv-android/myTVlogo/raw/main/img/CCTV4.png\" group-title=\"央视频道\" response-time=\"120ms\",CCTV4"
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 78,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "7c2ddac770cbf9d055ae1453bab37451b5297e480fb3e7e8625b08705a5221ca",
+          "fetched_at_utc": "2026-12-09T07:41:14.122785+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all.m3u8"
+        },
+        {
+          "repository": "best-fan/iptv-sources",
+          "upstream_path": "cn_all_status.m3u8",
+          "upstream_commit": "8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59",
+          "line": 78,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "67488b067dfe039e3716253f342ff1ab2f86dae5f522560373280e2384359bd0",
+          "fetched_at_utc": "2026-12-09T07:41:14.152884+00:00",
+          "immutable_file_url": "https://github.com/best-fan/iptv-sources/blob/8f6f2357f7cf7aa7a32b3c77cb6a9c0d4f872a59/cn_all_status.m3u8"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    }
+  ],
+  "vod": [
+    {
+      "source_id": "native_ffzy",
+      "endpoint_sha256": "ae181e1d20cffae08449323513843e76802a5c4b05ef25234c38154ac26d7a95",
+      "configured_origin_repository": "https://github.com/qist/tvbox",
+      "historical_status": "saved_snapshot_exact_match",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/qist-current.txt",
+          "line": 136,
+          "repository": "https://github.com/qist/tvbox",
+          "upstream_path": "jsm.json",
+          "snapshot_sha256": "7fc1db6210fd2bbe11ee3f4247b18397cfa1a4693ceb5f38e65c5ef58e6cdcfa",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": null
+        },
+        {
+          "local_path": ".work/research/qist.txt",
+          "line": 136,
+          "repository": "https://github.com/qist/tvbox",
+          "upstream_path": "jsm.json",
+          "snapshot_sha256": "7fc1db6210fd2bbe11ee3f4247b18397cfa1a4693ceb5f38e65c5ef58e6cdcfa",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": null
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "qist/tvbox",
+          "upstream_path": "jsm.json",
+          "upstream_commit": "93d6e60ea322b30e7bcc357130529ef65fad1cf2",
+          "line": 136,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "60c2d5760913a8537369091fffa7b5baa32cc6c69bda9a732492632a45c8ac21",
+          "fetched_at_utc": "2026-12-09T07:41:14.086798+00:00",
+          "immutable_file_url": "https://github.com/qist/tvbox/blob/93d6e60ea322b30e7bcc357130529ef65fad1cf2/jsm.json"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "source_id": "native_bdzy",
+      "endpoint_sha256": "59763684b36e6f2c4e1df595129013a0440d8216111168668edea79d7cf259ba",
+      "configured_origin_repository": "https://github.com/qist/tvbox",
+      "historical_status": "saved_snapshot_normalized_endpoint_match",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/qist-current.txt",
+          "line": 146,
+          "repository": "https://github.com/qist/tvbox",
+          "upstream_path": "jsm.json",
+          "snapshot_sha256": "7fc1db6210fd2bbe11ee3f4247b18397cfa1a4693ceb5f38e65c5ef58e6cdcfa",
+          "match_kind": "endpoint_after_removing_ac_list",
+          "upstream_url": "https://api.apibdzy.com/api.php/provide/vod?ac=list",
+          "upstream_commit": null
+        },
+        {
+          "local_path": ".work/research/qist.txt",
+          "line": 146,
+          "repository": "https://github.com/qist/tvbox",
+          "upstream_path": "jsm.json",
+          "snapshot_sha256": "7fc1db6210fd2bbe11ee3f4247b18397cfa1a4693ceb5f38e65c5ef58e6cdcfa",
+          "match_kind": "endpoint_after_removing_ac_list",
+          "upstream_url": "https://api.apibdzy.com/api.php/provide/vod?ac=list",
+          "upstream_commit": null
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "qist/tvbox",
+          "upstream_path": "jsm.json",
+          "upstream_commit": "93d6e60ea322b30e7bcc357130529ef65fad1cf2",
+          "line": 146,
+          "match_kind": "endpoint_after_removing_ac_list",
+          "snapshot_sha256": "60c2d5760913a8537369091fffa7b5baa32cc6c69bda9a732492632a45c8ac21",
+          "fetched_at_utc": "2026-12-09T07:41:14.086798+00:00",
+          "immutable_file_url": "https://github.com/qist/tvbox/blob/93d6e60ea322b30e7bcc357130529ef65fad1cf2/jsm.json"
+        },
+        {
+          "repository": "puppet680/KVideo-config",
+          "upstream_path": "KVideo-config.json",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "line": 187,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "eb64c2f5f817f82c603776151a075bdcdd78f2e5ae4babf3871b859383101440",
+          "fetched_at_utc": "2026-12-09T07:41:14.136994+00:00",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/KVideo-config.json"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "source_id": "native_modu",
+      "endpoint_sha256": "5ffb6e9a093b753fce7a7f98525bcd1713c38d3e1f70173f0ad50d45c463f5ef",
+      "configured_origin_repository": "https://github.com/puppet680/KVideo-config",
+      "historical_status": "saved_snapshot_exact_match",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/vod-expansion-origin-KVideo-lite.json",
+          "line": 125,
+          "repository": "https://github.com/puppet680/KVideo-config",
+          "upstream_path": "lite.json",
+          "snapshot_sha256": "9bf4e4617ca271a56aaf2a672ec0e6efae45982c6d803f136f0ff6946c760086",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": null
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "puppet680/KVideo-config",
+          "upstream_path": "KVideo-config.json",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "line": 75,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "eb64c2f5f817f82c603776151a075bdcdd78f2e5ae4babf3871b859383101440",
+          "fetched_at_utc": "2026-12-09T07:41:14.136994+00:00",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/KVideo-config.json"
+        },
+        {
+          "repository": "puppet680/KVideo-config",
+          "upstream_path": "lite.json",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "line": 125,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "a394bcfa1cb8d63486b31e4d87b3516fb2a3e1dfea319918571087bc58d66525",
+          "fetched_at_utc": "2026-12-09T07:41:13.835729+00:00",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/lite.json"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "source_id": "native_uku",
+      "endpoint_sha256": "e07039e4e83284f3640a69f59b50535c73567e3168aa31ce08454f1c746a0b44",
+      "configured_origin_repository": "https://github.com/puppet680/KVideo-config",
+      "historical_status": "saved_snapshot_exact_match",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/vod-expansion-origin-KVideo-lite.json",
+          "line": 77,
+          "repository": "https://github.com/puppet680/KVideo-config",
+          "upstream_path": "lite.json",
+          "snapshot_sha256": "9bf4e4617ca271a56aaf2a672ec0e6efae45982c6d803f136f0ff6946c760086",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": null
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "puppet680/KVideo-config",
+          "upstream_path": "KVideo-config.json",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "line": 145,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "eb64c2f5f817f82c603776151a075bdcdd78f2e5ae4babf3871b859383101440",
+          "fetched_at_utc": "2026-12-09T07:41:14.136994+00:00",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/KVideo-config.json"
+        },
+        {
+          "repository": "puppet680/KVideo-config",
+          "upstream_path": "lite.json",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "line": 77,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "a394bcfa1cb8d63486b31e4d87b3516fb2a3e1dfea319918571087bc58d66525",
+          "fetched_at_utc": "2026-12-09T07:41:13.835729+00:00",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/lite.json"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    },
+    {
+      "source_id": "native_zuida",
+      "endpoint_sha256": "2d16563dc730c0419ec3e0183762abaabe9dc126094e6f25d5b459d2d6311bb9",
+      "configured_origin_repository": "https://github.com/puppet680/KVideo-config",
+      "historical_status": "saved_snapshot_exact_match",
+      "historical_matches": [
+        {
+          "local_path": ".work/research/vod-expansion-origin-KVideo-lite.json",
+          "line": 133,
+          "repository": "https://github.com/puppet680/KVideo-config",
+          "upstream_path": "lite.json",
+          "snapshot_sha256": "9bf4e4617ca271a56aaf2a672ec0e6efae45982c6d803f136f0ff6946c760086",
+          "match_kind": "exact_url",
+          "upstream_commit": null,
+          "preceding_metadata": null
+        }
+      ],
+      "current_snapshot_matches": [
+        {
+          "repository": "puppet680/KVideo-config",
+          "upstream_path": "KVideo-config.json",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "line": 96,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "eb64c2f5f817f82c603776151a075bdcdd78f2e5ae4babf3871b859383101440",
+          "fetched_at_utc": "2026-12-09T07:41:14.136994+00:00",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/KVideo-config.json"
+        },
+        {
+          "repository": "puppet680/KVideo-config",
+          "upstream_path": "lite.json",
+          "upstream_commit": "0bd832570f8712ae2a1edfeac13e815540bf5ae0",
+          "line": 133,
+          "match_kind": "exact_url",
+          "snapshot_sha256": "a394bcfa1cb8d63486b31e4d87b3516fb2a3e1dfea319918571087bc58d66525",
+          "fetched_at_utc": "2026-12-09T07:41:13.835729+00:00",
+          "immutable_file_url": "https://github.com/puppet680/KVideo-config/blob/0bd832570f8712ae2a1edfeac13e815540bf5ae0/lite.json"
+        }
+      ],
+      "media_operator": "unknown",
+      "redistribution_authorization": "not_recorded"
+    }
+  ]
+}

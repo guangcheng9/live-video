@@ -1,0 +1,43 @@
+{
+  "retrieved_between_local": [
+    "2026-12-09T15:12:14+08:00",
+    "2026-12-09T15:12:16+08:00"
+  ],
+  "base_url": "https://guangcheng9.github.io/live-video/",
+  "release_id": "20261209T044902Z-977d2309",
+  "generated_at": "2026-12-09T04:49:36Z",
+  "box_sites": [
+    {
+      "key": "native_bdzy__native_bdzy",
+      "name": "百度 · 原生点播"
+    },
+    {
+      "key": "native_ffzy__native_ffzy",
+      "name": "非凡 · 原生点播"
+    }
+  ],
+  "live_group_count": 1,
+  "health_exported": {
+    "depot_entries": 3,
+    "m3u_lines": 14,
+    "unified_sites": 2
+  },
+  "health_summary": {
+    "channels_total": 18,
+    "lines_eligible": 14,
+    "lines_total": 25,
+    "media_checked": 8,
+    "media_pass": 7,
+    "skipped": 9,
+    "sources_failed": 0,
+    "sources_total": 8,
+    "sources_valid": 6
+  },
+  "files_sha256": {
+    "current.json": "8748b26d0b03cf459c215dfc0f4f4d91082c55e4456f633555084e54ae4d37d6",
+    "box.json": "adab3675ebf0d773d68bc6c862971990afa0ebaf5614e39ad68bd399c03b02fe",
+    "health.json": "35fabaf277f92c9d5f601ce7700f8f4fa45aef02ab0425d3308ca0c1a1f0c9f4"
+  },
+  "scope": "Read-only fetch of current.json, box.json and health.json; no M3U byte comparison or terminal playback.",
+  "local_task_published": false
+}

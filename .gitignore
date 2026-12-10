@@ -8,3 +8,5 @@ dist/
 state-artifact/
 .env
 tests/tmp*/
+.playwright-cli/
+output/playwright/

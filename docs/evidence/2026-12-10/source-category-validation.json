@@ -1,0 +1,535 @@
+{
+  "date": "2026-12-10",
+  "network": "local-public",
+  "generated_at": "2026-12-10T01:46:41+00:00",
+  "snapshots_revalidated_at": "2026-12-10T01:49:44+00:00",
+  "source_catalog_sha256": "c31f39c64717bd173763b96c659640549a1f0f0119c7e2c37d5e925af271bc48",
+  "directory_entries": 162,
+  "summary": {
+    "aggregator": {
+      "total": 3086,
+      "eligible": 3077,
+      "rejected": 9
+    },
+    "automatic": {
+      "total": 53,
+      "eligible": 32,
+      "rejected": 21
+    }
+  },
+  "kind_counts": {
+    "aggregator": {
+      "config": 50,
+      "plugin": 2784,
+      "api": 136,
+      "live": 107
+    },
+    "automatic": {
+      "api": 1,
+      "live": 31
+    }
+  },
+  "exports": {
+    "aggregator_depot_entries": 51,
+    "aggregator_live_playlists": 81,
+    "automatic_vod_sites": 1,
+    "automatic_live_lines": 31
+  },
+  "rejections": [
+    {
+      "id": "aggregator-live_playlist-014",
+      "name": "develop202",
+      "category": "aggregator",
+      "reason": "no_valid_public_http_streams；no_valid_public_http_streams",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-035",
+      "name": "央视频",
+      "category": "aggregator",
+      "reason": "no_valid_public_http_streams；no_valid_public_http_streams",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-036",
+      "name": "咪咕",
+      "category": "aggregator",
+      "reason": "no_valid_public_http_streams；no_valid_public_http_streams",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-060",
+      "name": "裤佬TikTok直播",
+      "category": "aggregator",
+      "reason": "'gb18030' codec can't decode byte 0xb0 in position 149: illegal multibyte sequence；server_error",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-085",
+      "name": "尘墨",
+      "category": "aggregator",
+      "reason": "no_valid_public_http_streams；fetch_timeout",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-086",
+      "name": "音乐所",
+      "category": "aggregator",
+      "reason": "'gb18030' codec can't decode byte 0x80 in position 37: illegal multibyte sequence；fetch_timeout",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-093",
+      "name": "全球",
+      "category": "aggregator",
+      "reason": "no_valid_public_http_streams；html_instead_of_playlist",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-099",
+      "name": "综合直播2线",
+      "category": "aggregator",
+      "reason": "no_valid_public_http_streams；no_valid_public_http_streams",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "aggregator-live_playlist-101",
+      "name": "裤佬YY直播",
+      "category": "aggregator",
+      "reason": "'gb18030' codec can't decode byte 0x8f in position 84: illegal multibyte sequence；dns_failed",
+      "admission": {
+        "eligible": false,
+        "reason": "配置未完整解析或结构校验未通过",
+        "required_stages": [
+          "config"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-fc2c4ceb95d7",
+      "name": "U酷资源風",
+      "category": "automatic",
+      "reason": "fetch_timeout",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/catalog/search/detail/resolve/media/decode",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-72213f248d9e",
+      "name": "金蝉采集",
+      "category": "automatic",
+      "reason": "dns_failed",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/catalog/search/detail/resolve/media/decode",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-c67008c6c182",
+      "name": "小绵阳采集",
+      "category": "automatic",
+      "reason": "fetch_timeout",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/catalog/search/detail/resolve/media/decode",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-3b0a8bf2221c",
+      "name": "黑木耳",
+      "category": "automatic",
+      "reason": "host_not_allowed",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/catalog/search/detail/resolve/media/decode",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-16fa88cc2e16",
+      "name": "旺旺",
+      "category": "automatic",
+      "reason": "fetch_timeout",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/catalog/search/detail/resolve/media/decode",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-51320fd4570a",
+      "name": "快车",
+      "category": "automatic",
+      "reason": "fetch_timeout",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/catalog/search/detail/resolve/media/decode",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-6366f2d68858",
+      "name": "量子资源",
+      "category": "automatic",
+      "reason": "connection_failed",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/catalog/search/detail/resolve/media/decode",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_api-b36cb234dc3d",
+      "name": "-爱奇艺-",
+      "category": "automatic",
+      "reason": "待本轮访问与播放验证",
+      "admission": {
+        "eligible": false,
+        "reason": "缺少检测：decode；检测未通过：media",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "qist_reference",
+      "name": "qist · 完整点播配置",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "自动获取项尚未提供逐站访问和播放证据",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "gao_reference",
+      "name": "高天流云 · 存量点播配置",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "自动获取项尚未提供逐站访问和播放证据",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_manifest-75c3be7c97a9",
+      "name": "KVideo lite · API 清单",
+      "category": "automatic",
+      "reason": "config_top_level_must_be_object",
+      "admission": {
+        "eligible": false,
+        "reason": "自动获取项尚未提供逐站访问和播放证据",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "vod_manifest-f3f1774257ca",
+      "name": "noimank · 多仓索引",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "自动获取项尚未提供逐站访问和播放证据",
+        "required_stages": [
+          "config",
+          "catalog",
+          "search",
+          "detail",
+          "resolve",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "live_playlist-1f01b6a17dbb",
+      "name": "IPTV-org · Andorra",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "缺少检测：reachability/media/decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "live_playlist-354fb97c2e3e",
+      "name": "IPTV-org · Luxembourg",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "缺少检测：reachability/media/decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "live_playlist-fdf722a53006",
+      "name": "国内频道 · 人工核对",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "缺少检测：reachability/media/decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "live_playlist-8ce3f585c8f8",
+      "name": "IPTV-org · 国内基础频道",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "缺少检测：reachability/media/decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "live_playlist-024a415426d0",
+      "name": "best-fan · 国内大表",
+      "category": "automatic",
+      "reason": "配置可访问；成员尚未逐条通过媒体与解码，暂不纳入。",
+      "admission": {
+        "eligible": false,
+        "reason": "缺少检测：reachability/media/decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "live_playlist-93c01380e4ae",
+      "name": "Guovin · 历史 IPv4 输出",
+      "category": "automatic",
+      "reason": "http_error",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/reachability/media/decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "live_playlist-9a74cdaf2eba",
+      "name": "fanmingming · 历史清单",
+      "category": "automatic",
+      "reason": "fetch_timeout",
+      "admission": {
+        "eligible": false,
+        "reason": "本轮检测未通过；缺少检测：config/reachability/media/decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "ln_40830c0e2e5429d8907f5104",
+      "name": "河南卫视",
+      "category": "automatic",
+      "reason": "待本轮访问与播放验证",
+      "admission": {
+        "eligible": false,
+        "reason": "检测未通过：decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    },
+    {
+      "id": "ln_b8d39475bef78329f16d38df",
+      "name": "内蒙古卫视",
+      "category": "automatic",
+      "reason": "待本轮访问与播放验证",
+      "admission": {
+        "eligible": false,
+        "reason": "检测未通过：decode",
+        "required_stages": [
+          "config",
+          "reachability",
+          "media",
+          "decode"
+        ]
+      }
+    }
+  ],
+  "playback_scope": "有限样本，约1秒短解码；未进行电视端及长时间播放。",
+  "local_artifacts": {
+    "report": ".work\\source-review-20261209\\final-report\\index.html",
+    "catalog": ".work\\source-review-20261209\\final-report\\source-catalog.json",
+    "depot": ".work\\source-review-20261209\\final-report\\depot.json"
+  }
+}

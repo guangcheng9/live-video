@@ -39,6 +39,29 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(item["media_allowed_ports"], [80, 443])
         self.assertEqual(item["network_profiles"], ["local-public"])
         self.assertEqual(registry["policy"]["health"]["fail_threshold"], 3)
+        self.assertEqual(item["source_category"], "automatic")
+        self.assertEqual(item["source_origin"], item["url"])
+
+    def test_source_categories_and_aggregator_origin_are_validated(self):
+        item = self.load_source(source(source_category="aggregator"))["sources"][0]
+        self.assertEqual(item["source_origin"], "https://0.12yue.de5.net/")
+        for changes in ({"source_category": "both"}, {"source_category": []},
+                        {"source_category": "aggregator", "source_origin": "https://other.example/"},
+                        {"source_origin": "https://example.org/?token=private"},
+                        {"source_origin": "javascript:alert(1)"}, {"source_origin": None}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.load_source(source(**changes))
+
+    def test_duplicate_endpoints_prefer_aggregator_regardless_of_priority_and_order(self):
+        automatic = source(id="auto_source", url="https://example.org/live.m3u/", priority=100)
+        aggregator = source(id="aggregator_source", source_category="aggregator", priority=1)
+        for entries in ([automatic, aggregator], [aggregator, automatic]):
+            self.write("sources.yaml", {"schema_version": 1, "sources": entries})
+            value = load_registry(self.directory)
+            self.assertEqual([item["id"] for item in value["sources"]], ["aggregator_source"])
+            self.assertEqual(value["source_duplicates"][0]["preferred_source_id"], "aggregator_source")
+        self.write("sources.yaml", {"schema_version": 1, "sources": [aggregator, source(id="other", url="http://example.org/live.m3u")]})
+        self.assertEqual(len(load_registry(self.directory)["sources"]), 2)
 
     def test_unknown_fields_and_duplicate_ids_are_rejected(self):
         for item in (source(secret="token"), source(validation={"unknown": True})):

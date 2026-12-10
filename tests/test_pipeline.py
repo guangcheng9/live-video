@@ -66,6 +66,7 @@ class PipelineTests(unittest.TestCase):
             {"id": "live_adapted", "name": "直播适配", "kind": "live_m3u", "enabled": True, "url": SOURCE_LIVE, "allowed_hosts": ["registry.example"], "media_allowed_hosts": ["media.example"], "publication": "adapted", "redistribution": "own", "network_profiles": ["local-public"], "validation": {"config": True, "api_sample": False, "media_sample": True}},
         ]
         self.policy = {"schema_version": 1}
+        self.sources[0]["source_category"] = "aggregator"
         self.responses = {SOURCE_VOD: json.dumps(VOD), SOURCE_LIVE: LIVE, MEDIA: PLAYLIST}
         self.now = "2026-12-08T03:00:00Z"
         self.media_result = "pass"
@@ -147,6 +148,49 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(any(path.name == "sources" for path in self.dist.rglob("*")))
         self.assertFalse(any(path.suffix in {".jar", ".js", ".py"} for path in self.dist.rglob("*")))
         self.assertNotIn("https://registry.example/plugins/spider.jar", self.fetcher.calls)
+
+    def test_automatic_reference_config_remains_diagnostic_without_playback_evidence(self):
+        self.sources[0]["source_category"] = "automatic"
+        value = self.run_round()
+        self.assertEqual(value["sources"][0]["config_status"], "pass")
+        self.assertFalse(value["sources"][0]["eligible"])
+        self.assertIn("automatic_config_playback_unverified", {issue["code"] for issue in value["sources"][0]["issues"]})
+        build(value, BASE, self.dist)
+        self.assertEqual(len(json.loads((self.dist / "depot.json").read_text(encoding="utf-8"))["urls"]), 1)
+
+    def test_aggregator_accepts_json_comments_and_records_category_on_sites(self):
+        self.responses[SOURCE_VOD] = '// upstream comment\n{"sites":[{"key":"sample","type":1,"api":"./api.php",},],}'
+        value = self.run_round()
+        self.assertEqual(value["sources"][0]["config_status"], "pass")
+        self.assertEqual(value["vod_sites"][0]["source_category"], "aggregator")
+        self.assertEqual(value["vod_sites"][0]["source_origin"], "https://0.12yue.de5.net/")
+
+    def test_duplicate_live_media_prefers_aggregator_even_with_different_channel_names(self):
+        aggregator_url = "https://registry.example/aggregator.m3u"
+        aggregator = copy.deepcopy(self.sources[1])
+        aggregator.update(id="aggregator_live", url=aggregator_url, source_category="aggregator")
+        self.sources.append(aggregator)
+        self.responses[aggregator_url] = LIVE.replace('tvg-id="demo"', 'tvg-id="aggregate"').replace("演示频道 HD", "聚合频道")
+        value = self.healthy()
+        self.assertEqual(len(value["lines"]), 1)
+        self.assertEqual(value["lines"][0]["source_category"], "aggregator")
+        self.assertEqual(value["lines"][0]["source_ids"], ["aggregator_live", "live_adapted"])
+        self.assertEqual(len(value["channels"]), 1)
+        self.assertEqual(value["channels"][0]["name"], "聚合频道")
+
+    def test_live_dedup_retains_distinct_signatures_and_required_headers(self):
+        aggregator_url = "https://registry.example/aggregator.m3u"
+        aggregator = copy.deepcopy(self.sources[1])
+        aggregator.update(id="aggregator_live", url=aggregator_url, source_category="aggregator")
+        self.sources.append(aggregator)
+        signed = MEDIA + "?variant=alternate"
+        self.responses[signed] = PLAYLIST
+        for playlist in (LIVE.replace(MEDIA, signed), LIVE.replace(MEDIA, '#EXTVLCOPT:http-user-agent=OtherPlayer\n' + MEDIA)):
+            with self.subTest(playlist=playlist):
+                self.responses[aggregator_url] = playlist
+                value = self.run_round()
+                self.assertEqual(len(value["lines"]), 2)
+                self.assertEqual({line["source_category"] for line in value["lines"]}, {"aggregator", "automatic"})
 
     def test_channel_allowlist_matches_exact_names_or_epg_ids_before_entry_limit(self):
         unrelated = "https://media.example/other.m3u8"
@@ -402,17 +446,17 @@ class PipelineTests(unittest.TestCase):
         failed = next(obs for obs in value["observations"] if obs["target_id"] == "live_adapted" and obs["stage"] == "config")
         self.assertEqual(failed["target_revision"], "sha256:" + hashlib.sha256(b"not a valid live list").hexdigest())
 
-    def test_reference_fallback_never_claims_recoverable_snapshot(self):
+    def test_aggregator_reference_requires_current_config_parse_after_fetch_failure(self):
         self.sources = self.sources[:1]
         self.run_round()
         self.run_round("2026-12-08T03:01:00Z")
         self.responses[SOURCE_VOD] = FetchError("network_timeout")
         value = self.run_round("2026-12-08T03:02:00Z")
         source = value["sources"][0]
-        self.assertTrue(source["eligible"])
+        self.assertFalse(source["eligible"])
         self.assertFalse(source["using_snapshot"])
         build(value, BASE, self.dist)
-        self.assertEqual(json.loads((self.dist / "depot.json").read_text(encoding="utf-8"))["urls"][1]["url"], SOURCE_VOD)
+        self.assertEqual(len(json.loads((self.dist / "depot.json").read_text(encoding="utf-8"))["urls"]), 1)
         expired = self.run_round("2026-12-08T09:02:00Z")
         self.assertFalse(expired["sources"][0]["eligible"])
         build(expired, BASE, self.dist)

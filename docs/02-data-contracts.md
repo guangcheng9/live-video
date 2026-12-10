@@ -82,7 +82,7 @@ state/daily/YYYY-MM-DD.json
 
 ## 3. 来源登记 sources.yaml
 
-当前登记11个来源：非凡、百度、魔都、U酷、最大5个 `vod_native`；qist、高天流云2个 `vod_config` 引用；国内人工清单1个启用直播来源及3个停用直播来源。人工清单归一化得到48个频道条目、59条候选线路。`local-public` staging 第二轮（release `20261209T013107Z-488e1548`，base-state 指向首轮 `20261209T012746Z-0fbab61d`）有45个频道条目、52条线路通过当前两轮门禁，5个原生点播站的 config/catalog/search/detail/resolve/media/decode 阶段均连续通过2轮。候选与本地门禁数量均不等于公网已发布数量；该构建 `last_published_at=null`，base URL 为 `http://127.0.0.1:18766/`。国内 M3U 输入取自本地 checkout 字节，API 与媒体为实际网络抽样。
+当前登记11个来源：非凡、百度、魔都、U酷、最大5个 `vod_native`；qist、高天流云2个 `vod_config` 引用；国内人工清单1个启用直播来源及3个停用直播来源。人工清单归一化得到48个频道条目、59条候选线路。`local-public` staging 第二轮（release `20261209T013107Z-488e1548`，base-state 指向首轮 `20261209T012746Z-0fbab61d`）有45个频道条目、52条线路通过当前两轮门禁，5个原生点播站的 config/catalog/search/detail/resolve/media/decode 阶段均连续通过2轮。候选与本地门禁数量均不等于公网已发布数量；该构建 `last_published_at=null`，base URL 为 `http://127.0.0.1:18766/`。国内 M3U 输入取自本地 checkout 字节，API 与媒体为实际网络抽样；清单及点播 API 的地址和发现仓库见[来源地址与溯源台账](07-source-provenance.md)，不完整的逐线路来源明确列为未知。
 
 ```yaml
 schema_version: 1
@@ -133,6 +133,8 @@ sources:
 | kind | `vod_config / vod_native / live_m3u / live_txt`；`vod_native` 为无插件的 type=1 原生 JSON API |
 | adapter | 已注册适配器 ID，不能从输入下载并执行自定义代码 |
 | publication | `reference / snapshot / adapted` |
+| source_category | `aggregator / automatic`；重复资源优先聚合站 |
+| source_origin | 聚合站固定为 `https://0.12yue.de5.net/`；自动获取记录发现入口 |
 | redistribution | `reference_only / permitted / own`；snapshot 与 adapted 必须有可追溯依据 |
 | priority | 0～100，越大优先；仅在检测能力与网络匹配后比较 |
 | allowed_hosts | 精确 host 白名单；新增 CDN 先进入待审列表，不默认允许任意跳转 |
@@ -145,7 +147,7 @@ sources:
 
 `reference` 可仅保留原入口，健康报告公开来源修订哈希；`snapshot` 需归一化依赖；`adapted` 需转换成自有标准模型。未经确认的公开仓库不因为“可访问”自动获得 `permitted`。
 
-`vod_native` 由本项目生成不带 JAR/JS 的站点配置，以 adapted 模式进入统一门禁；要求 API 与媒体抽样均启用，媒体主机和端口已登记。`vod_config` 当前只支持完整 reference；其 snapshot/adapted 模式缺少依赖闭包适配，流水线阻止公开。当前直播支持已授权 adapted 模式，reference 直播仅诊断。
+`vod_native` 由本项目生成不带 JAR/JS 的站点配置，以 adapted 模式进入统一门禁；要求 API 与媒体抽样均启用，媒体主机和端口已登记。生产 `vod_config` 只有聚合站且本轮解析通过的 reference 可提供独立入口；自动获取完整配置（现有 qist/gao）仅诊断，不进入订阅。snapshot/adapted 完整配置缺少依赖闭包适配，生产流水线阻止公开。当前直播支持已授权 adapted 模式，reference 直播仅诊断。新本地报告中的聚合配置快照和自动获取准入另见[两类来源与准入](10-source-categories.md)。
 
 每次请求和重定向均重新检查精确主机、允许端口及 DNS 结果；DNS 返回任一私网、回环、保留或多播地址即拒绝。连接固定到本次校验过的 IP，HTTPS 保留原主机名的 SNI 与证书验证；非标准端口登记继续受这些限制。HLS 变体、密钥、初始化文件和媒体分片使用相同来源白名单逐次读取，媒体工具只处理受控下载的本地样本。
 
@@ -388,7 +390,7 @@ profiles:
 
 | 输出对象 | 发布必需 | 进入稳定推荐必需 | 不满足时 |
 | --- | --- | --- | --- |
-| 独立点播 reference/snapshot | config、客户端配置可解析，且符合来源保留期限 | 若无实际宿主环境，仅展示“配置有效”；只有相应阶段通过才提升层级 | 无运行环境可保留独立入口；配置到期则移除 |
+| 聚合站完整配置 | 生产 reference 必须本轮 config 解析通过；新报告快照须完整、结构有效且哈希匹配 | 仅展示“配置有效”；只有相应阶段通过才提升播放层级 | 解析失败不纳入；自动获取完整配置没有逐站播放证据时仅诊断 |
 | 统一原生点播站点 | config/catalog/search/detail/resolve/media/decode 全部新鲜通过，且为兼容的 unified 站点 | 同网络和修订下，各必需阶段连续两轮通过，api_sample 与 media_sample 均启用 | 缺 API、媒体或解码证据时不进入统一 sites；不凭地址提取代替媒体验证 |
 | 直播稳定主线路 | 当前来源 config、线路 config/reachability/media/decode 全部新鲜通过 | 目标网络与修订匹配，各必需阶段连续通过达到阈值 | 仅轻量通过留在诊断；缺工具或解码证据不足不能导出 |
 
@@ -434,7 +436,7 @@ profiles:
 }
 ```
 
-首项始终为自有 box：点播为空时可只提供直播；全部来源到期/禁用时名称改为“维护中”，内容为 `{"sites":[],"lives":[]}`，不保留失效来源凑数。reference 项会随上游内容变化，公开报告标记 `externally_mutable: true`，不能称为完整可复现快照；上游失联保留期见策略。上述格式均需目标客户端实测。
+首项始终为自有 box：点播为空时可只提供直播；全部来源到期/禁用时名称改为“维护中”，内容为 `{"sites":[],"lives":[]}`，不保留失效来源凑数。后续 reference 项仅允许本轮解析通过的聚合站配置；qist/gao 自动获取完整配置只作诊断。reference 内容随上游变化，公开报告标记 `externally_mutable: true`，不能称为完整可复现快照；本轮失联或解析失败后不继续发布旧外链。上述格式均需目标客户端实测。
 
 以上为空内容的构建表示。自动云发布额外运行 `scripts/cloud.py check-usable`：启用了非 reference 的原生点播时至少须有一个合格统一站点；启用了直播时至少须有一个合格频道，任一服务为空就停止构建和发布。此门禁按服务类型检查，不要求每个来源都通过；reference 引用不替代统一站点。全部主动禁用或只有 reference 时允许维护性空配置，采集已产生的健康快照仍可在后续门禁失败时导出。
 

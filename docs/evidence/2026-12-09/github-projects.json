@@ -1,0 +1,155 @@
+{
+  "retrieved_at": "2026-12-09T07:16:53.1982344Z",
+  "method": "Unauthenticated public GitHub repository and README APIs",
+  "repositories": [
+    {
+      "full_name": "iptv-org/iptv",
+      "html_url": "https://github.com/iptv-org/iptv",
+      "stars": 146237,
+      "forks": 8765,
+      "pushed_at": "2026-12-09T00:11:10Z",
+      "updated_at": "2026-12-09T07:10:05Z",
+      "archived": false,
+      "default_branch": "master",
+      "license": "Unlicense",
+      "source": "https://api.github.com/repos/iptv-org/iptv"
+    },
+    {
+      "full_name": "Guovin/iptv-api",
+      "html_url": "https://github.com/Guovin/iptv-api",
+      "stars": 26525,
+      "forks": 7860,
+      "pushed_at": "2026-10-14T01:21:43Z",
+      "updated_at": "2026-12-09T05:27:05Z",
+      "archived": false,
+      "default_branch": "master",
+      "license": "NOASSERTION",
+      "source": "https://api.github.com/repos/Guovin/iptv-api"
+    },
+    {
+      "full_name": "qist/tvbox",
+      "html_url": "https://github.com/qist/tvbox",
+      "stars": 13753,
+      "forks": 4684,
+      "pushed_at": "2026-12-09T07:09:33Z",
+      "updated_at": "2026-12-09T05:56:44Z",
+      "archived": false,
+      "default_branch": "master",
+      "license": null,
+      "source": "https://api.github.com/repos/qist/tvbox"
+    },
+    {
+      "full_name": "FongMi/TV",
+      "html_url": "https://github.com/FongMi/TV",
+      "stars": 11032,
+      "forks": 3166,
+      "pushed_at": "2026-12-06T16:26:09Z",
+      "updated_at": "2026-12-09T07:10:27Z",
+      "archived": false,
+      "default_branch": "fongmi",
+      "license": "GPL-3.0",
+      "source": "https://api.github.com/repos/FongMi/TV"
+    },
+    {
+      "full_name": "FongMi/CatVodSpider",
+      "html_url": "https://github.com/FongMi/CatVodSpider",
+      "stars": 967,
+      "forks": 957,
+      "pushed_at": "2026-12-02T05:49:40Z",
+      "updated_at": "2026-12-08T13:56:15Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": null,
+      "source": "https://api.github.com/repos/FongMi/CatVodSpider"
+    },
+    {
+      "full_name": "best-fan/iptv-sources",
+      "html_url": "https://github.com/best-fan/iptv-sources",
+      "stars": 1140,
+      "forks": 131,
+      "pushed_at": "2026-12-08T22:00:47Z",
+      "updated_at": "2026-12-09T06:19:53Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": null,
+      "source": "https://api.github.com/repos/best-fan/iptv-sources"
+    },
+    {
+      "full_name": "gaotianliuyun/gao",
+      "html_url": "https://github.com/gaotianliuyun/gao",
+      "stars": 8371,
+      "forks": 2745,
+      "pushed_at": "2024-11-17T14:05:27Z",
+      "updated_at": "2026-12-09T07:09:20Z",
+      "archived": false,
+      "default_branch": "master",
+      "license": null,
+      "source": "https://api.github.com/repos/gaotianliuyun/gao"
+    },
+    {
+      "full_name": "takagen99/Box",
+      "html_url": "https://github.com/takagen99/Box",
+      "stars": 3140,
+      "forks": 1711,
+      "pushed_at": "2026-02-27T03:16:18Z",
+      "updated_at": "2026-12-09T00:51:39Z",
+      "archived": false,
+      "default_branch": "main",
+      "license": "AGPL-3.0",
+      "source": "https://api.github.com/repos/takagen99/Box"
+    },
+    {
+      "full_name": "j4Uq/TVBoxOSC",
+      "html_url": "https://github.com/j4Uq/TVBoxOSC",
+      "stars": 18646,
+      "forks": 2269,
+      "pushed_at": "2026-11-12T02:10:29Z",
+      "updated_at": "2026-12-09T07:15:10Z",
+      "archived": false,
+      "default_branch": "master",
+      "license": null,
+      "source": "https://api.github.com/repos/j4Uq/TVBoxOSC"
+    }
+  ],
+  "readme_evidence": [
+    {
+      "repository": "FongMi/TV",
+      "path": "README.md",
+      "git_blob_sha": "85bf116b73d9ed74220d08f5fa18fba4612c79dd",
+      "html_url": "https://github.com/FongMi/TV/blob/fongmi/README.md"
+    },
+    {
+      "repository": "FongMi/CatVodSpider",
+      "path": "README.md",
+      "git_blob_sha": "62696c6d8793950cac42664aaa0c8e6687eab0b4",
+      "html_url": "https://github.com/FongMi/CatVodSpider/blob/main/README.md"
+    },
+    {
+      "repository": "qist/tvbox",
+      "path": "README.md",
+      "git_blob_sha": "5c0c8c526f6dd44717da7716578f27b23ec32697",
+      "html_url": "https://github.com/qist/tvbox/blob/master/README.md"
+    },
+    {
+      "repository": "iptv-org/iptv",
+      "path": "README.md",
+      "git_blob_sha": "782c58896eeac0c866c373724ba4aee87d72d918",
+      "html_url": "https://github.com/iptv-org/iptv/blob/master/README.md"
+    },
+    {
+      "repository": "Guovin/iptv-api",
+      "path": "README.md",
+      "git_blob_sha": "6ccd4aec2a56b530b17791653c54482e38ff800f",
+      "html_url": "https://github.com/Guovin/iptv-api/blob/master/README.md"
+    },
+    {
+      "repository": "best-fan/iptv-sources",
+      "path": "README.md",
+      "git_blob_sha": "d99ea73f4e196af7f590b67917e8672d18dd57c1",
+      "html_url": "https://github.com/best-fan/iptv-sources/blob/main/README.md"
+    }
+  ],
+  "limitations": [
+    "Stars are cumulative popularity, not a daily Trending ranking or a stream availability result."
+  ]
+}

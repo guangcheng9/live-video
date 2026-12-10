@@ -45,6 +45,13 @@ class VodNormalizeTests(unittest.TestCase):
         self.assertEqual(result["sites"][0]["client_config"]["ext"], "../rule.json")
         self.assertEqual(result["sites"][0]["client_config"]["api"], "https://example.com/config/spider.js")
 
+    def test_relative_live_jar_is_resolved_against_source_config(self):
+        config = {"sites": [], "lives": [{"name": "新闻", "url": "./news.m3u", "jar": "./fm.jar"}]}
+        result = normalize_vod(config, self.source, self.base)
+        self.assertEqual(result["independent_config"]["lives"][0]["url"], "https://example.com/config/news.m3u")
+        self.assertEqual(result["independent_config"]["lives"][0]["jar"], "https://example.com/config/fm.jar")
+        self.assertEqual(config["lives"][0]["jar"], "./fm.jar")
+
 
 class LiveNormalizeTests(unittest.TestCase):
     def source(self, source_id="one", **extra):

@@ -9,6 +9,10 @@ import re
 from urllib.parse import urlsplit
 import yaml
 
+from .source_catalog import canonical_url
+
+AGGREGATOR_ORIGIN = "https://0.12yue.de5.net/"
+
 DEFAULT_POLICY = {
     "schema_version": 1, "timezone": "Asia/Shanghai", "target_network": "local-public",
     "state_branch": "pipeline-state",
@@ -30,7 +34,8 @@ DEFAULT_POLICY = {
 SOURCE_FIELDS = {"id", "name", "kind", "enabled", "url", "origin_repository", "adapter",
                  "publication", "redistribution", "priority", "client_profiles", "network_profiles",
                  "allowed_hosts", "media_allowed_hosts", "media_allowed_ports", "validation", "limit_entries",
-                 "license_url", "notes", "sample_keywords", "include_channels"}
+                 "license_url", "notes", "sample_keywords", "include_channels",
+                 "source_category", "source_origin"}
 
 
 def _load(path: Path, fallback: dict) -> dict:
@@ -106,6 +111,24 @@ def load_registry(directory: Path) -> dict:
         source["allowed_hosts"] = _hosts(source.get("allowed_hosts"), sid + ".allowed_hosts")
         if parts.hostname.lower() not in source["allowed_hosts"]:
             raise ValueError(f"{sid}: 来源主机不在 allowed_hosts")
+        category = source.setdefault("source_category", "automatic")
+        if not isinstance(category, str) or category not in {"aggregator", "automatic"}:
+            raise ValueError(f"{sid}: source_category 必须为 aggregator 或 automatic")
+        origin = source.setdefault("source_origin", AGGREGATOR_ORIGIN if category == "aggregator" else url)
+        if not isinstance(origin, str):
+            raise ValueError(f"{sid}: source_origin 必须为公开 HTTP/HTTPS 地址")
+        try:
+            origin_parts = urlsplit(origin)
+            origin_port = origin_parts.port
+        except ValueError as exc:
+            raise ValueError(f"{sid}: source_origin 无效") from exc
+        if (origin_parts.scheme not in {"http", "https"} or not origin_parts.hostname
+                or origin_parts.username is not None or origin_parts.password is not None
+                or origin_parts.query or origin_parts.fragment or origin_port not in {None, 80, 443}
+                or any(ord(char) <= 32 or ord(char) == 127 for char in origin)):
+            raise ValueError(f"{sid}: source_origin 必须为公开 HTTP/HTTPS 地址")
+        if category == "aggregator" and origin != AGGREGATOR_ORIGIN:
+            raise ValueError(f"{sid}: 聚合站 source_origin 必须为 {AGGREGATOR_ORIGIN}")
         if source.get("media_allowed_hosts", []) == []:
             source["media_allowed_hosts"] = []
         else:
@@ -168,4 +191,16 @@ def load_registry(directory: Path) -> dict:
         raise ValueError("clients.yaml 必须包含 profiles 数组")
     if set(aliases) != {"schema_version", "aliases"} or not isinstance(aliases["aliases"], dict):
         raise ValueError("channels.yaml 必须包含 aliases 对象")
-    return {"sources": sources, "policy": policy, "clients": clients, "aliases": aliases.get("aliases", {})}
+    # 同一端点只请求一次；优先保留聚合目录归属，诊断仍保留被合并的登记项。
+    selected = {}
+    duplicates = []
+    for source in sorted(sources, key=lambda item: (item["source_category"] != "aggregator", -item["priority"])):
+        identity = (source["kind"], canonical_url(source["url"]))
+        if identity in selected:
+            duplicates.append({"source_id": source["id"], "preferred_source_id": selected[identity]["id"],
+                               "code": "duplicate_source_prefer_aggregator"})
+        else:
+            selected[identity] = source
+    selected_ids = {source["id"] for source in selected.values()}
+    return {"sources": [source for source in sources if source["id"] in selected_ids],
+            "source_duplicates": duplicates, "policy": policy, "clients": clients, "aliases": aliases.get("aliases", {})}
