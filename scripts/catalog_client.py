@@ -8,7 +8,10 @@ from pathlib import Path
 from livevideo.source_catalog import canonical_url
 
 
-PREFERRED_CONFIG = "aggregator-tvbox_config-001"
+# Nox TVBox 20251016-2311 showed no categories for the old Pants PY site.
+# Prefer X4's mostly native APIs while retaining that complete configuration's
+# plugin environment; never combine plugin sites from different depots.
+PREFERRED_CONFIG = "aggregator-custom-001-1"
 
 
 def _read_config(catalog_dir: Path, relative: str) -> dict:

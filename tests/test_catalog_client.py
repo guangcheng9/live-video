@@ -67,6 +67,29 @@ class CatalogClientTests(unittest.TestCase):
         self.assertEqual(len(summary["configurations"]), 2)
         self.assertEqual(payload, before)
 
+    def test_native_x4_config_is_preferred_over_previous_python_config(self):
+        x4_payload = {"spider": "https://x4.example/native.jar",
+                      "parses": [{"name": "X4解析", "type": 1, "url": "https://x4.example/parse/"}],
+                      "rules": [{"name": "X4规则", "hosts": ["x4.example"]}],
+                      "sites": [{"key": "native", "name": "原生资源", "type": 1,
+                                 "api": "https://native.example/api.php/provide/vod", "filterable": 1},
+                                {"key": "douban", "name": "豆瓣主页", "type": 3,
+                                 "api": "csp_Douban", "jar": "https://x4.example/home.jar"}]}
+        x4 = self.aggregator("aggregator-custom-001-1", x4_payload)
+        previous = self.aggregator("aggregator-tvbox_config-001", {
+            "sites": [{"key": "pants", "name": "旧PY影视", "type": 3,
+                       "api": "https://pants.example/movie.py"}]})
+        for candidates in ([previous, x4], [x4, previous]):
+            with self.subTest(order=[row["id"] for row in candidates]):
+                config, summary = self.build(candidates)
+                self.assertEqual(summary["selected_aggregator"]["id"], "aggregator-custom-001-1")
+                self.assertEqual(config["sites"], x4_payload["sites"])
+                for field in ("spider", "parses", "rules"):
+                    self.assertEqual(config[field], x4_payload[field])
+                self.assertNotIn("movie.py", json.dumps(config))
+                self.assertEqual({row["id"] for row in summary["configurations"]},
+                                 {"aggregator-custom-001-1", "aggregator-tvbox_config-001"})
+
     def test_selection_is_stable_and_depots_are_flattened_only_for_manual_access(self):
         first = self.aggregator("a-config", {"sites": [{"key": "a", "type": 1, "api": "https://a.example/"}]})
         last = self.aggregator("z-config", {"sites": [{"key": "z", "type": 1, "api": "https://z.example/"}]})
