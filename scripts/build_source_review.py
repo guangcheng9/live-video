@@ -180,7 +180,7 @@ def build_current(catalog_dir: Path, output: Path, base_url: str, *, published=F
     data['live_catalog'] = live_summary
     data['findings'] = [
         {'title': '夜神使用单仓接入', 'body': '当前夜神 TVBox 不支持本目录的 urls 多仓格式。配置地址填写本站 box.json；它保留一份完整聚合配置及当轮通过的自动原生站，当前共 ' + str(client['sites']) + ' 个站点。其他完整配置地址见 client-access.json，可单独填入配置栏切换。'},
-        {'title': '直播使用统一清单', 'body': '独立直播地址填写本站 live.m3u。统一清单含 ' + str(live_summary['group_count']) + ' 个分组、' + str(live_summary['channel_count']) + ' 个频道条目、' + str(live_summary['line_count']) + ' 条候选线路；聚合部分仅完成结构解析，不能将候选总数当作实播通过数。'},
+        {'title': '直播使用统一清单', 'body': '独立直播地址填写本站 live.m3u。统一清单含 ' + str(live_summary['group_count']) + ' 个分组、' + str(live_summary['channel_count']) + ' 个去重频道名、' + str(live_summary['grouped_channel_count']) + ' 个分组内频道条目、' + str(live_summary['line_count']) + ' 条候选线路；聚合部分仅完成结构解析，目录计数不代表终端实显或实播通过数。'},
     ]
     data['downloads'] = [
         {'name': '夜神兼容单仓配置', 'path': 'client-box.json'},

@@ -91,6 +91,27 @@ class CatalogLiveTests(unittest.TestCase):
         self.assertNotIn("地方新闻", automatic)
         self.assertNotIn("stale.m3u8", automatic)
 
+    def test_global_names_grouped_entries_and_lines_have_distinct_counts(self):
+        entries = [
+            '#EXTINF:-1 group-title="地方",同名频道', 'https://media.example/local-1.m3u8',
+            '#EXTINF:-1 group-title="地方",同名频道', 'https://media.example/local-2.m3u8',
+            '#EXTINF:-1 group-title="体育",同名频道', 'https://media.example/sport.m3u8',
+            '#EXTINF:-1 group-title="地方",另一频道', 'https://media.example/another.m3u8',
+        ]
+        summary, inventory = self.build([self.parent_row("one", "\n".join(entries))])
+        self.assertEqual(summary["channel_count"], 2)
+        self.assertEqual(summary["grouped_channel_count"], 3)
+        self.assertEqual(summary["line_count"], 4)
+        self.assertEqual(summary["group_count"], 2)
+        self.assertEqual(summary["groups"], [
+            {"name": "地方", "channel_count": 2, "line_count": 3},
+            {"name": "体育", "channel_count": 1, "line_count": 1},
+        ])
+        self.assertEqual(sum(row["channel_count"] for row in summary["groups"]), summary["grouped_channel_count"])
+        self.assertEqual(sum(row["line_count"] for row in summary["groups"]), summary["line_count"])
+        self.assertIn("跨分组同名只计一次", inventory["count_semantics"]["channel_count"])
+        self.assertIn("不是夜神实显或实播通过数", inventory["count_semantics"]["groups"])
+
     def test_automatic_duplicate_retains_fresh_evidence_and_original_groups(self):
         auto = self.automatic()
         parent = self.parent_row("one", '#EXTINF:-1 group-title="综合",CCTV-1\n' + auto["line"]["url"] + '|user-agent=TV+client\n')
@@ -127,6 +148,9 @@ class CatalogLiveTests(unittest.TestCase):
             self.build([{"owner": "aggregator", "kind_group": "live", "snapshot": "../outside.m3u"}])
         summary, inventory = self.build([])
         self.assertEqual(summary["line_count"], 0)
+        self.assertEqual(summary["channel_count"], 0)
+        self.assertEqual(summary["grouped_channel_count"], 0)
+        self.assertEqual(summary["groups"], [])
         self.assertEqual(inventory["lines"], [])
         self.assertEqual((self.output / "aggregator-live.m3u").read_text(encoding="utf-8"), "#EXTM3U\n")
 

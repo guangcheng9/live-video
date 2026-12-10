@@ -210,11 +210,22 @@ def build_live_catalog(catalog_dir, accepted, output) -> dict:
         lines.append(record)
     lines.sort(key=lambda row: (not row["automatic_passed"], _GROUP_ORDER[row["group"]], row["name"], row["line_id"]))
     automatic = [row for row in lines if row["automatic_passed"]]
+    groups = []
+    for group in GROUPS:
+        members = [row for row in lines if row["group"] == group]
+        if members:
+            groups.append({"name": group, "channel_count": len({row["name"] for row in members}),
+                           "line_count": len(members)})
     summary = {"playlist_count": len(playlists), "channel_count": len({row["name"] for row in lines}),
-               "line_count": len(lines), "group_count": len({row["group"] for row in lines}),
-               "automatic_line_count": len(automatic)}
+               "grouped_channel_count": len({(row["group"], row["name"]) for row in lines}),
+               "line_count": len(lines), "group_count": len(groups),
+               "automatic_line_count": len(automatic), "groups": groups}
     inventory = {"schema_version": 1, "scope": "parsed_candidates",
                  "note": "聚合直播仅完成结构解析；automatic_passed仅表示当前自动抽样通过，未代表终端或全量播放。",
+                 "count_semantics": {"channel_count": "统一清单内全局去重频道名数，跨分组同名只计一次。",
+                                     "grouped_channel_count": "按分组与频道名组合去重的频道条目数，等于各组channel_count之和。",
+                                     "line_count": "按频道名、地址和请求头去重的候选线路数。",
+                                     "groups": "每组的去重频道名数和候选线路数；仅统计目录内容，不是夜神实显或实播通过数。"},
                  "summary": summary, "sources": [sources[key] for key in sorted(sources)], "lines": lines}
     output.mkdir(parents=True, exist_ok=True)
     (output / "aggregator-live.m3u").write_text(_render(lines), encoding="utf-8")

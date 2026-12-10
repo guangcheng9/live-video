@@ -20,17 +20,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      base_url: ${{ steps.base.outputs.url }}
+      artifact_id: ${{ steps.pages_artifact.outputs.artifact_id }}
     env:
       GITHUB_REPOSITORY: ${{ github.repository }}
       PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
@@ -75,12 +71,47 @@ jobs:
         run: |
           python scripts/catalog_site.py build --catalog-dir .work/catalog-input --output catalog-site --base-url "$BASE_URL"
           python scripts/catalog_site.py verify --output catalog-site
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+      - id: pages_artifact
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: catalog-site/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: python scripts/wait_pages_artifact.py
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: github-pages
+          path: .work/pages-artifact/
+      - name: Read and verify completed build artifact
+        run: |
+          mkdir catalog-site
+          tar -xf .work/pages-artifact/artifact.tar -C catalog-site
+          python scripts/catalog_site.py verify --output catalog-site
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
       - name: Verify deployed catalog files
         env:
-          BASE_URL: ${{ steps.base.outputs.url }}
+          BASE_URL: ${{ needs.build.outputs.base_url }}
         run: python scripts/catalog_site.py verify-public --output catalog-site --base-url "$BASE_URL"
