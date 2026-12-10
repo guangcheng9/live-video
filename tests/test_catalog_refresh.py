@@ -139,6 +139,20 @@ class CatalogRefreshTests(unittest.TestCase):
         self.assertEqual(rows[0]["validation"], {})
         self.assertFalse(assess_admission(rows[0])["eligible"])
 
+    def test_live_snapshot_retains_epg_logo_group_and_headers(self):
+        original = '#EXTM3U\n#EXTINF:-1 tvg-id="cctv1" tvg-logo="../logo.png" tvg-country="CN" group-title="央视",CCTV-1\nhttps://media.example/live.m3u8?sign=a%2Fb|Referer=https%3A%2F%2Forigin.example%2F\n'
+        source = {'id': 'sample', 'kind': 'live_m3u'}
+        parsed = refresh.normalize_live(original, source, 'https://origin.example/live/list.m3u')
+        snapshot = refresh.live_snapshot(parsed)
+        reparsed = refresh.normalize_live(snapshot, source, 'https://published.example/list.m3u')
+        channel = reparsed['channels'][0]
+        self.assertEqual(channel['epg_id'], 'cctv1')
+        self.assertEqual(channel['logo'], 'https://origin.example/logo.png')
+        self.assertEqual(channel['group'], '央视')
+        self.assertEqual(channel['region'], 'CN')
+        self.assertEqual(reparsed['lines'][0]['url'], 'https://media.example/live.m3u8?sign=a%2Fb')
+        self.assertEqual(reparsed['lines'][0]['headers'], {'Referer': 'https://origin.example/'})
+
     def test_accessible_automatic_list_does_not_pass_member_media_gate(self):
         samples = {"live": "#EXTM3U\n#EXTINF:-1,频道\nhttps://media.example/live.m3u8\n",
                    "config": '{"sites":[{"key":"site","type":1,"api":"https://api.example/"}]}'}

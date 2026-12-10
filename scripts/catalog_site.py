@@ -100,7 +100,7 @@ def build_site(catalog_dir: Path, output: Path, base_url: str) -> dict:
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
     try:
-        build_current(Path(catalog_dir), stage, base)
+        build_current(Path(catalog_dir), stage, base, published=True)
         catalog = json.loads((stage / "source-catalog.json").read_text(encoding="utf-8"))
         accepted_configs = [row for row in catalog.get("sources", [])
                             if row.get("owner") == "aggregator" and row.get("kind_group") == "config"
@@ -108,7 +108,7 @@ def build_site(catalog_dir: Path, output: Path, base_url: str) -> dict:
         if not accepted_configs:
             raise ValueError("refusing to publish without a successfully parsed aggregator configuration")
         # Keep the catalog audit as the canonical root and provide familiar aliases.
-        for alias, target in (("box.json", "automatic-box.json"), ("vod.json", "automatic-vod.json"), ("live.m3u", "automatic-live.m3u")):
+        for alias, target in (("box.json", "client-box.json"), ("vod.json", "client-box.json"), ("live.m3u", "aggregator-live.m3u")):
             shutil.copy2(stage / target, stage / alias)
         files = []
         for path in sorted(p for p in stage.rglob("*") if p.is_file() and p.name != "catalog-release.json"):

@@ -105,7 +105,7 @@ class CatalogBuildTests(unittest.TestCase):
         self.build([row])
         live_box = self.read("aggregator-live.json")
         self.assertEqual(live_box["sites"], [])
-        self.assertEqual(live_box["lives"][0]["url"], BASE + row["snapshot"])
+        self.assertEqual(live_box["lives"][0]["url"], BASE + 'aggregator-live.m3u')
         self.assertEqual(self.read("aggregator-depot.json")["urls"][0]["url"], BASE + "aggregator-live.json")
         self.assertEqual(self.read("depot.json")["urls"][0]["url"], BASE + "aggregator-live.json")
 

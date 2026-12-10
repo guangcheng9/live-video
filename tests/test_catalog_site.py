@@ -74,20 +74,30 @@ class CatalogSiteTests(unittest.TestCase):
         self.assertEqual(exported["network"], "local-public")
         self.assertEqual(manifest["network"], "local-public")
         self.assertEqual(manifest["base_url"], PUBLIC)
-        for alias, original in (("box.json", "automatic-box.json"), ("vod.json", "automatic-vod.json"),
-                                ("live.m3u", "automatic-live.m3u")):
+        for alias, original in (("box.json", "client-box.json"), ("vod.json", "client-box.json"),
+                                ("live.m3u", "aggregator-live.m3u")):
             self.assertEqual((self.output / alias).read_bytes(), (self.output / original).read_bytes())
         box = json.loads((self.output / "box.json").read_text(encoding="utf-8"))
-        self.assertEqual(box["sites"][0]["key"], "auto_api")
-        self.assertEqual(box["lives"][0]["url"], PUBLIC + "automatic-live.m3u")
+        self.assertEqual(box["sites"][0]["key"], "auto__auto_api")
+        self.assertEqual(len(box["sites"]), 2)
+        self.assertEqual(box["lives"][0]["url"], PUBLIC + "aggregator-live.m3u")
         site.verify_site(self.output)
 
     def test_rebuild_drops_expired_automatic_media_without_redating_it(self):
         self.build(stale=True)
-        self.assertEqual(json.loads((self.output / "vod.json").read_text(encoding="utf-8"))["sites"], [])
+        self.assertEqual([row['key'] for row in json.loads((self.output / "vod.json").read_text(encoding="utf-8"))["sites"]], ['agg'])
+        self.assertEqual(json.loads((self.output / "automatic-vod.json").read_text(encoding="utf-8"))["sites"], [])
         self.assertEqual((self.output / "live.m3u").read_text(encoding="utf-8"), "#EXTM3U\n")
         exported = json.loads((self.output / "source-catalog.json").read_text(encoding="utf-8"))
         self.assertTrue(all(not row["admission"]["eligible"] for row in exported["sources"] if row["owner"] == "automatic"))
+
+    def test_public_build_marks_report_as_a_publication_build(self):
+        self.build()
+        review = json.loads((self.output / "source-review.json").read_text(encoding="utf-8"))
+        page = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(review["publication_note"], "公开发布构建")
+        self.assertIn("公开发布构建", page)
+        self.assertNotIn("本地报告 · 未推送或发布", page)
 
     def test_manifest_detects_modified_or_missing_public_files(self):
         self.build()

@@ -10,7 +10,6 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import re
-import re
 import sys
 import shutil
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -18,8 +17,11 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from livevideo.research_report import render_source_review
 from livevideo.source_catalog import assess_admission
+from catalog_live import build_live_catalog
+from catalog_client import build_client_config
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,6 +149,7 @@ def build_current(catalog_dir: Path, output: Path, base_url: str, *, published=F
                 address += '|' + urlencode(row['line']['headers'])
             live.extend(['#EXTINF:-1,' + row['name'].replace('\n', ' ').replace('\r', ' '), address])
     (output / 'automatic-live.m3u').write_text('\n'.join(live) + '\n', encoding='utf-8')
+    live_summary = build_live_catalog(catalog_dir, accepted, output)
     prefix = base_url.rstrip('/') + '/'
     configs = [r for r in accepted if r['owner'] == 'aggregator' and r['kind_group'] == 'config' and r.get('snapshot')]
     aggregator_live = [r for r in accepted if r['owner'] == 'aggregator' and r['kind_group'] == 'live' and r.get('snapshot') and not r.get('line')]
@@ -161,17 +164,32 @@ def build_current(catalog_dir: Path, output: Path, base_url: str, *, published=F
         else:
             aggregate_entries.append({'name': row['name'], 'url': prefix + row['snapshot']})
     if aggregator_live:
-        save('aggregator-live.json', {'sites': [], 'lives': [{'name': r['name'], 'type': 0, 'url': prefix + r['snapshot']} for r in aggregator_live]})
+        save('aggregator-live.json', {'sites': [], 'lives': [{'name': '聚合直播 · 已解析候选', 'type': 0, 'url': prefix + 'aggregator-live.m3u'}]})
         aggregate_entries.append({'name': '聚合站 · 已解析直播清单', 'url': prefix + 'aggregator-live.json'})
     save('aggregator-depot.json', {'urls': aggregate_entries})
     auto_box = dict(auto_vod)
     if len(live) > 1:
         auto_box['lives'] = [{'name': '自动获取', 'type': 0, 'url': prefix + 'automatic-live.m3u'}]
     save('automatic-box.json', auto_box)
+    client = build_client_config(catalog_dir, accepted, output, base_url)
     entries = [{**r, 'name': '聚合站 / ' + r['name']} for r in aggregate_entries]
     if auto_vod['sites'] or len(live) > 1:
         entries.append({'name': '自动获取', 'url': prefix + 'automatic-box.json'})
     save('depot.json', {'urls': entries})
+    data['client_access'] = client
+    data['live_catalog'] = live_summary
+    data['findings'] = [
+        {'title': '夜神使用单仓接入', 'body': '当前夜神 TVBox 不支持本目录的 urls 多仓格式。配置地址填写本站 box.json；它保留一份完整聚合配置及当轮通过的自动原生站，当前共 ' + str(client['sites']) + ' 个站点。其他完整配置地址见 client-access.json，可单独填入配置栏切换。'},
+        {'title': '直播使用统一清单', 'body': '独立直播地址填写本站 live.m3u。统一清单含 ' + str(live_summary['group_count']) + ' 个分组、' + str(live_summary['channel_count']) + ' 个频道条目、' + str(live_summary['line_count']) + ' 条候选线路；聚合部分仅完成结构解析，不能将候选总数当作实播通过数。'},
+    ]
+    data['downloads'] = [
+        {'name': '夜神兼容单仓配置', 'path': 'client-box.json'},
+        {'name': '全部配置切换地址', 'path': 'client-access.json'},
+        {'name': '聚合直播统一候选清单', 'path': 'aggregator-live.m3u'},
+        {'name': '直播来源与分组台账', 'path': 'aggregator-live-inventory.json'},
+        *data['downloads'],
+    ]
+    save('source-review.json', data)
     (output / 'index.html').write_text(render_source_review(data), encoding='utf-8')
     print(json.dumps(data['counts'], ensure_ascii=False, indent=2))
 

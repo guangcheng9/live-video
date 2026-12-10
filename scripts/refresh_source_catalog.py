@@ -114,8 +114,12 @@ def live_snapshot(normalized):
     for line in normalized['lines']:
         channel = channels[line['channel_id']]
         name = channel['name'].replace('\r', ' ').replace('\n', ' ')
-        group = channel.get('group', '').replace('"', '').replace('\n', ' ').replace('\r', ' ')
-        text.append('#EXTINF:-1 group-title="' + group + '",' + name)
+        def attribute(value):
+            return str(value or '').replace('"', '').replace('\n', ' ').replace('\r', ' ')
+        attrs = {'group-title': channel.get('group', ''), 'tvg-id': channel.get('epg_id'),
+                 'tvg-logo': channel.get('logo'), 'tvg-country': channel.get('region')}
+        metadata = ' '.join(key + '="' + attribute(value) + '"' for key, value in attrs.items() if value)
+        text.append('#EXTINF:-1 ' + metadata + ',' + name)
         text.append(line['url'] + ('|' + urlencode(line['headers']) if line.get('headers') else ''))
     return '\n'.join(text) + '\n'
 
