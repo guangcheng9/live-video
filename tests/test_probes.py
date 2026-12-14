@@ -6,10 +6,10 @@ import shutil
 import subprocess
 import threading
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from livevideo.fetcher import Budget, Fetcher
+from livevideo.fetcher import Budget, FetchError, Fetcher, FetchResult
 from livevideo.probes import media_probe, media_tools, reachability
 from livevideo.registry import DEFAULT_POLICY
 
@@ -61,6 +61,76 @@ class ProbeTests(unittest.TestCase):
         result = self.probe(("unneeded", None))
         self.assertEqual((result[0]["result"], result[0]["error_code"]), ("fail", "invalid_playlist"))
 
+    def test_low_bitrate_continuous_entry_keeps_received_media_within_entry_budget(self):
+        self.line.update(protocol="http_media", url=self.base + "/radio.mp3")
+        self.fetcher = Fetcher(Budget(None, None), allow_private=True)
+        clock = [100.0]
+        response = Mock()
+        response.status, response.headers = 200, {}
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+
+        def read(_size):
+            clock[0] += 1
+            return b"\xff\xfb" + b"\x00" * 3998
+
+        response.read1 = Mock(side_effect=read)
+        opener = Mock()
+        opener.open.return_value = response
+        with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), \
+             patch("livevideo.probes.time.monotonic", side_effect=lambda: clock[0]):
+            result = reachability(self.fetcher, self.line, ["127.0.0.1"], "run1", "fixture", self.policy)
+        self.assertEqual((result["stage"], result["result"]), ("reachability", "pass"))
+        self.assertTrue(result["evidence"]["truncated"])
+        self.assertEqual(result["bytes_read"], 60000)
+        self.assertLess(result["bytes_read"], self.policy["limits"]["light_line_max_bytes"])
+        self.assertEqual(clock[0] - 100, self.policy["limits"]["light_wall_timeout_seconds"])
+        self.assertEqual(response.read1.call_count, 15)
+        self.assertEqual(self.server.requests, [])
+
+    def test_partial_entry_rejects_error_pages_and_leaves_unknown_samples_inconclusive(self):
+        self.line.update(protocol="http_media", url=self.base + "/continuous")
+        for body, expected in ((b"<html>upstream error", "media_unreadable"),
+                               (b" { \"message\": \"unavailable\" }", "media_unreadable"),
+                               (b"[\"unavailable\"]", "media_unreadable"),
+                               (b"<?xml version=\"1.0\"?><Error>Unavailable</Error>", "media_unreadable"),
+                               (b"upstream service unavailable", "partial_media"),
+                               (b"", "media_unreadable")):
+            with self.subTest(body=body), patch.object(self.fetcher, "get", return_value=FetchResult(
+                    self.line["url"], body, 200, {"content-type": "audio/mpeg"}, 15000, True)):
+                result = reachability(self.fetcher, self.line, ["127.0.0.1"], "run1", "fixture", self.policy)
+            self.assertEqual(result["error_code"], expected)
+            self.assertNotEqual(result["result"], "pass")
+
+    def test_hls_entry_stays_strict_while_continuous_media_allows_partial_timeout(self):
+        for protocol, path in (("hls", "/playlist"), ("http_media", "/playlist.m3u8"),
+                               ("http_media", "/playlist.m3u")):
+            self.line.update(protocol=protocol, url=self.base + path)
+            with self.subTest(protocol=protocol, path=path), \
+                 patch.object(self.fetcher, "get", side_effect=FetchError("fetch_timeout")) as get:
+                result = reachability(self.fetcher, self.line, ["127.0.0.1"], "run1", "fixture", self.policy)
+            self.assertNotIn("allow_partial_timeout", get.call_args.kwargs)
+            self.assertEqual(result["error_code"], "fetch_timeout")
+            self.assertEqual(get.call_args.kwargs["timeout"], 15)
+
+    def test_fetch_failures_preserve_http_status_and_retry_after_in_both_stages(self):
+        for code, status, retry_after in (("http_error", 403, None), ("server_error", 503, None),
+                                          ("rate_limited", 429, 7), ("rate_limited", 429, 0)):
+            with self.subTest(code=code, retry_after=retry_after), \
+                 patch.object(self.fetcher, "get", side_effect=FetchError(code, status=status, retry_after=retry_after)):
+                reach = reachability(self.fetcher, self.line, ["127.0.0.1"], "run1", "fixture", self.policy)
+                media = self.probe(("unneeded", None))[0]
+                self.assertEqual((reach["stage"], media["stage"]), ("reachability", "media"))
+                for result in (reach, media):
+                    self.assertEqual(result["error_code"], code)
+                    self.assertEqual(result["http_status"], status)
+                    self.assertEqual(result["evidence"]["http_status"], status)
+                    if retry_after is None:
+                        self.assertNotIn("retry_after_seconds", result["evidence"])
+                    else:
+                        self.assertEqual(result["evidence"]["retry_after_seconds"], retry_after)
+        self.assertEqual(self.server.requests, [])
+
     def test_unregistered_hls_segment_host_is_not_requested(self):
         self.server.files["/playlist.m3u8"] = ("#EXTM3U\n#EXTINF:2,\nhttp://localhost:" + str(self.server.server_port) + "/segment.ts\n").encode()
         result = self.probe(("unneeded", None))
@@ -89,6 +159,42 @@ class ProbeTests(unittest.TestCase):
                 self.assertEqual((result[0]["result"], result[0]["error_code"]), ("unsupported", "network_unsupported"))
                 self.assertEqual(self.server.requests, ["/playlist.m3u8"])
 
+    def test_configured_sample_deadline_keeps_playlist_key_and_init_strict(self):
+        self.policy["limits"].update(media_wall_timeout_seconds=40, media_download_timeout_seconds=12)
+        clock, calls = [100.0], []
+        playlist = (b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n'
+                    b'#EXT-X-MAP:URI="init"\n#EXTINF:3,\nsegment.ts\n')
+        pages = {self.line["url"]: playlist, self.base + "/key": b"x" * 16,
+                 self.base + "/init": b"init", self.base + "/segment.ts": b"sample"}
+        def get(url, _hosts, **kwargs):
+            calls.append((url, kwargs))
+            truncated = url.endswith("segment.ts")
+            if truncated:
+                clock[0] += 12
+            return FetchResult(url, pages[url], 200, {}, 1, truncated)
+        commands = [subprocess.CompletedProcess([], 0, b'{"streams":[{"codec_type":"video"}]}', b''),
+                    subprocess.CompletedProcess([], 0, b'frame=1\nout_time_us=1000000\n', b'')]
+        with patch.object(self.fetcher, "get", side_effect=get), \
+             patch("livevideo.probes.time.monotonic", side_effect=lambda: clock[0]), \
+             patch("livevideo.probes.subprocess.run", side_effect=commands) as run:
+            observations = self.probe(("probe", "decode"))
+        self.assertEqual([(row["stage"], row["result"]) for row in observations], [("media", "pass"), ("decode", "pass")])
+        self.assertEqual([url for url, _ in calls], [self.line["url"], self.base + "/key",
+                                                    self.base + "/init", self.base + "/segment.ts"])
+        self.assertTrue(all(0 < kwargs["timeout"] <= 12 for _, kwargs in calls))
+        self.assertTrue(all(not kwargs.get("allow_partial_timeout", False) for _, kwargs in calls[:3]))
+        self.assertTrue(calls[3][1]["allow_partial_timeout"])
+        self.assertEqual([kwargs["partial"] for _, kwargs in calls], [False, False, False, True])
+        self.assertTrue(observations[0]["evidence"]["sample_truncated"])
+        self.assertTrue(all(call.kwargs["timeout"] == 28 for call in run.call_args_list))
+
+    def test_default_sampling_does_not_enable_partial_timeout(self):
+        self.line.update(protocol="http_media", url=self.base + "/stream.ts")
+        with patch.object(self.fetcher, "get", side_effect=FetchError("fetch_timeout")) as get:
+            observations = self.probe(("probe", "decode"))
+        self.assertNotIn("allow_partial_timeout", get.call_args.kwargs)
+        self.assertEqual(observations[0]["error_code"], "fetch_timeout")
+
 
 class RealMediaProbeTests(ProbeTests):
     @classmethod
@@ -116,6 +222,33 @@ class RealMediaProbeTests(ProbeTests):
         self.assertFalse(evidence["sample_truncated"])
         self.assertEqual(evidence["liveness"], "not_checked")
         self.assertEqual(self.server.requests, ["/playlist.m3u8", "/segment000.ts"])
+
+    def test_slow_continuous_transport_sample_keeps_time_for_actual_decode(self):
+        self.policy["limits"].update(media_wall_timeout_seconds=40, media_download_timeout_seconds=12)
+        self.line.update(protocol="http_media", url=self.base + "/continuous.ts")
+        sample = self.files["/segment000.ts"]
+        clock, payload = [100.0], [sample]
+        response = Mock()
+        response.status, response.headers = 200, {}
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        def read(size):
+            if payload[0]:
+                chunk, payload[0] = payload[0][:size], payload[0][size:]
+                return chunk
+            clock[0] += 12
+            raise TimeoutError("continuous stream sample deadline")
+        response.read1 = Mock(side_effect=read)
+        opener = Mock()
+        opener.open.return_value = response
+        self.fetcher = Fetcher(Budget(None, None), allow_private=True)
+        with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), \
+             patch("livevideo.probes.time.monotonic", side_effect=lambda: clock[0]):
+            observations = self.probe(self.tools)
+        self.assertEqual([(row["stage"], row["result"]) for row in observations], [("media", "pass"), ("decode", "pass")])
+        self.assertEqual(observations[0]["bytes_read"], len(sample))
+        self.assertTrue(observations[0]["evidence"]["sample_truncated"])
+        self.assertLess(clock[0] - 100, 40)
 
     def test_truncated_sample_is_inconclusive(self):
         self.policy["limits"]["media_line_max_bytes"] = len(self.files["/playlist.m3u8"]) + 100

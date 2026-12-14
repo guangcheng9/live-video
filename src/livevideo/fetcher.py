@@ -26,24 +26,28 @@ class FetchError(Exception):
 
 
 class Budget:
-    """同一采集轮次共享预算；预算跳过不作为来源失败。"""
-    def __init__(self, max_bytes: int, max_seconds: float):
-        if type(max_bytes) is not int or max_bytes <= 0 or isinstance(max_seconds, bool) or not isinstance(max_seconds, (int, float)) or not math.isfinite(max_seconds) or max_seconds <= 0:
-            raise ValueError("下载预算必须是正整数字节和有限正数秒")
+    """同一轮共享可选总预算；预算跳过不作为来源失败。"""
+    def __init__(self, max_bytes: int | None, max_seconds: float | None):
+        if ((max_bytes is not None and (type(max_bytes) is not int or max_bytes <= 0))
+                or (max_seconds is not None and (isinstance(max_seconds, bool)
+                    or not isinstance(max_seconds, (int, float)) or not math.isfinite(max_seconds)
+                    or max_seconds <= 0))):
+            raise ValueError("下载预算必须为正数；None 表示本轮不设总量或总时长上限")
         self.max_bytes = max_bytes
-        self.deadline = time.monotonic() + max_seconds
+        self.deadline = time.monotonic() + max_seconds if max_seconds is not None else None
         self.bytes_used = 0
         self.lock = threading.Lock()
 
     def check(self) -> None:
-        if time.monotonic() >= self.deadline or self.bytes_used >= self.max_bytes:
+        if ((self.deadline is not None and time.monotonic() >= self.deadline)
+                or (self.max_bytes is not None and self.bytes_used >= self.max_bytes)):
             raise FetchError("skipped_budget")
 
     def consume(self, size: int) -> None:
         with self.lock:
-            if time.monotonic() >= self.deadline:
+            if self.deadline is not None and time.monotonic() >= self.deadline:
                 raise FetchError("skipped_budget")
-            if self.bytes_used + size > self.max_bytes:
+            if self.max_bytes is not None and self.bytes_used + size > self.max_bytes:
                 raise FetchError("skipped_budget")
             self.bytes_used += size
 
@@ -180,23 +184,36 @@ def _retry_after(value: str) -> float | None:
 
 
 class Fetcher:
-    def __init__(self, budget: Budget, *, allow_private: bool = False):
+    def __init__(self, budget: Budget, *, allow_private: bool = False, allow_public_redirects: bool = False,
+                 connect_timeout_seconds: float = 5, host_concurrency: int = 2):
+        if (isinstance(connect_timeout_seconds, bool) or not isinstance(connect_timeout_seconds, (int, float))
+                or not math.isfinite(connect_timeout_seconds) or connect_timeout_seconds <= 0
+                or type(host_concurrency) is not int or host_concurrency <= 0):
+            raise ValueError("连接超时必须为有限正数，同一主机并发必须为正整数")
         self.budget = budget
         self.allow_private = allow_private
+        self.allow_public_redirects = allow_public_redirects
+        self.connect_timeout_seconds = connect_timeout_seconds
+        self.host_concurrency = host_concurrency
         self._host_locks: dict[str, threading.Semaphore] = {}
         self._lock = threading.Lock()
 
     def get(self, url: str, allowed_hosts: list[str], *, max_bytes: int, timeout: float = 15,
-            headers: dict | None = None, partial: bool = False, retries: int = 1, allowed_ports=None) -> FetchResult:
+            headers: dict | None = None, partial: bool = False, retries: int = 1, allowed_ports=None,
+            allow_partial_timeout: bool = False) -> FetchResult:
         """维护者执行拉取/探测；重试仅处理暂时错误，单轮不会产生多份成功证据。"""
         if type(max_bytes) is not int or max_bytes <= 0 or isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0 or type(retries) is not int or not 0 <= retries <= 1:
             raise ValueError("请求必须有正整数字节上限、有限超时，且最多重试1次")
+        if type(allow_partial_timeout) is not bool:
+            raise ValueError("allow_partial_timeout 必须为布尔值")
         _port_allowlist(allowed_ports)
-        deadline = min(time.monotonic() + timeout, self.budget.deadline)
+        deadline = time.monotonic() + timeout
+        if self.budget.deadline is not None:
+            deadline = min(deadline, self.budget.deadline)
         initial = url
         for attempt in range(retries + 1):
             try:
-                return self._once(initial, allowed_hosts, max_bytes, deadline, headers or {}, partial, allowed_ports)
+                return self._once(initial, allowed_hosts, max_bytes, deadline, headers or {}, partial, allowed_ports, allow_partial_timeout)
             except FetchError as exc:
                 if exc.code not in {"rate_limited", "server_error", "fetch_timeout", "connection_failed"} or attempt >= retries:
                     raise
@@ -208,11 +225,15 @@ class Fetcher:
                 time.sleep(delay)
         raise FetchError("connection_failed")
 
-    def _once(self, url, allowed_hosts, max_bytes, deadline, headers, partial, allowed_ports=None):
+    def _once(self, url, allowed_hosts, max_bytes, deadline, headers, partial, allowed_ports=None, allow_partial_timeout=False):
         started = time.monotonic()
+        # Cross-host destinations are trusted only after an actual redirect, and
+        # are still validated and pinned independently on every request.
+        redirect_hosts = set()
         for _ in range(6):
             self.budget.check()
-            host, _, addresses = _validate_endpoint(url, allowed_hosts, self.allow_private, allowed_ports)
+            request_hosts = [*allowed_hosts, *redirect_hosts]
+            host, _, addresses = _validate_endpoint(url, request_hosts, self.allow_private, allowed_ports)
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(), _PinnedHTTPHandler(addresses), _PinnedHTTPSHandler(addresses))
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -225,7 +246,7 @@ class Fetcher:
                     raise FetchError("private_credentials")
                 safe_headers[key] = value
             with self._lock:
-                semaphore = self._host_locks.setdefault(host, threading.Semaphore(2))
+                semaphore = self._host_locks.setdefault(host, threading.Semaphore(self.host_concurrency))
             if not semaphore.acquire(timeout=remaining):
                 raise FetchError("fetch_timeout")
             try:
@@ -234,13 +255,17 @@ class Fetcher:
                     raise FetchError("fetch_timeout")
                 request = urllib.request.Request(url, headers=safe_headers)
                 try:
-                    response = opener.open(request, timeout=min(remaining, 5))
+                    response = opener.open(request, timeout=min(remaining, self.connect_timeout_seconds))
                 except urllib.error.HTTPError as exc:
                     if exc.code in {301, 302, 303, 307, 308} and exc.headers.get("Location"):
                         new_url = urljoin(url, exc.headers["Location"])
                         # 跨域重定向不转发来源专属请求头，防止泄露鉴权或来源信息。
                         if urlsplit(new_url).netloc.lower() != urlsplit(url).netloc.lower() or urlsplit(new_url).scheme != urlsplit(url).scheme:
                             headers = {}
+                        if self.allow_public_redirects:
+                            redirect_host = (urlsplit(new_url).hostname or "").lower()
+                            if redirect_host:
+                                redirect_hosts.add(redirect_host)
                         url = new_url
                         exc.close()
                         continue
@@ -250,12 +275,33 @@ class Fetcher:
                     raise FetchError(code, status=exc.code, retry_after=retry_after)
                 with response:
                     chunks, size, truncated = [], 0, False
+                    sample_timeout = (partial and allow_partial_timeout
+                                      and response.headers.get("Content-Encoding", "").lower() != "gzip")
                     while True:
                         if time.monotonic() >= deadline:
+                            if sample_timeout and size:
+                                self.budget.check()
+                                truncated = True
+                                break
                             raise FetchError("fetch_timeout")
                         # 上限处仍须允许读到 EOF；下一条请求由 Budget.check 拒绝。
-                        read_size = min(16384, max_bytes + 1 - size, max(1, self.budget.max_bytes - self.budget.bytes_used + 1))
-                        chunk = response.read1(read_size) if hasattr(response, "read1") else response.read(read_size)
+                        budget_read_size = (max(1, self.budget.max_bytes - self.budget.bytes_used + 1)
+                                            if self.budget.max_bytes is not None else 16384)
+                        read_size = min(16384, max_bytes + 1 - size, budget_read_size)
+                        try:
+                            chunk = response.read1(read_size) if hasattr(response, "read1") else response.read(read_size)
+                        except (TimeoutError, socket.timeout):
+                            if not sample_timeout or not size:
+                                raise
+                            self.budget.check()
+                            truncated = True
+                            break
+                        except urllib.error.URLError as exc:
+                            if not isinstance(exc.reason, (TimeoutError, socket.timeout)) or not sample_timeout or not size:
+                                raise
+                            self.budget.check()
+                            truncated = True
+                            break
                         if not chunk:
                             if getattr(response, "length", None):
                                 raise FetchError("connection_failed", "响应提前结束")

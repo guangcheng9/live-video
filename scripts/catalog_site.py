@@ -6,12 +6,14 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import shutil
+import sys
 import time
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 MAX_ARCHIVE = 550 * 1024 * 1024
 MAX_FILES = 20000
 
@@ -87,8 +89,8 @@ def _write_json(path: Path, value: object):
 
 
 def build_site(catalog_dir: Path, output: Path, base_url: str) -> dict:
-    """Render the catalog report and aliases into a self-contained Pages root."""
-    from build_source_review import build_current
+    """Publish a unified playback-verified subscription center."""
+    from verified_subscriptions import build_subscriptions
     base = base_url.rstrip("/") + "/"
     if urlsplit(base).scheme != "https" or not urlsplit(base).hostname or "127.0.0.1" in base or "localhost" in base:
         raise ValueError("public catalog site requires a public HTTPS base URL")
@@ -100,23 +102,17 @@ def build_site(catalog_dir: Path, output: Path, base_url: str) -> dict:
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
     try:
-        build_current(Path(catalog_dir), stage, base, published=True)
-        catalog = json.loads((stage / "source-catalog.json").read_text(encoding="utf-8"))
-        accepted_configs = [row for row in catalog.get("sources", [])
-                            if row.get("owner") == "aggregator" and row.get("kind_group") == "config"
-                            and row.get("admission", {}).get("eligible") is True]
-        if not accepted_configs:
-            raise ValueError("refusing to publish without a successfully parsed aggregator configuration")
-        # Keep the catalog audit as the canonical root and provide familiar aliases.
-        for alias, target in (("box.json", "client-box.json"), ("vod.json", "client-box.json"), ("live.m3u", "aggregator-live.m3u")):
-            shutil.copy2(stage / target, stage / alias)
+        data = build_subscriptions(Path(catalog_dir), stage, base)
+        if data["network"] != catalog["network"]:
+            raise ValueError("catalog and playback evidence networks differ")
         files = []
         for path in sorted(p for p in stage.rglob("*") if p.is_file() and p.name != "catalog-release.json"):
             relative = path.relative_to(stage).as_posix()
             raw = path.read_bytes()
             files.append({"path": relative, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)})
-        manifest = {"schema_version": 1, "base_url": base, "network": catalog["network"],
-                    "generated_at": catalog.get("generated_at"), "catalog_generated_at": catalog.get("generated_at"),
+        manifest = {"schema_version": 2, "base_url": base, "network": catalog["network"],
+                    "playback_verified": True, "counts": data["counts"],
+                    "generated_at": data["generated_at"], "catalog_generated_at": catalog.get("generated_at"),
                     "files": files}
         _write_json(stage / "catalog-release.json", manifest)
         if Path(output).exists():
@@ -132,7 +128,9 @@ def build_site(catalog_dir: Path, output: Path, base_url: str) -> dict:
 def verify_site(output: Path) -> dict:
     output = Path(output)
     manifest = json.loads((output / "catalog-release.json").read_text(encoding="utf-8"))
-    if manifest.get("schema_version") != 1 or not manifest.get("base_url", "").startswith("https://"):
+    stable = manifest.get("schema_version") == 3 and manifest.get("stable_live") is True
+    verified = manifest.get("schema_version") == 2 and manifest.get("playback_verified") is True
+    if not (stable or verified) or not manifest.get("base_url", "").startswith("https://"):
         raise ValueError("catalog manifest invalid")
     for entry in manifest.get("files", []):
         relative = PurePosixPath(entry["path"])
@@ -148,7 +146,58 @@ def verify_site(output: Path) -> dict:
                                              "http://127.0.0.1/", "https://127.0.0.1/",
                                              "http://localhost/", "https://localhost/")):
             raise ValueError("catalog file contains a local preview link: " + entry["path"])
+    if stable:
+        from patrol_release import verify
+        verify(output, manifest["base_url"])
+    else:
+        _verify_playback_exports(output, manifest["base_url"])
     return {"verified": len(manifest["files"]), "base_url": manifest["base_url"], "network": manifest["network"]}
+
+
+def _verify_playback_exports(output: Path, base_url: str):
+    from verified_subscriptions import fresh_pass
+    from livevideo.source_catalog import canonical_url
+    from catalog_live import _playlist
+    evidence = json.loads((output / "verified-catalog.json").read_text(encoding="utf-8"))
+    admitted = [row for row in evidence["candidates"] if fresh_pass(row)]
+    apis = {canonical_url(row["url"]) for row in admitted if row["kind"] == "vod"}
+    lines = {(row["url"], tuple(sorted((str(key).lower(), str(value)) for key, value in (row.get("headers") or {}).items())))
+             for row in admitted if row["kind"] == "live"}
+    def local_reference(url, suffix):
+        if not isinstance(url, str) or not url.startswith(base_url):
+            raise ValueError("subscription references an unchecked external file")
+        parts = urlsplit(url)
+        if parts.query or parts.fragment:
+            raise ValueError("subscription file reference cannot have a query or fragment")
+        target = (output / url.removeprefix(base_url)).resolve()
+        target.relative_to(output.resolve())
+        if not target.is_file() or target.suffix != suffix:
+            raise ValueError("subscription file reference is missing or has the wrong format")
+        return target
+    for path in output.rglob("*.json"):
+        if path.name in {"verified-catalog.json", "candidate-index.json"}:
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            continue
+        for site in payload.get("sites", []):
+            if site.get("type") != 1 or canonical_url(site.get("api")) not in apis:
+                raise ValueError("unverified point-on-demand site in " + path.name)
+        for depot in payload.get("urls", []):
+            url = depot.get("url", "")
+            target = local_reference(url, ".json")
+            config = json.loads(target.read_text(encoding="utf-8"))
+            if not isinstance(config, dict) or not isinstance(config.get("sites"), list):
+                raise ValueError("depot target is not a generated single configuration")
+        for live in payload.get("lives", []):
+            if live.get("type") != 0:
+                raise ValueError("unsupported live subscription in " + path.name)
+            local_reference(live.get("url", ""), ".m3u")
+    for path in output.rglob("*.m3u"):
+        for row in _playlist(path, base_url):
+            identity = row["url"], tuple(sorted(row["headers"].items()))
+            if identity not in lines:
+                raise ValueError("unverified live stream in " + path.name)
 
 
 def verify_public(output: Path, base_url: str) -> dict:
@@ -163,9 +212,12 @@ def verify_public(output: Path, base_url: str) -> dict:
     for relative in paths:
         path = PurePosixPath(relative)
         expected = (output / path).read_bytes()
-        for attempt in range(3):
+        stable = manifest.get('schema_version') == 3
+        retries = 7 if stable else 3
+        for attempt in range(retries):
             try:
-                request = Request(urljoin(base, path.as_posix()),
+                suffix = ('?release=' + hashlib.sha256(expected).hexdigest()[:16] + '-' + str(attempt)) if stable else ''
+                request = Request(urljoin(base, path.as_posix()) + suffix,
                                   headers={"User-Agent": "live-video-catalog-public-check", "Cache-Control": "no-cache"})
                 with urlopen(request, timeout=30) as response:
                     actual = response.read(len(expected) + 1)
@@ -173,7 +225,7 @@ def verify_public(output: Path, base_url: str) -> dict:
                     raise ValueError("public catalog file differs from built output: " + path.as_posix())
                 break
             except (OSError, ValueError):
-                if attempt == 2:
+                if attempt == retries - 1:
                     raise
                 time.sleep(2 * (attempt + 1))
     return {"public_files_verified": len(paths), "base_url": base, "network": checked["network"]}

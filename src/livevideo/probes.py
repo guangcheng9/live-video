@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import json
 from contextlib import contextmanager
+import math
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import time
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from uuid import uuid4
 
 from .fetcher import FetchError, Fetcher
@@ -34,23 +35,51 @@ def failure_result(code):
     return "fail"
 
 
+def _fetch_error_evidence(record, error):
+    if error.status is not None:
+        record["http_status"] = error.status
+        record["evidence"]["http_status"] = error.status
+    if error.retry_after is not None:
+        record["evidence"]["retry_after_seconds"] = error.retry_after
+    return record
+
+
+def _media_prefix(data):
+    """Recognize common continuous-media containers without treating text as media."""
+    if data.startswith((b"ID3", b"FLV", b"OggS", b"fLaC", b"RIFF", b"\x1aE\xdf\xa3",
+                        b"\x30\x26\xb2\x75\x8e\x66\xcf\x11\xa6\xd9\x00\xaa\x00\x62\xce\x6c")):
+        return True
+    if len(data) >= 2 and data[0] == 0xff and data[1] & 0xe0 == 0xe0:
+        return True
+    if len(data) >= 8 and data[4:8] in {b"ftyp", b"styp", b"moof"}:
+        return True
+    return any(len(data) > offset + stride * 2 and
+               all(data[offset + stride * index] == 0x47 for index in range(3))
+               for offset, stride in ((0, 188), (4, 192), (0, 204)))
+
+
 def reachability(fetcher, line, allowed_hosts, run_id, network, policy, allowed_ports=None):
     """轻量检查只证明线路入口能读到内容，不推导完整播放结论。"""
     started = time.monotonic()
     try:
+        playlist = line.get("protocol") == "hls" or urlsplit(line["url"]).path.lower().endswith((".m3u", ".m3u8"))
         result = fetcher.get(line["url"], allowed_hosts, max_bytes=int(policy["limits"]["light_line_max_bytes"]),
                              timeout=float(policy["limits"]["light_wall_timeout_seconds"]), headers=line.get("headers"), partial=True,
+                             **({"allow_partial_timeout": True} if not playlist else {}),
                              **({"allowed_ports": allowed_ports} if allowed_ports is not None else {}))
         content = result.data.lstrip()
-        if not content or content[:32].lower().startswith((b"<!doctype html", b"<html", b"{\"error\"")):
+        if not content or content[:32].lower().startswith((b"<!doctype html", b"<html", b"<?xml", b"{", b"[")):
             raise FetchError("media_unreadable")
-        if line.get("protocol") == "hls" and not content.startswith(b"#EXTM3U"):
+        if playlist and not content.startswith(b"#EXTM3U"):
             raise FetchError("invalid_playlist")
+        if result.truncated and not playlist and not _media_prefix(content):
+            raise FetchError("partial_media")
         return observation(run_id, line["line_id"], line["revision"], network, "reachability", "pass", policy,
                            duration=result.duration_ms, size=len(result.data), evidence={"truncated": result.truncated})
     except FetchError as exc:
-        return observation(run_id, line["line_id"], line["revision"], network, "reachability", failure_result(exc.code), policy,
-                           error=exc.code, duration=int((time.monotonic() - started) * 1000))
+        return _fetch_error_evidence(observation(
+            run_id, line["line_id"], line["revision"], network, "reachability", failure_result(exc.code), policy,
+            error=exc.code, duration=int((time.monotonic() - started) * 1000)), exc)
 
 
 def media_tools(root: Path) -> tuple[str | None, str | None]:
@@ -78,7 +107,7 @@ def _media_directory():
         shutil.rmtree(directory)
 
 
-def _hls_sample(fetcher, line, allowed_hosts, directory, remaining, deadline, allowed_ports=None):
+def _hls_sample(fetcher, line, allowed_hosts, directory, remaining, deadline, allowed_ports=None, *, allow_partial_timeout=False):
     """由受控 HTTP 层下载清单和首分片，重建只含固定本地路径的播放清单。"""
     used = 0
 
@@ -89,6 +118,7 @@ def _hls_sample(fetcher, line, allowed_hosts, directory, remaining, deadline, al
             raise FetchError("partial_media")
         result = fetcher.get(url, allowed_hosts, max_bytes=min(limit, left), timeout=max(.1, deadline - time.monotonic()),
                              headers=line.get("headers"), partial=partial, retries=0,
+                             **({"allow_partial_timeout": True} if partial and allow_partial_timeout else {}),
                              **({"allowed_ports": allowed_ports} if allowed_ports is not None else {}))
         used += len(result.data)
         return result
@@ -175,11 +205,23 @@ def media_probe(fetcher: Fetcher, line: dict, allowed_hosts: list[str], run_id: 
     try:
         with _media_directory() as directory:
             limit = int(policy["limits"]["media_line_max_bytes"])
+            download_deadline = deadline
+            download_timeout = policy["limits"].get("media_download_timeout_seconds")
+            if download_timeout is not None:
+                if (isinstance(download_timeout, bool) or not isinstance(download_timeout, (int, float))
+                        or not math.isfinite(download_timeout) or download_timeout <= 0):
+                    raise ValueError("media_download_timeout_seconds 必须为有限正数")
+                # Reserve the total probe's final fifteen seconds for local identification and decoding.
+                download_deadline = min(deadline - 15, started + download_timeout)
+                if time.monotonic() >= download_deadline:
+                    raise FetchError("partial_media")
             if line.get("protocol") == "hls" or "," not in line["url"] and ".m3u8" in line["url"].lower():
-                path, size, truncated, evidence = _hls_sample(fetcher, line, allowed_hosts, directory, limit, deadline, allowed_ports)
+                path, size, truncated, evidence = _hls_sample(fetcher, line, allowed_hosts, directory, limit, download_deadline, allowed_ports,
+                                                            allow_partial_timeout=download_timeout is not None)
             else:
-                result = fetcher.get(line["url"], allowed_hosts, max_bytes=limit, timeout=max(.1, deadline-time.monotonic()),
+                result = fetcher.get(line["url"], allowed_hosts, max_bytes=limit, timeout=max(.1, download_deadline-time.monotonic()),
                                      headers=line.get("headers"), partial=True, retries=0,
+                                     **({"allow_partial_timeout": True} if download_timeout is not None else {}),
                                      **({"allowed_ports": allowed_ports} if allowed_ports is not None else {}))
                 path, size, truncated = directory / "sample.media", len(result.data), result.truncated
                 path.write_bytes(result.data)
@@ -187,7 +229,8 @@ def media_probe(fetcher: Fetcher, line: dict, allowed_hosts: list[str], run_id: 
             timeout = deadline - time.monotonic()
             if timeout <= 0:
                 raise FetchError("partial_media")
-            command = [ffprobe, "-v", "error", "-protocol_whitelist", "file,crypto,data", "-allowed_extensions", "ALL",
+            local_hls = ["-allowed_extensions", "ALL"] if path.suffix == ".m3u8" else []
+            command = [ffprobe, "-v", "error", "-protocol_whitelist", "file,crypto,data", *local_hls,
                        "-show_entries", "stream=codec_type,codec_name,width,height:format=format_name", "-of", "json", str(path)]
             try:
                 result = subprocess.run(command, capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL, check=False)
@@ -206,7 +249,7 @@ def media_probe(fetcher: Fetcher, line: dict, allowed_hosts: list[str], run_id: 
             remaining = deadline - time.monotonic()
             if ffmpeg and remaining > .5:
                 command = [ffmpeg, "-nostdin", "-hide_banner", "-v", "error", "-xerror", "-protocol_whitelist", "file,crypto,data",
-                           "-allowed_extensions", "ALL", "-i", str(path), "-t", "1", "-progress", "pipe:1", "-f", "null", "-"]
+                           *local_hls, "-i", str(path), "-t", "1", "-progress", "pipe:1", "-f", "null", "-"]
                 try:
                     decoded = subprocess.run(command, capture_output=True, timeout=remaining, stdin=subprocess.DEVNULL, check=False)
                     progress = decoded.stdout.decode(errors="replace")
@@ -225,7 +268,9 @@ def media_probe(fetcher: Fetcher, line: dict, allowed_hosts: list[str], run_id: 
                 observations.append(observation(*target, "decode", "unsupported", policy, error="runtime_unsupported"))
             return observations
     except FetchError as exc:
-        return [observation(*target, "media", failure_result(exc.code), policy, error=exc.code, size=size, duration=int((time.monotonic()-started)*1000))]
+        return [_fetch_error_evidence(observation(
+            *target, "media", failure_result(exc.code), policy, error=exc.code, size=size,
+            duration=int((time.monotonic()-started)*1000)), exc)]
     except subprocess.TimeoutExpired:
         return [observation(*target, "media", "inconclusive", policy, error="fetch_timeout", size=size)]
     except (ValueError, OSError) as exc:

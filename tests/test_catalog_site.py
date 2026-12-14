@@ -60,6 +60,20 @@ class CatalogSiteTests(unittest.TestCase):
                  "run_id": "local-test", "origin_url": "https://0.12yue.de5.net/",
                  "directory_entries": 1, "expanded_live_urls": 0, "sources": [aggregate, *automatic]}
         (self.catalog / "source-catalog.json").write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+        verified = []
+        for identifier, name, kind, address, owner in (
+            ("agg", "聚合源", "vod", "https://aggregate-api.example/", "aggregator"),
+            ("auto_api", "自动api", "vod", "https://auto.example/api", "automatic"),
+            ("auto_live", "自动live", "live", "https://auto.example/live", "automatic")):
+            required = NATIVE_STAGES if kind == "vod" else LIVE_STAGES
+            verified.append({"id": identifier, "name": name, "kind": kind, "url": address,
+                             "status": "passed", "checked_at": checked,
+                             "valid_until": (datetime.fromisoformat(checked) + timedelta(hours=24)).isoformat(),
+                             "stages": {stage: {"result": "pass", "checked_at": checked} for stage in required},
+                             "origins": [{"owner": owner, "id": identifier}], "headers": {}})
+        (self.catalog / "verified-catalog.json").write_text(json.dumps({
+            "schema_version": 2, "network": "local-public", "generated_at": checked,
+            "candidates": verified, "originals": []}), encoding="utf-8")
         return value
 
     def build(self, *, stale=False):
@@ -69,34 +83,33 @@ class CatalogSiteTests(unittest.TestCase):
 
     def test_build_preserves_local_evidence_network_and_public_aliases(self):
         self.build()
-        exported = json.loads((self.output / "source-catalog.json").read_text(encoding="utf-8"))
+        exported = json.loads((self.output / "verified-catalog.json").read_text(encoding="utf-8"))
         manifest = json.loads((self.output / "catalog-release.json").read_text(encoding="utf-8"))
         self.assertEqual(exported["network"], "local-public")
         self.assertEqual(manifest["network"], "local-public")
         self.assertEqual(manifest["base_url"], PUBLIC)
-        for alias, original in (("box.json", "client-box.json"), ("vod.json", "client-box.json"),
-                                ("live.m3u", "aggregator-live.m3u")):
+        for alias, original in (("box.json", "client-box.json"), ("vod.json", "client-box.json")):
             self.assertEqual((self.output / alias).read_bytes(), (self.output / original).read_bytes())
         box = json.loads((self.output / "box.json").read_text(encoding="utf-8"))
-        self.assertEqual(box["sites"][0]["key"], "auto__auto_api")
+        self.assertEqual({row["key"] for row in box["sites"]}, {"verified__agg", "verified__auto_api"})
         self.assertEqual(len(box["sites"]), 2)
-        self.assertEqual(box["lives"][0]["url"], PUBLIC + "aggregator-live.m3u")
+        self.assertEqual(box["lives"][0]["url"], PUBLIC + "live.m3u")
         site.verify_site(self.output)
 
     def test_rebuild_drops_expired_automatic_media_without_redating_it(self):
         self.build(stale=True)
-        self.assertEqual([row['key'] for row in json.loads((self.output / "vod.json").read_text(encoding="utf-8"))["sites"]], ['agg'])
-        self.assertEqual(json.loads((self.output / "automatic-vod.json").read_text(encoding="utf-8"))["sites"], [])
+        self.assertEqual(json.loads((self.output / "vod.json").read_text(encoding="utf-8"))["sites"], [])
+        self.assertEqual(json.loads((self.output / "single-automatic.json").read_text(encoding="utf-8"))["sites"], [])
         self.assertEqual((self.output / "live.m3u").read_text(encoding="utf-8"), "#EXTM3U\n")
-        exported = json.loads((self.output / "source-catalog.json").read_text(encoding="utf-8"))
-        self.assertTrue(all(not row["admission"]["eligible"] for row in exported["sources"] if row["owner"] == "automatic"))
+        exported = json.loads((self.output / "verified-catalog.json").read_text(encoding="utf-8"))
+        self.assertTrue(all(row["status"] == "pending" for row in exported["candidates"]))
 
     def test_public_build_marks_report_as_a_publication_build(self):
         self.build()
-        review = json.loads((self.output / "source-review.json").read_text(encoding="utf-8"))
+        review = json.loads((self.output / "subscriptions.json").read_text(encoding="utf-8"))
         page = (self.output / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(review["publication_note"], "公开发布构建")
-        self.assertIn("公开发布构建", page)
+        self.assertEqual(review["schema_version"], 2)
+        self.assertIn("TVBox", page)
         self.assertNotIn("本地报告 · 未推送或发布", page)
 
     def test_manifest_detects_modified_or_missing_public_files(self):
@@ -163,12 +176,27 @@ class CatalogSiteTests(unittest.TestCase):
         self.assertEqual(opened.call_count, 3)
         self.assertEqual(sleep.call_args_list, [call(2), call(4)])
 
-    def test_no_valid_aggregate_configuration_cannot_publish(self):
-        value = self.catalog_data()
-        value["sources"] = [row for row in value["sources"] if row["owner"] == "automatic"]
-        (self.catalog / "source-catalog.json").write_text(json.dumps(value), encoding="utf-8")
-        with self.assertRaises(ValueError), patch("sys.stdout", new_callable=StringIO):
+    def test_parsing_evidence_alone_cannot_publish(self):
+        self.catalog_data()
+        (self.catalog / "verified-catalog.json").unlink()
+        with self.assertRaises((ValueError, FileNotFoundError)), patch("sys.stdout", new_callable=StringIO):
             site.build_site(self.catalog, self.output, PUBLIC)
+
+    def test_export_verifier_rejects_external_live_and_escaping_depot_targets(self):
+        self.build()
+        path = self.output / 'box.json'
+        original = path.read_text(encoding='utf-8')
+        value = json.loads(original)
+        value['lives'][0]['url'] = 'https://unchecked.example/live.m3u'
+        path.write_text(json.dumps(value), encoding='utf-8')
+        with self.assertRaises(ValueError):
+            site._verify_playback_exports(self.output, PUBLIC)
+        path.write_text(original, encoding='utf-8')
+        depot = self.output / 'depot.json'
+        depot.write_text(json.dumps({'urls': [{'name': 'outside', 'url': PUBLIC + '../outside.json'}]}), encoding='utf-8')
+        (self.work / 'outside.json').write_text(original, encoding='utf-8')
+        with self.assertRaises(ValueError):
+            site._verify_playback_exports(self.output, PUBLIC)
 
     def test_import_rejects_external_or_ambiguous_asset_urls_before_download(self):
         for url in ("https://example.com/catalog.zip",

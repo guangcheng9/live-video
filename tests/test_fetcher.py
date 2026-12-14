@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
 from email.message import Message
 from email.utils import format_datetime
 import gzip
@@ -60,6 +61,107 @@ class FixtureHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
 
+class FakeResponse:
+    def __init__(self, data=b"abcdef", status=200, headers=None):
+        self.data = data
+        self.status = status
+        self.headers = headers or {}
+        self.length = len(data)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def read(self, size=-1):
+        if not self.data:
+            return b""
+        data, self.data = self.data[:size], self.data[size:]
+        self.length = len(self.data)
+        return data
+
+
+class PartialSampleTimeoutTests(unittest.TestCase):
+    def fetch(self, response, *, budget=None, **options):
+        fetcher = Fetcher(budget or Budget(None, None))
+        opener = Mock()
+        opener.open.return_value = response
+        with patch("livevideo.fetcher._validate_endpoint", return_value=("example.org", 443, ["93.184.216.34"])), \
+             patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener):
+            return fetcher.get(HTTPS + "example.org/stream", ["example.org"], max_bytes=1024, timeout=5,
+                               retries=0, **options)
+
+    def response(self, steps, headers=None):
+        response = FakeResponse(headers=headers)
+        response.read1 = Mock(side_effect=steps)
+        return response
+
+    def test_partial_timeout_requires_both_explicit_opt_in_and_partial_mode(self):
+        for options in ({"partial": True}, {"allow_partial_timeout": True},
+                        {"partial": True, "allow_partial_timeout": False}):
+            with self.subTest(options=options):
+                response = self.response([b"sample", TimeoutError("read timed out")])
+                with self.assertRaises(FetchError) as caught:
+                    self.fetch(response, **options)
+                self.assertEqual(caught.exception.code, "fetch_timeout")
+
+    def test_opted_in_partial_sample_survives_socket_and_url_read_timeouts(self):
+        for error in (TimeoutError("read timed out"), urllib.error.URLError(TimeoutError("read timed out"))):
+            with self.subTest(error=type(error).__name__):
+                budget = Budget(None, None)
+                response = self.response([b"sample", error])
+                result = self.fetch(response, budget=budget, partial=True, allow_partial_timeout=True)
+                self.assertEqual(result.data, b"sample")
+                self.assertTrue(result.truncated)
+                self.assertEqual(budget.bytes_used, 6)
+
+    def test_opted_in_sample_survives_its_own_read_deadline(self):
+        clock = [100.0]
+        response = self.response([])
+        def read(_size):
+            clock[0] += 6
+            return b"sample"
+        response.read1.side_effect = read
+        with patch("livevideo.fetcher.time.monotonic", side_effect=lambda: clock[0]):
+            result = self.fetch(response, partial=True, allow_partial_timeout=True)
+        self.assertEqual(result.data, b"sample")
+        self.assertTrue(result.truncated)
+        response.read1.assert_called_once()
+
+    def test_empty_or_gzip_samples_still_fail_on_timeout(self):
+        cases = ([TimeoutError("empty")], None), ([b"gzip-prefix", TimeoutError("read")], {"Content-Encoding": "gzip"})
+        for steps, headers in cases:
+            with self.subTest(headers=headers):
+                with self.assertRaises(FetchError) as caught:
+                    self.fetch(self.response(steps, headers), partial=True, allow_partial_timeout=True)
+                self.assertEqual(caught.exception.code, "fetch_timeout")
+
+    def test_partial_sample_never_swallows_other_transport_or_budget_errors(self):
+        for error in (OSError("connection reset"), urllib.error.URLError(OSError("connection reset")),
+                      ValueError("invalid response")):
+            with self.subTest(error=type(error).__name__):
+                with self.assertRaises(FetchError) as caught:
+                    self.fetch(self.response([b"sample", error]), partial=True, allow_partial_timeout=True)
+                self.assertEqual(caught.exception.code, "connection_failed")
+        with self.assertRaises(FetchError) as caught:
+            self.fetch(self.response([b"sample"]), budget=Budget(5, None), partial=True, allow_partial_timeout=True)
+        self.assertEqual(caught.exception.code, "skipped_budget")
+
+    def test_total_budget_deadline_is_not_turned_into_a_partial_success(self):
+        clock = [100.0]
+        with patch("livevideo.fetcher.time.monotonic", side_effect=lambda: clock[0]):
+            budget = Budget(None, 2)
+            def read(_size):
+                clock[0] += 3
+                return b"sample"
+            response = self.response([])
+            response.read1.side_effect = read
+            with self.assertRaises(FetchError) as caught:
+                self.fetch(response, budget=budget, partial=True, allow_partial_timeout=True)
+        self.assertEqual(caught.exception.code, "skipped_budget")
+
+
 class FetcherTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -105,6 +207,64 @@ class FetcherTests(unittest.TestCase):
     def test_round_budget_overflow_is_skipped_and_gzip_expansion_is_bounded(self):
         self.assert_code("skipped_budget", lambda: self.fetcher(max_bytes=5).get(self.base + "/exact", ["127.0.0.1"], max_bytes=10))
         self.assert_code("response_too_large", lambda: self.fetcher().get(self.base + "/gzip", ["127.0.0.1"], max_bytes=128))
+
+    def test_unbounded_round_budget_keeps_per_request_limits(self):
+        fetcher = Fetcher(Budget(None, None), allow_private=True)
+        result = fetcher.get(self.base + "/exact", ["127.0.0.1"], max_bytes=6)
+        self.assertEqual(result.data, b"abcdef")
+        self.assertIsNone(fetcher.budget.deadline)
+        self.assertIsNone(fetcher.budget.max_bytes)
+        self.assert_code("response_too_large", lambda: fetcher.get(self.base + "/oversize", ["127.0.0.1"], max_bytes=6))
+
+    def test_configurable_connection_timeout_keeps_the_request_deadline(self):
+        for configured, request_timeout, expected in ((None, 30, 5), (12, 30, 12), (12, 2, 2)):
+            with self.subTest(configured=configured, request_timeout=request_timeout):
+                options = {} if configured is None else {"connect_timeout_seconds": configured}
+                fetcher = Fetcher(Budget(None, None), **options)
+                opener = Mock()
+                opener.open.return_value = FakeResponse()
+                with patch("livevideo.fetcher._validate_endpoint", return_value=("example.org", 443, ["93.184.216.34"])), \
+                     patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener):
+                    result = fetcher.get(HTTPS + "example.org/media", ["example.org"], max_bytes=6,
+                                         timeout=request_timeout, retries=0)
+                self.assertEqual(result.data, b"abcdef")
+                actual = opener.open.call_args.kwargs["timeout"]
+                self.assertLessEqual(actual, expected)
+                self.assertGreater(actual, expected - .2)
+
+    def test_configurable_host_concurrency_limits_simultaneous_requests(self):
+        for configured, capacity in ((None, 2), (1, 1), (3, 3)):
+            with self.subTest(configured=configured):
+                options = {} if configured is None else {"host_concurrency": configured}
+                fetcher = Fetcher(Budget(None, None), **options)
+                entered, release = threading.Semaphore(0), threading.Event()
+                opener = Mock()
+                def open_response(*_args, **_kwargs):
+                    entered.release()
+                    if not release.wait(3):
+                        raise TimeoutError("test request not released")
+                    return FakeResponse()
+                opener.open.side_effect = open_response
+                with patch("livevideo.fetcher._validate_endpoint", return_value=("example.org", 443, ["93.184.216.34"])), \
+                     patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), \
+                     ThreadPoolExecutor(max_workers=4) as pool:
+                    futures = [pool.submit(fetcher.get, HTTPS + "example.org/media", ["example.org"],
+                                           max_bytes=6, timeout=5, retries=0) for _ in range(4)]
+                    try:
+                        for _ in range(capacity):
+                            self.assertTrue(entered.acquire(timeout=1))
+                        self.assertFalse(entered.acquire(timeout=.05))
+                    finally:
+                        release.set()
+                    self.assertTrue(all(future.result(timeout=2).data == b"abcdef" for future in futures))
+
+    def test_invalid_connection_timeout_and_host_concurrency_are_rejected(self):
+        for value in (True, None, 0, -1, float("nan"), float("inf"), "5"):
+            with self.subTest(connect_timeout_seconds=value), self.assertRaises(ValueError):
+                Fetcher(Budget(None, None), connect_timeout_seconds=value)
+        for value in (True, None, 0, -1, 1.5, float("inf"), "2"):
+            with self.subTest(host_concurrency=value), self.assertRaises(ValueError):
+                Fetcher(Budget(None, None), host_concurrency=value)
 
     def test_relative_redirect_resolves_final_url(self):
         result = self.fetcher().get(self.base + "/redirect", ["127.0.0.1"], max_bytes=10)
@@ -194,7 +354,8 @@ class FetcherTests(unittest.TestCase):
         headers["Location"] = HTTP + "public.example:8081/media"
         opener = Mock()
         opener.open.side_effect = urllib.error.HTTPError(initial, 302, "redirect", headers, io.BytesIO())
-        answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 8080))]
+        public_ip = socket.inet_ntoa(bytes((93, 184, 216, 34)))
+        answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (public_ip, 8080))]
         with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), patch("livevideo.fetcher.socket.getaddrinfo", return_value=answer) as resolver:
             self.assert_code("network_unsupported", lambda: Fetcher(Budget(1000, 10)).get(initial, ["public.example"], max_bytes=100, allowed_ports=[8080]))
         self.assertEqual(opener.open.call_count, 1)
@@ -226,6 +387,81 @@ class FetcherTests(unittest.TestCase):
         with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), patch("livevideo.fetcher.socket.getaddrinfo", side_effect=addresses):
             self.assert_code("network_unsupported", lambda: Fetcher(Budget(1000, 10)).get(initial, ["public.example", "internal.example"], max_bytes=100))
         self.assertEqual(opener.open.call_count, 1)
+
+    def test_public_redirects_are_opt_in_and_clear_source_headers(self):
+        initial = HTTPS + "public.example/list"
+        destination = HTTPS + "cdn.example/media"
+        headers = Message()
+        headers["Location"] = destination
+        redirect = urllib.error.HTTPError(initial, 302, "redirect", headers, io.BytesIO())
+        opener = Mock()
+        opener.open.side_effect = [redirect, FakeResponse()]
+
+        def addresses(host, port, **_):
+            self.assertEqual(port, 443)
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (".".join(map(str, (93, 184, 216, 34))), port))]
+
+        with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), patch(
+                "livevideo.fetcher.socket.getaddrinfo", side_effect=addresses):
+            result = Fetcher(Budget(1000, 10), allow_public_redirects=True).get(
+                initial, ["public.example"], max_bytes=100, headers={"X-Source": "origin"})
+        self.assertEqual(result.url, destination)
+        self.assertEqual(result.data, b"abcdef")
+        self.assertEqual(opener.open.call_count, 2)
+        first_request, second_request = (call.args[0] for call in opener.open.call_args_list)
+        self.assertEqual(first_request.get_header("X-source"), "origin")
+        self.assertIsNone(second_request.get_header("X-source"))
+
+    def test_public_redirects_default_to_strict_host_allowlist(self):
+        initial = HTTPS + "public.example/list"
+        headers = Message()
+        headers["Location"] = HTTPS + "cdn.example/media"
+        opener = Mock()
+        opener.open.side_effect = urllib.error.HTTPError(initial, 302, "redirect", headers, io.BytesIO())
+        public_ip = socket.inet_ntoa(bytes((93, 184, 216, 34)))
+        answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (public_ip, 443))]
+        with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), patch(
+                "livevideo.fetcher.socket.getaddrinfo", return_value=answer):
+            self.assert_code("host_not_allowed", lambda: Fetcher(Budget(1000, 10)).get(
+                initial, ["public.example"], max_bytes=100))
+        self.assertEqual(opener.open.call_count, 1)
+
+    def test_public_redirects_still_reject_private_destination_dns(self):
+        initial = HTTPS + "public.example/list"
+        destination = HTTPS + "internal.example/media"
+        headers = Message()
+        headers["Location"] = destination
+        redirect = urllib.error.HTTPError(initial, 302, "redirect", headers, io.BytesIO())
+        opener = Mock()
+        opener.open.side_effect = redirect
+
+        def addresses(host, port, **_):
+            address = ".".join(map(str, (93, 184, 216, 34))) if host == "public.example" else "127.0.0.1"
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, port))]
+
+        with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), patch(
+                "livevideo.fetcher.socket.getaddrinfo", side_effect=addresses):
+            self.assert_code("network_unsupported", lambda: Fetcher(
+                Budget(1000, 10), allow_public_redirects=True).get(
+                    initial, ["public.example"], max_bytes=100))
+        self.assertEqual(opener.open.call_count, 1)
+
+    def test_public_redirects_cannot_escape_explicit_port_allowlist(self):
+        initial = HTTP + "public.example:8080/list"
+        destination = HTTP + "cdn.example:8081/media"
+        headers = Message()
+        headers["Location"] = destination
+        redirect = urllib.error.HTTPError(initial, 302, "redirect", headers, io.BytesIO())
+        opener = Mock()
+        opener.open.side_effect = redirect
+        answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (".".join(map(str, (93, 184, 216, 34))), 8080))]
+        with patch("livevideo.fetcher.urllib.request.build_opener", return_value=opener), patch(
+                "livevideo.fetcher.socket.getaddrinfo", return_value=answer) as resolver:
+            self.assert_code("network_unsupported", lambda: Fetcher(
+                Budget(1000, 10), allow_public_redirects=True).get(
+                    initial, ["public.example"], max_bytes=100, allowed_ports=[8080]))
+        self.assertEqual(opener.open.call_count, 1)
+        resolver.assert_called_once_with("public.example", 8080, type=socket.SOCK_STREAM)
 
     def test_actual_connection_uses_validated_ip_without_second_dns_lookup(self):
         original = socket.getaddrinfo

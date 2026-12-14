@@ -51,11 +51,13 @@ def fetch(fetcher, url, *, limit=12 * 1024 * 1024, timeout=15):
 
 def load_directory(fetcher, inputs):
     """Read the directory metadata anew; never relabel saved metadata as current."""
-    cfg = parse_config_text(fetch(fetcher, BASE + 'config.json', limit=100000).text())
+    base = inputs.get('aggregator_url', BASE).rstrip('/') + '/'
+    canonical_url(base)
+    cfg = parse_config_text(fetch(fetcher, base + 'config.json', limit=100000).text())
     rows = []
     for filename, kind, domains in [('list.txt', 'tvbox_config', cfg['apiDomains']),
                                     ('livelist.txt', 'live_playlist', cfg['liveDomains'])]:
-        text = fetch(fetcher, BASE + filename, limit=300000).text()
+        text = fetch(fetcher, base + filename, limit=300000).text()
         for index, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
@@ -65,7 +67,7 @@ def load_directory(fetcher, inputs):
                          'entryKind': kind, 'mirrors': mirrors,
                          'candidateUrls': ([{'url': fields[3]}] if fields[3] else []) + mirrors})
     # Custom alternatives are distinct configs, unlike mirrors of one file.
-    custom = json.loads(fetch(fetcher, BASE + 'cy/自定义点播混排.json', limit=300000).text())
+    custom = json.loads(fetch(fetcher, base + 'cy/自定义点播混排.json', limit=300000).text())
     for index, group in enumerate(custom, 1):
         for number, item in enumerate(group.get('urls', []), 1):
             rows.append({'id': f'aggregator-custom-{index:03d}-{number}',
@@ -321,9 +323,20 @@ def refresh(args):
     registry = load_registry(ROOT / 'config')
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
+    if inputs.get('discovery'):
+        dump(out / 'discovery.json', inputs['discovery'])
     fetcher = Fetcher(Budget(800 * 1024 * 1024, args.budget_seconds))
-    directory = load_directory(fetcher, inputs)
-    dump(out / 'directory.json', {'fetched_at': now(), 'url': BASE, 'entries': directory})
+    directory_error = None
+    try:
+        directory = load_directory(fetcher, inputs)
+    except (FetchError, ValueError, OSError, UnicodeError, KeyError) as exc:
+        directory_error = exc.code if isinstance(exc, FetchError) else str(exc)[:160]
+        # Saved entry URLs are discovery seeds only. Every body is fetched
+        # again below; a failed directory cannot grant fresh admission.
+        directory = inputs.get('directory_entries', [])
+        print('aggregator directory unavailable; re-reading registered entry URLs: ' + directory_error, flush=True)
+    dump(out / 'directory.json', {'fetched_at': now(), 'url': inputs.get('aggregator_url', BASE),
+                                 'entries': directory, 'directory_error': directory_error})
     aggregator = []
     media_parents = {}
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -349,13 +362,14 @@ def refresh(args):
     automatic = [row for row in merged if row['owner'] == 'automatic']
     tools = media_tools(ROOT)
     run_id = 'catalog-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        pending = {pool.submit(probe_automatic, row, fetcher, registry, run_id, tools, args.network): row for row in automatic}
-        checked = {}
-        for index, future in enumerate(as_completed(pending), 1):
-            row = future.result()
-            checked[row['id']] = row
-            print(f'automatic {index}/{len(automatic)} {row["name"]} {row["admission"]["eligible"]}', flush=True)
+    checked = {}
+    if not getattr(args, 'skip_playback', False):
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            pending = {pool.submit(probe_automatic, row, fetcher, registry, run_id, tools, args.network): row for row in automatic}
+            for index, future in enumerate(as_completed(pending), 1):
+                row = future.result()
+                checked[row['id']] = row
+                print(f'automatic {index}/{len(automatic)} {row["name"]} {row["admission"]["eligible"]}', flush=True)
     rows = [checked.get(row['id'], row) for row in merged]
     for row in rows:
         row['admission'] = assess_admission(row)
@@ -366,7 +380,7 @@ def refresh(args):
     result = {'schema_version': 1, 'generated_at': now(), 'run_id': run_id, 'origin_url': BASE,
               'network': args.network, 'policy': {'duplicate_preference': 'aggregator', 'automatic_max_age_seconds': 86400,
                   'automatic_playback_scope': 'current access, API functions, media sample and one-second local decode'},
-              'summary': summary, 'directory_entries': len(directory),
+              'summary': summary, 'directory_entries': len(directory), 'directory_error': directory_error,
               'parsed_directory_entries': sum(r['kind_group'] in {'live', 'config'} and r['validation'].get('schema_valid') for r in aggregator),
               'expanded_live_urls': len(media_parents), 'sources': rows}
     dump(out / 'source-catalog.json', result)
@@ -452,6 +466,7 @@ def main():
     parser.add_argument('--budget-seconds', type=int, default=900)
     parser.add_argument('--network', choices=['local-public', 'cloud-public', 'home-v4'], default='local-public')
     parser.add_argument('--retry-failed', action='store_true', help='reparse saved snapshots and retry only failed aggregator entries')
+    parser.add_argument('--skip-playback', action='store_true', help='discovery-only stage; unified verified_catalog performs playback for every origin')
     args = parser.parse_args()
     if args.retry_failed:
         retry_failed(args)
