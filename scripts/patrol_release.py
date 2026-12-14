@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 import verified_catalog as vc
 from build_source_review import build_current
-from catalog_live import _render
+from catalog_live import _render, _group, _playable
 from catalog_site import _safe_members
 from livevideo.cloud_state import _request
 from livevideo.research_report import render_source_review
@@ -88,6 +88,13 @@ def build(directory, output, base):
             if (public_address(row['url']) and not vc.contains_credentials(row['headers'])
                     and set(row['headers']) <= {'user-agent','referer','origin','accept','accept-language'}):
                 candidates.setdefault(identity(row), row)
+        # Curated lines must remain testable even when the legacy single probe fails.
+        for line in read(vc.ROOT/'config/source-catalog-inputs.json')['automatic_live_lines']:
+            row = _playable(line['name'], line['url'], line.get('headers', {}), '', '')
+            if not row or not public_address(row['url']) or vc.contains_credentials(row['headers']):
+                continue
+            row.update(group=_group(row['name'], ''), line_id=line['line_id'], automatic_passed=False)
+            candidates.setdefault(identity(row), row)
         if not previous:
             states = migrate(read(vc.ROOT/'config/live-bootstrap.json'), candidates, int(time.time()))
             attempted = 0
@@ -104,7 +111,7 @@ def build(directory, output, base):
                 if key != identity(row) or not previous['states'][key].get('active'):
                     raise ValueError('inconsistent active membership')
                 candidates.setdefault(key, row)
-            states, attempted = patrol(candidates, previous['states'])
+            states, attempted = patrol(candidates, previous['states'], quick=os.getenv('QUICK_PATROL') == 'true')
         lines = published(candidates, states)
         if not lines or (previous and len(lines) < .75 * previous['published']):
             raise ValueError('refusing an empty or unexpectedly reduced playlist')

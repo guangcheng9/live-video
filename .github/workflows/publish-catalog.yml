@@ -3,6 +3,10 @@ name: Publish verified TVBox subscriptions
 on:
   workflow_dispatch:
     inputs:
+      quick_patrol:
+        description: Check a small independent sample, including curated domestic stations
+        default: false
+        type: boolean
       catalog_asset_url:
         description: Optional current source-catalog.zip asset URL from this repository GitHub Release
         required: false
@@ -33,6 +37,7 @@ jobs:
     env:
       GITHUB_REPOSITORY: ${{ github.repository }}
       PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+      QUICK_PATROL: ${{ inputs.quick_patrol }}
       CATALOG_ASSET_URL: ${{ inputs.catalog_asset_url }}
       CATALOG_ASSET_SHA256: ${{ inputs.catalog_asset_sha256 }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

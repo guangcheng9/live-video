@@ -110,7 +110,7 @@ def guarded_update(states, results, controls_ok):
     return updated
 
 
-def patrol(candidates, states, seconds=2700):
+def patrol(candidates, states, seconds=2700, *, quick=False):
     seed = json.loads((vc.ROOT/'config/live-bootstrap.json').read_bytes())
     now = int(time.time())
     states = states.copy()
@@ -118,6 +118,10 @@ def patrol(candidates, states, seconds=2700):
         if key in candidates and key not in states and now - DAY < at <= now:
             states[key] = transition({}, 1, at)
     rows = schedule(candidates, states, now, priority=set(seed.get('priority', [])))
+    if quick:
+        # Keep normal probes and controls, change only the size of this batch.
+        domestic = [r for r in rows if r['identity'] in seed.get('cloud_samples', {})]
+        rows = domestic + [r for r in rows if r['identity'] not in seed.get('cloud_samples', {})][:64]
     if not rows:
         return states, 0
     tools = vc.media_tools(vc.ROOT)

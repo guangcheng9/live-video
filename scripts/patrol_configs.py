@@ -55,7 +55,7 @@ def render(access, summary, base):
         entry('全站单仓', base+'all-sites.json', f"{access['all_sites']} 个站点，含第三方插件，部分需独立配置"),
         entry('多仓目录', base+'depot.json', '仅限支持 urls 的客户端，夜神请使用单仓')])
     return '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TVBox 订阅与单仓目录</title><style>
+<link rel="icon" href="data:,"><title>TVBox 订阅与单仓目录</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f4;color:#213b31;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
 main{max-width:1240px;padding:36px 24px 80px;margin:auto}h1,h2{line-height:1.3;margin:0 0 12px}h1{font-size:30px}h2{font-size:23px;margin-top:38px}
 a{color:#18573d;text-underline-offset:4px;overflow-wrap:anywhere}p,small{color:#52665c}small{display:block;font-size:14px}header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
