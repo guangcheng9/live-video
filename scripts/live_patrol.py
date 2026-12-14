@@ -111,8 +111,13 @@ def guarded_update(states, results, controls_ok):
 
 
 def patrol(candidates, states, seconds=2700):
-    priority = set(json.loads((vc.ROOT/'config/live-bootstrap.json').read_bytes()).get('priority', []))
-    rows = schedule(candidates, states, int(time.time()), priority=priority)
+    seed = json.loads((vc.ROOT/'config/live-bootstrap.json').read_bytes())
+    now = int(time.time())
+    states = states.copy()
+    for key, at in seed.get('cloud_samples', {}).items():
+        if key in candidates and key not in states and now - DAY < at <= now:
+            states[key] = transition({}, 1, at)
+    rows = schedule(candidates, states, now, priority=set(seed.get('priority', [])))
     if not rows:
         return states, 0
     tools = vc.media_tools(vc.ROOT)
@@ -172,7 +177,7 @@ def published(candidates, states):
     lines = []
     for key, row in sorted(candidates.items(), key=lambda item: (
             not item[1].get('automatic_passed'), item[1]['group'], item[1]['name'],
-            states.get(item[0], {}).get('streak', 0) < 0, item[0])):
+            item[0])):
         if not states.get(key, {}).get('active') or counts[row['name']] >= 3:
             continue
         counts[row['name']] += 1

@@ -40,6 +40,24 @@ def pairs(directory):
     return {k: [first[k], second[k]] if first[k] and second[k]-first[k] >= 1800 else None for k in second}
 
 
+def cloud_samples(snapshot):
+    from livevideo.source_catalog import assess_admission
+    samples = {}
+    for row in snapshot['sources']:
+        if row['owner'] != 'automatic' or not row.get('line') or not assess_admission(row)['eligible']:
+            continue
+        line = row['line']
+        stages = row['validation']['stages']
+        if not all(stages[k].get('network_profile') == 'cloud-public'
+                   and stages[k].get('target_id') == line['line_id']
+                   and stages[k].get('target_revision') == line['revision']
+                   for k in ('reachability','media','decode')):
+            continue
+        key = digest(['live', line['url'], {k.lower():v for k,v in line['headers'].items()}])
+        samples[key] = int(min(instant(s['checked_at']) for s in stages.values()).timestamp())
+    return samples
+
+
 if __name__ == '__main__':
     evidence = pairs(Path('.work/live-retry-20261211'))
     evidence.update(pairs(Path('.work/retest-intermittent-inconclusive-20261214')))
@@ -49,5 +67,6 @@ if __name__ == '__main__':
     full = json.loads(Path('.work/recheck-20261211/full-check/verified-catalog.json').read_bytes())
     priority = sorted(known & {r['identity'] for r in full['candidates']
                                if r['kind'] == 'live' and r['status'] == 'passed'})
+    cloud = cloud_samples(json.loads(Path('.work/patrol-baseline/source-catalog.json').read_bytes()))
     print(len(passed))
-    Path('config/live-bootstrap.json').write_text(json.dumps({'network':'local-public-retry','pairs':passed,'priority':priority}, indent=1)+'\n', encoding='utf8')
+    Path('config/live-bootstrap.json').write_text(json.dumps({'network':'local-public-retry','pairs':passed,'priority':priority,'cloud_samples':cloud}, indent=1)+'\n', encoding='utf8')

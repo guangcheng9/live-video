@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import unittest
@@ -82,3 +83,16 @@ class PatrolTests(unittest.TestCase):
         self.assertEqual(len({s['key'] for s in full['sites']}),3)
         self.assertEqual(full['sites'][-1]['jar'],'other')
         self.assertEqual(full['spider'],'base')
+
+    def test_only_fresh_unseen_cloud_examples_seed_one_success(self):
+        candidates = dict(a={}, b={}, c={}, d={})
+        original = {'d': {'streak': -2}}
+        samples = dict(cloud_samples=dict(a=99000,b=10000,c=100001,d=99000,e=99000))
+        with patch.object(lp.time, 'time', return_value=100000), patch.object(lp.json, 'loads', return_value=samples):
+            with patch.object(lp, 'schedule', return_value=[]):
+                states, _ = lp.patrol(candidates, original)
+        self.assertEqual(set(states), {'a','d'})
+        self.assertEqual(states['d'], original['d'])
+        self.assertEqual(states['a']['streak'],1)
+        self.assertFalse(states['a'].get('active'))
+        self.assertNotIn('a',original)
